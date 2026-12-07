@@ -1,6 +1,15 @@
-# MV Clip Studio Web v1.0.0
+# MV Clip Studio Web v1.0.1
 
 公開準備版 / Prepared for public release · 2026-12-08
+
+## v1.0.1：クリップ操作とトリム
+
+- 「このクリップを優先」と「クリップの調整・設定」をタイムラインの「スワップ」の右へ移動。「詳細・リップシンク」の名称を変更。
+- タイムスタンプ付きクリップを、現在の音源位置を基準に戻す「タイムスタンプに合わせる」を追加。既存のトリム・カラー・静止画の長さを保持し、0秒以前の部分をカット。配置できない場合は変更しない。
+- クリップ調整モーダルに先頭・末尾のトリム用アンカーを追加。ドラッグと1／5フレームのキー操作に対応。
+- トリム・位置・カラーを同じ草案に保持し、適用／キャンセル、Undo／Redo、保存・復元へ反映。遷移との競合も適用前に検証する。
+
+Version 1.0.1 groups clip actions beside Swap, renames the adjustments button, adds timestamp realignment for existing clips, and adds head/tail trim anchors in the clip dialog. Trims survive subsequent moves and color edits. Apply commits the combined draft as one undoable edit. Project format remains 7.
 
 ## 初の公開版
 
@@ -15,7 +24,7 @@ Colabなどで生成した短い動画と静止画を、1つの音源に合わ�
 - CPU Video 2×による完成動画のアップスケール。音声コピーが既定で、AAC変換は明示的に選択。
 - 日英UI、ツールチップ、日英の詳細ユーザーマニュアル（オフラインHTMLとMarkdown）。
 
-## v0.11.1からの変更
+## v1.0.0：v0.11.1からの変更
 
 アプリの表示をv1.0.0へ更新し、MITライセンス、第三者通知、README、詳細マニュアル、公開手順を整備しました。アプリから現在の言語のマニュアルを開けます。編集・音声・映像処理の仕様変更はありません。
 
@@ -32,7 +41,7 @@ Colabなどで生成した短い動画と静止画を、1つの音源に合わ�
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.0.0.zip`：アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.0.1.zip`：アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`：配布ZIPのSHA-256。
 - 本リリースノート。

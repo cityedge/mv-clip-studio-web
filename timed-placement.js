@@ -28,5 +28,16 @@
     }
     return{draft,ids,mismatches,entries};
   }
-  root.MVTimedPlacement={parse,plan};
+  // Move an existing placement without adding a take or resetting its edits.
+  function align(model,id){
+    const p=model.placements.find(p=>p.id===id),s=model.sources.get(p?.sourceId),timing=s&&parse(s.name);
+    if(!p||!timing||!['video','image'].includes(s.kind))throw Error('TIMED_NAME');
+    const draft=new MVModel.TimelineModel();draft.sources=model.sources;draft.restore(model.snapshot());
+    const items=draft.snapshot().placements,q=items.find(p=>p.id===id);
+    q.startTick=draft.frameTick(timing.start+model.musicStart)+(s.kind==='image'?0:draft.sourceTicks(s,q.sourceInTick-s.inTick));
+    if(q.startTick+q.durationTick<=0)throw Error('BEFORE_ZERO');
+    draft.cropZero(q);draft.commit(items);
+    return draft;
+  }
+  root.MVTimedPlacement={parse,plan,align};
 })(globalThis);

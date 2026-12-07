@@ -123,8 +123,8 @@
       }catch(e){this.restore(before);throw e;}
     }
     add(sources) { this.register(sources);for(const s of sources)this.place(s.id); }
-    candidate(id,kind,value) {
-      const items=clone(this.placements),p=items.find(p=>p.id===id);if(!p)throw Error('INVALID_PROJECT');
+    candidate(id,kind,value,base=this.placements) {
+      const items=clone(base),p=items.find(p=>p.id===id);if(!p)throw Error('INVALID_PROJECT');
       const s=this.sources.get(p.sourceId),origin=this.fullStart(p);
       if(kind==='move')p.startTick=Math.max(-this.sourceTicks(s,p.sourceInTick-s.inTick),Math.round(value))+this.sourceTicks(s,p.sourceInTick-s.inTick);
       else if(kind==='swap'){

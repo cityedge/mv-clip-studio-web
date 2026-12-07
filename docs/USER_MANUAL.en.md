@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.0** · Updated December 8, 2026
+For **version 1.0.1** · Updated December 8, 2026
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -79,7 +79,7 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.0 writes project format 7 and reads this browser app's formats 1–6. Older apps may not read newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.1 writes project format 7 and reads this browser app's formats 1–6. Older apps may not read newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
@@ -115,15 +115,21 @@ Each time uses at least three digits for seconds and exactly three for milliseco
 
 Placement is relative to the **current actual soundtrack start**, including its offset correction. A normal manual drop is not forced to the filename time. When several takes cover the same interval, choose which ones to place yourself.
 
+Select an existing clip with a recognized name to show **Align to timestamp**. This moves its full start to the same soundtrack-relative time as Place, preserving trims, color and an image's edited duration. Portions before zero are cropped. Placements entirely before zero, or creating three overlapping blocks, are rejected. You can Undo the change.
+
 ## 7. Clip adjustments and settings
 
 ### Lip-sync adjustment
 
 Double-click a clip to open the dialog. The selected clip preview is on the left, color controls on the right, and the soundtrack waveform and placement below. Neighboring clips appear faintly with trimmed and hidden portions.
 
+The timeline toolbar groups **Prefer this clip**, **Clip adjustments & settings**, and **Align to timestamp** to the right of Swap. The adjustments button opens the same dialog.
+
 This dialog auditions the **selected full clip**, regardless of trims or occlusion by other clips. Use the main or boundary preview to check the final composition.
 
 Drag the clip over the waveform, edit its start time or use the one/five-frame placement adjustments. These move the full pre-trim start position. The frame buttons beside the preview move the playhead instead.
+
+Drag the [ ] anchors in the video row to trim the head or tail. With an anchor focused, Left/Right adjusts that trim edge by one frame, or five with Shift. The full video origin stays fixed; stripes show removed portions. For still images, the anchors change the displayed interval and duration. Escape during dragging cancels just that drag. Apply commits position, trims and color together as one undoable edit.
 
 If the mouth opens later than the vocal, move the clip slightly earlier and compare. Repeat a short phrase, then confirm at normal speed. If every clip has the same mismatch, consider soundtrack-only correction instead.
 

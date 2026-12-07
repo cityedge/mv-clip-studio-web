@@ -40,6 +40,8 @@
       for(const [id,value]of Object.entries(values)){if(force||document.activeElement!==$(id))$(id).value=value.toFixed(4);$(id).disabled=busy;$(id).step=String(1/model.fps);}
     }
     for(const id of ['nudgeLeft','nudgeRight','preferClip','editClip'])$(id).disabled=busy||!p;
+    const timed=!!(p&&MVTimedPlacement.parse(model.sources.get(p.sourceId)?.name||''));
+    $('alignTimestamp').hidden=!timed;$('alignTimestamp').disabled=busy||!timed;
     $('returnTimeline').hidden=!audition;$('previewLabel').textContent=audition?t('sourcePreview',{name:audition.name}):t('timelinePreview');$('previewLabel').title=$('previewLabel').textContent;
   }
   function saveStatus(){
@@ -295,6 +297,7 @@
   $('imageDuration').onchange=()=>{const p=model.placements.find(p=>p.id===selected);if(!p)return;const s=model.sources.get(p.sourceId),value=Number($('imageDuration').value);if(Number.isFinite(value)&&value>0)edit(()=>model.edit(p.id,'out',Math.round(value*model.fps)/model.fps*s.timeScale));else render();};
   $('clipFraming').onchange=()=>edit(()=>model.setFraming(selected,$('clipFraming').value));
   $('editClip').onclick=()=>void openDetail(selected);
+  $('alignTimestamp').onclick=()=>{if(!busy&&selected)edit(()=>model.restore(MVTimedPlacement.align(model,selected).snapshot()));};
   for(const id of ['clipPosition','trimHead','trimTail'])$(id).onchange=()=>{const p=model.placements.find(p=>p.id===selected);if(!p)return;const s=model.sources.get(p.sourceId),value=Number($(id).value);if(!Number.isFinite(value)||(id!=='clipPosition'&&value<0)){render();return;}
     edit(()=>model.edit(p.id,id==='clipPosition'?'move':id==='trimHead'?'in':'out',id==='clipPosition'?model.frameTick(value):id==='trimHead'?s.inTick+Math.round(Math.round(value*model.fps)/model.fps*s.timeScale):s.outTick-Math.round(Math.round(value*model.fps)/model.fps*s.timeScale)));controls(true);};
   const cancel=()=>{controller?.abort();$('cancel').disabled=true;$('cancel').textContent=t('cancelling');};$('cancel').onclick=cancel;$('progressDialog').addEventListener('cancel',e=>{if(busy){e.preventDefault();cancel();}});$('closeDialog').onclick=()=>$('progressDialog').close();

@@ -100,7 +100,7 @@
   });
   Object.assign(messages.ja,{
     dropAt:'開始 {time}',dropAtApprox:'開始目安 {time}',dropInvalid:'配置不可 · {time}',dropLeftEdge:'この線がクリップ全長の左端です。',
-    detailOpen:'詳細・リップシンク',detailTitle:'クリップの調整・設定',
+    detailOpen:'クリップの調整・設定',detailTitle:'クリップの調整・設定',
     detailHelp:'カット前のクリップ全体を、プロジェクトの音源に合わせて試聴します。前後のクリップは下の時間軸に薄く表示します。プレビューは選択クリップのみです。',
     detailSoundtrack:'音源：{name} · 速度を変えても音程を保持',detailNoAudio:'音源が未設定または読み込めないため、無音で確認します。',
     detailSeek:'試聴位置（プロジェクト時間）',detailTime:'音源・プロジェクト {time}',detailLocalTime:'クリップ内 {time}',
@@ -111,7 +111,7 @@
   });
   Object.assign(messages.en,{
     dropAt:'Start {time}',dropAtApprox:'Approx. start {time}',dropInvalid:'Cannot place · {time}',dropLeftEdge:'This line marks the full clip’s left edge.',
-    detailOpen:'Details / lip sync',detailTitle:'Clip adjustments & settings',
+    detailOpen:'Clip adjustments & settings',detailTitle:'Clip adjustments & settings',
     detailHelp:'Audition the full, untrimmed clip against the project soundtrack. Other overlapping clips are hidden in this preview.',
     detailSoundtrack:'Soundtrack: {name} · Pitch preserved at slower speeds',detailNoAudio:'No available soundtrack. This preview is silent.',
     detailSeek:'Audition position (project time)',detailTime:'Soundtrack / project {time}',detailLocalTime:'Within clip {time}',
@@ -123,14 +123,14 @@
   Object.assign(messages.ja,{
     detailTimeline:'波形とクリップ',detailPanLeft:'時間軸を前へ',detailPanRight:'時間軸を後ろへ',detailFitClip:'クリップ全体',detailFitRange:'区間を拡大',detailRange:'区間',
     detailWaveform:'音源の波形',detailRangeHelp:'ドラッグで試聴区間を選択。クリックでシーク。',
-    detailTimelineHelp:'動画ブロックをドラッグして位置調整。波形をドラッグして試聴区間を選択し、I／Oのつまみで両端を調整します。',
+    detailTimelineHelp:'動画ブロックをドラッグして位置調整、［ ］のアンカーで前後をカット。波形で試聴区間を選び、I／Oで区間端を調整します。',
     loopStart:'区間開始（秒）',loopEnd:'区間終了（秒）',loopDuration:'長さ {time}',loopSetIn:'I：ここを開始',loopSetOut:'O：ここを終了',loopReset:'全長に戻す',
     loopFixed:'試聴区間は音源時刻に固定',loopFollowsClip:'クリップ全長＋前後0.5秒を試聴',loopRemembered:'試聴区間はクリップごとに自動保存（キャンセル時も保持）'
   });
   Object.assign(messages.en,{
     detailTimeline:'Waveform and clip',detailPanLeft:'Pan earlier',detailPanRight:'Pan later',detailFitClip:'Fit clip',detailFitRange:'Zoom to range',detailRange:'Range',
     detailWaveform:'Soundtrack waveform',detailRangeHelp:'Drag to select an audition range. Click to seek.',
-    detailTimelineHelp:'Drag the video block to adjust its position. Drag across the waveform to select a range; move the I / O handles to refine it.',
+    detailTimelineHelp:'Drag the clip to move it; use the [ ] anchors to trim its edges. Drag the waveform to select an audition range; refine it with I / O.',
     loopStart:'Range start (s)',loopEnd:'Range end (s)',loopDuration:'Length {time}',loopSetIn:'I: Start here',loopSetOut:'O: End here',loopReset:'Full clip range',
     loopFixed:'Audition range stays fixed to soundtrack time',loopFollowsClip:'Audition the full clip with 0.5 s on each side',loopRemembered:'Ranges are saved per clip, even when you cancel position changes.'
   });
@@ -199,6 +199,8 @@
   function t(key, data = {}) { return (messages[language][key] || key).replace(/\{(\w+)\}/g, (_, k) => data[k] ?? ''); }
   Object.assign(messages.ja, {manual:'マニュアル',manualHelp:'日本語ユーザーマニュアルを別タブで開く（オフライン対応）'});
   Object.assign(messages.en, {manual:'Manual',manualHelp:'Open the English user manual in a new tab (available offline)'});
+  Object.assign(messages.ja,{alignTimestamp:'タイムスタンプに合わせる',alignTimestampHelp:'ファイル名の開始時刻＋現在の音源開始位置へ全長の開始位置を移動します。トリム・カラーを保持し、0秒以前に出る部分はカットします。Undoで戻せます。',clipTrimInHelp:'先頭のアンカーをドラッグしてカット。←／→で1フレーム、Shift付きで5フレーム調整します。プレビューはカット前の全長です。',clipTrimOutHelp:'末尾のアンカーをドラッグしてカット。←／→で1フレーム、Shift付きで5フレーム調整します。静止画では表示の長さを変えます。'});
+  Object.assign(messages.en,{alignTimestamp:'Align to timestamp',alignTimestampHelp:'Move the full clip start to the filename time plus the current soundtrack start. Keep trims and color; crop portions before zero. Undo is available.',clipTrimInHelp:'Drag the start anchor to trim. Arrow keys adjust one frame, or five with Shift. Preview auditions the full untrimmed source.',clipTrimOutHelp:'Drag the end anchor to trim. Arrow keys adjust one frame, or five with Shift. For still images, this changes the displayed duration.'});
   function apply() {
     document.documentElement.lang = language;
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));

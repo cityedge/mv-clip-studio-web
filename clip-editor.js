@@ -31,7 +31,7 @@
       $('clipLoopSetOut').onclick=()=>this.markRange('end');
       $('clipLoopReset').onclick=()=>{this.customRange=false;this.update(this.items);this.timeline.fit('clip');this.rememberRange();};
       for(const [id,frames]of [['clipEarlier5',-5],['clipEarlier',-1],['clipLater',1],['clipLater5',5]])$(id).onclick=()=>this.nudge(frames);
-      $('clipEditReset').onclick=()=>{if(!this.closing)this.update(this.model.candidate(this.id,'move',this.originalTick));};
+      $('clipEditReset').onclick=()=>{if(!this.closing)this.update(this.candidate('move',this.originalTick));};
       $('clipEditCancel').onclick=()=>void this.close(false);$('clipEditApply').onclick=()=>void this.close(true);
       this.dialog.addEventListener('cancel',e=>{e.preventDefault();void this.close(false);});
       this.dialog.addEventListener('keydown',e=>{
@@ -49,6 +49,7 @@
       const p=this.model.placements.find(p=>p.id===id),source=this.model.sources.get(p?.sourceId);
       if(!p||!source?.file||source.missing||source.error)throw Error('MISSING_MEDIA');
       this.id=id;this.source=source;this.music=music;this.originalTick=this.model.fullStart(p);this.originalOrigin=this.originalTick/this.model.timeScale;this.closing=false;
+      this.baseState=this.model.snapshot();
       this.colorDraft={...(p.color||{})};
       const saved=this.callbacks.getAudition(id);
       this.fullLength=source.kind==='image'?p.durationTick/this.model.timeScale:(source.outTick-source.inTick)/source.timeScale;this.customRange=saved?.mode==='fixed';
@@ -67,18 +68,32 @@
       $('clipEditPlay').focus({preventScroll:true});
     }
     toggle(){if(!this.closing)this.preview.playing?this.preview.pause():this.preview.play();}
-    nudge(frames){if(!this.closing){const tick=this.model.fullStart(this.items.find(p=>p.id===this.id));this.update(this.model.candidate(this.id,'move',Math.max(this.minimumOrigin*this.model.timeScale,tick+Math.round(frames*this.model.timeScale/this.model.fps))));}}
+    candidate(kind,value,base=this.items){return this.model.candidate(this.id,kind,value,base);}
+    validateDraft(items){const draft=new MVModel.TimelineModel();draft.sources=this.model.sources;draft.restore(this.baseState);draft.commit(items);}
+    nudge(frames){if(!this.closing){const tick=this.model.fullStart(this.items.find(p=>p.id===this.id));this.update(this.candidate('move',Math.max(this.minimumOrigin*this.model.timeScale,tick+Math.round(frames*this.model.timeScale/this.model.fps))));}}
     move(seconds){
       if(this.closing)return;
       if(!Number.isFinite(seconds)||seconds<this.minimumOrigin||!Number.isSafeInteger(this.model.frameTick(seconds))||seconds+1/this.model.fps===seconds){$('clipEditPosition').value=this.origin.toFixed(4);return;}
-      this.update(this.model.candidate(this.id,'move',this.model.frameTick(seconds)));
+      this.update(this.candidate('move',this.model.frameTick(seconds)));
+    }
+    trimAt(edge,seconds,base=this.items){
+      if(this.closing||!Number.isFinite(seconds))return;
+      const p=base.find(p=>p.id===this.id),s=this.source,origin=this.model.fullStart(p)/this.model.timeScale;
+      this.update(this.candidate(edge,s.inTick+(seconds-origin)*s.timeScale,base));
+    }
+    trimNudge(edge,frames){
+      const p=this.items.find(p=>p.id===this.id),at=(p.startTick+(edge==='out'?p.durationTick:0))/this.model.timeScale;
+      this.trimAt(edge,at+frames/this.model.fps);
     }
     update(items,refresh=true){
       const colored=items.find(p=>p.id===this.id);if(Object.keys(this.colorDraft).length)colored.color={...this.colorDraft};else delete colored.color;
       this.renderColor();
       this.items=items;this.error=null;this.playbackError=null;
-      try{this.model.validate(items);}catch(e){this.error=e.message;}
+      try{this.validateDraft(items);}catch(e){this.error=e.message;}
       const p=items.find(p=>p.id===this.id),s=this.source;
+      this.minimumOrigin=s.kind==='image'?0:-(p.sourceInTick-s.inTick)/s.timeScale;
+      $('clipEditPosition').min=String(this.minimumOrigin);
+      if(s.kind==='image')this.fullLength=p.durationTick/this.model.timeScale;
       this.origin=this.model.fullStart(p)/this.model.timeScale;
       if(!this.customRange){this.rangeStart=Math.max(0,this.origin-.5);this.rangeEnd=this.origin+this.fullLength+.5;}
       // Audition the selected FULL source, including trims and covered portions.
@@ -145,7 +160,7 @@
     async close(apply){
       if(this.closing||!this.open)return;
       this.timeline.cancelDrag?.();
-      if(apply){try{this.model.validate(this.items);}catch(e){this.error=e.message;this.status();return;}}
+      if(apply){try{this.validateDraft(this.items);}catch(e){this.error=e.message;this.status();return;}}
       this.closing=true;$('clipEditApply').disabled=true;
       await this.preview.suspend();this.preview.setAudio(null);this.dialog.close();
       if(apply)this.callbacks.commit(this.items);

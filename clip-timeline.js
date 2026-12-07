@@ -16,6 +16,10 @@
         editor.changeRangeEdge(edge,(edge==='start'?editor.rangeStart:editor.rangeEnd)+delta);
       });
       $('clipTimeRuler').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();editor.preview.seek(Math.max(0,editor.preview.time+(e.key==='ArrowLeft'?-1:1)/editor.model.fps));}});
+      for(const edge of ['in','out'])$('clipTrim'+(edge==='in'?'In':'Out')).addEventListener('keydown',e=>{
+        if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();e.stopPropagation();
+        editor.trimNudge(edge,(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?5:1));
+      });
     }
     get span(){return this.viewEnd-this.viewStart;}
     at(clientX){return this.viewStart+(clientX-this.host.getBoundingClientRect().left)/this.host.clientWidth*this.span;}
@@ -50,6 +54,12 @@
       $('clipTimeName').style.left=textLeft+'px';$('clipTimePosition').style.left=textLeft+'px';
       block.style.backgroundImage=e.source.thumbnail?`url("${e.source.thumbnail}")`:'';
       const p=e.items.find(p=>p.id===e.id),s=e.source;
+      for(const edge of ['in','out']){
+        const handle=$('clipTrim'+(edge==='in'?'In':'Out')),at=(p.startTick+(edge==='out'?p.durationTick:0))/e.model.timeScale;
+        handle.style.left=this.percent(at)+'%';handle.style.top=block.style.top;
+        handle.hidden=(at<this.viewStart||at>this.viewEnd)&&this.drag?.kind!=='trim-'+edge;
+        handle.title=t(edge==='in'?'clipTrimInHelp':'clipTrimOutHelp')+' · '+time(at);handle.setAttribute('aria-label',handle.title);
+      }
       $('clipTimeTrimIn').style.width=(s.kind==='image'?0:(p.sourceInTick-s.inTick)/(s.outTick-s.inTick)*100)+'%';$('clipTimeTrimOut').style.width=(s.kind==='image'?0:(s.outTick-p.sourceOutTick)/(s.outTick-s.inTick)*100)+'%';
       const original=$('clipTimeOriginal');this.interval(original,e.originalOrigin,e.originalOrigin+e.fullLength);original.style.top=block.style.top;original.hidden=Math.abs(e.origin-e.originalOrigin)<1/e.model.timeScale;
       $('clipViewLeft').disabled=this.viewStart===0;this.updateTime(e.preview.time);
@@ -92,9 +102,9 @@
     updateTime(value){const line=$('clipTimePlayhead');line.style.left=this.percent(value)+'%';line.hidden=value<this.viewStart||value>this.viewEnd;}
     startDrag(event){
       const e=this.editor;if(this.drag||e.closing||event.button!==0)return;
-      const target=event.target,edge=target.closest('[data-range-edge]')?.dataset.rangeEdge;
-      const kind=edge|| (target.closest('#clipTimeBlock')?'clip':target.closest('#clipTimeRuler')?'seek':target.closest('#clipTimeWaveLane, #clipRangeLane')?'range':null);
-      if(!kind)return;event.preventDefault();target.closest('[tabindex]')?.focus({preventScroll:true});
+      const target=event.target,edge=target.closest('[data-range-edge]')?.dataset.rangeEdge,trim=target.closest('[data-clip-trim]')?.dataset.clipTrim;
+      const kind=trim?'trim-'+trim:edge|| (target.closest('#clipTimeBlock')?'clip':target.closest('#clipTimeRuler')?'seek':target.closest('#clipTimeWaveLane, #clipRangeLane')?'range':null);
+      if(!kind)return;event.preventDefault();target.closest('button,[tabindex]')?.focus({preventScroll:true});
       const initial=this.at(event.clientX),original={items:e.items.map(p=>({...p})),start:e.rangeStart,end:e.rangeEnd,custom:e.customRange,loop:$('clipEditLoop').checked,time:e.preview.time,playing:e.preview.playing};
       const originTick=e.model.fullStart(e.items.find(p=>p.id===e.id));let moved=false,last=event;
       this.drag={kind,original};this.host.setPointerCapture(event.pointerId);
@@ -107,8 +117,9 @@
         const at=Math.max(0,this.at(last.clientX)),frame=Math.round(at*e.model.fps)/e.model.fps;
         if(kind==='clip'){
           const delta=Math.round((this.at(last.clientX)-initial)*e.model.fps)/e.model.fps;
-          const tick=Math.max(e.minimumOrigin*e.model.timeScale,originTick+Math.round(delta*e.model.timeScale));if(tick!==e.model.fullStart(e.items.find(p=>p.id===e.id)))e.update(e.model.candidate(e.id,'move',tick));
-        }else if(kind==='seek')e.preview.seek(frame);
+          const tick=Math.max(e.minimumOrigin*e.model.timeScale,originTick+Math.round(delta*e.model.timeScale));if(tick!==e.model.fullStart(e.items.find(p=>p.id===e.id)))e.update(e.candidate('move',tick,original.items));
+        }else if(kind.startsWith('trim-'))e.trimAt(trim,frame,original.items);
+        else if(kind==='seek')e.preview.seek(frame);
         else if(kind==='range'){const first=Math.max(0,Math.round(initial*e.model.fps)/e.model.fps);e.setRange(Math.min(first,frame),Math.max(first,frame));}
         else e.changeRangeEdge(kind,frame);
       };
