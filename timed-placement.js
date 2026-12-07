@@ -1,0 +1,32 @@
+(function(root){
+  'use strict';
+  function parse(name){
+    // Download/collision counters belong to the filename, not its time range.
+    // Accept counters with or without a space, including Japanese parentheses.
+    const match=/^(.+)_([0-9]{3,})_([0-9]{3})-([0-9]{3,})_([0-9]{3})(?:\s*(?:\([0-9]+\)|（[0-9]+）))*\.(?:mp4|png|jpe?g)$/i.exec(name);
+    if(!match)return null;
+    const startMs=Number(match[2])*1000+Number(match[3]),endMs=Number(match[4])*1000+Number(match[5]);
+    if(!Number.isSafeInteger(startMs)||!Number.isSafeInteger(endMs)||endMs<=startMs)return null;
+    return{label:match[1],start:startMs/1000,end:endMs/1000};
+  }
+  function overlapError(model,source,start){
+    const spans=model.placements.map(p=>({name:model.sources.get(p.sourceId).name,start:model.fullStart(p)/model.timeScale,end:model.fullEnd(p)/model.timeScale}));
+    spans.push({name:source.name,start,end:start+(source.outTick-source.inTick)/source.timeScale});
+    const events=spans.flatMap((s,i)=>[[s.start,1,i],[s.end,-1,i]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),active=new Set();
+    for(const [at,change,i]of events){if(change<0)active.delete(i);else active.add(i);if(active.size>2)return Object.assign(Error('TIMED_OVERLAP'),{at,names:[...active].map(i=>spans[i].name)});}
+    return Error('THREE_OVERLAP');
+  }
+  // Plan every placement before touching the live model or copying external files.
+  function plan(model,sources){
+    const entries=sources.map(source=>{const timing=parse(source.name);if(!timing||!['video','image'].includes(source.kind))throw Object.assign(Error('TIMED_NAME'),{fileName:source.name});return{source,timing};}).sort((a,b)=>a.timing.start-b.timing.start||a.source.name.localeCompare(b.source.name,'en',{numeric:true}));
+    const draft=new MVModel.TimelineModel();draft.sources=new Map(model.sources);draft.register(sources);draft.restore(model.snapshot());
+    const ids=[],mismatches=[];
+    for(const {source,timing}of entries){
+      try{ids.push(draft.place(source.id,timing.start+model.musicStart,timing.end-timing.start));}catch(e){if(e.message==='THREE_OVERLAP')throw overlapError(draft,source,draft.frameTick(timing.start+model.musicStart)/draft.timeScale);throw e;}
+      const duration=(source.outTick-source.inTick)/source.timeScale;
+      if(source.kind==='video'&&Math.abs(duration-(timing.end-timing.start))>1/(source.fps||draft.fps)+1e-7)mismatches.push(source.name);
+    }
+    return{draft,ids,mismatches,entries};
+  }
+  root.MVTimedPlacement={parse,plan};
+})(globalThis);

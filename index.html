@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MV Clip Studio Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5m-5 8h5M17 8h5m-5 8h5"/></svg>MV Clip Studio Web</h1>
+    <nav aria-label="Main">
+      <button id="openProject" data-i18n="openProject"></button>
+      <button id="saveProject" data-i18n="saveProject" disabled></button>
+      <a id="manualLink" class="button" href="docs/manual.ja.html" target="_blank" rel="noopener" data-i18n="manual" data-title="manualHelp"></a>
+      <button id="language" lang="en" aria-label="Switch language">English</button>
+    </nav>
+  </header>
+  <main>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.0.0</span></div>
+    <div class="workspace-top" id="workspaceTop">
+    <section class="preview-section" id="previewSection" aria-label="Preview">
+      <div id="previewStage" class="preview-stage">
+        <div class="preview-heading"><span id="previewLabel" data-i18n="timelinePreview"></span><button id="returnTimeline" data-i18n="returnTimeline" hidden></button></div>
+        <canvas id="previewCanvas" width="960" height="540" hidden></canvas>
+        <button id="previewEmpty" type="button" class="preview-empty" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5m-5 8h5M17 8h5m-5 8h5"/></svg>
+          <p data-i18n="emptySubtitle"></p>
+        </button>
+        <span id="previewLoading" class="preview-loading" hidden data-i18n="loadingFrame"></span>
+      <div class="transport">
+        <button id="toStart" class="icon-button" data-title="toStart" disabled><svg viewBox="0 0 24 24"><path d="M5 5v14"/><path class="filled" d="m19 5-11 7 11 7z"/></svg></button>
+        <button id="previousFrame" class="icon-button frame-step" data-title="previousFrame" disabled><svg viewBox="0 0 24 24"><path class="filled" d="m17 5-9 7 9 7z"/></svg><span aria-hidden="true">1</span></button>
+        <button id="play" class="icon-button play-button" data-title="play" disabled><svg viewBox="0 0 24 24"><path id="playIcon" class="filled" d="m8 4 12 8-12 8z"/></svg></button>
+        <button id="nextFrame" class="icon-button frame-step" data-title="nextFrame" disabled><span aria-hidden="true">1</span><svg viewBox="0 0 24 24"><path class="filled" d="m7 5 9 7-9 7z"/></svg></button>
+        <button id="toEnd" class="icon-button" data-title="toEnd" disabled><svg viewBox="0 0 24 24"><path d="M19 5v14"/><path class="filled" d="m5 5 11 7-11 7z"/></svg></button>
+      </div>
+      <output id="timecode" class="timecode">00:00.000 <span>/ 00:00.000</span></output>
+      </div>
+    </section>
+    <div id="panelDivider" class="panel-divider" role="separator" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="75" aria-valuenow="65" tabindex="0" data-label="panelDivider"></div>
+    <aside class="side-panel">
+    <div class="panel-tabs" role="tablist" data-label="workspaceTabs"><button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button><button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button><button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button></div>
+    <section id="assetsPanel" class="asset-panel" role="tabpanel" aria-labelledby="assetsTab">
+      <div class="asset-heading"><h2 id="assetsTitle" data-i18n="assets"></h2><button id="refreshAssets" data-i18n="refreshAssets" disabled></button></div>
+      <div class="asset-filters"><input id="assetSearch" type="search" data-placeholder="searchAssets" data-label="searchAssets"><select id="assetFilter" data-label="assetFilter"><option value="all" data-i18n="allAssets"></option><option value="video" data-i18n="video"></option><option value="image" data-i18n="image"></option><option value="audio" data-i18n="audio"></option></select></div>
+      <div id="assetList" class="asset-list"></div><p id="assetEmpty" class="muted" data-i18n="assetEmpty"></p>
+    </section>
+    <section id="outputPanel" class="output-panel" role="tabpanel" aria-labelledby="outputTab" hidden>
+      <div class="output-fields">
+        <fieldset><legend data-i18n="projectCanvas"></legend>
+          <label><span data-i18n="sizePreset"></span><select id="sizePreset"><option value="custom" data-i18n="customSize"></option><option value="1920x1080">1920 × 1080 (16:9)</option><option value="1280x720">1280 × 720 (16:9)</option><option value="3840x2160">3840 × 2160 (16:9)</option><option value="1080x1920">1080 × 1920 (9:16)</option><option value="1080x1080">1080 × 1080 (1:1)</option></select></label>
+          <div class="output-row size-inputs"><label><span data-i18n="width"></span><input id="projectWidth" type="number" min="2" max="16384" step="2"></label><span>×</span><label><span data-i18n="height"></span><input id="projectHeight" type="number" min="2" max="16384" step="2"></label><button id="applySize" data-i18n="applySize"></button></div>
+          <label class="inline-check"><input id="sizeLock" type="checkbox" checked><span data-i18n="aspectLock"></span></label>
+          <div class="output-row source-size"><select id="sizeSource" data-label="sizeSource"></select><button id="useSourceSize" data-i18n="useSourceSize"></button></div>
+          <label><span data-i18n="projectFraming"></span><select id="projectFraming"><option value="contain" data-i18n="framingContain"></option><option value="cover" data-i18n="framingCover"></option></select></label>
+          <p class="muted" data-i18n="projectCanvasHelp"></p>
+        </fieldset>
+        <fieldset><legend data-i18n="videoEncoding"></legend>
+          <label><span data-i18n="encodeMode"></span><select id="encodeMode"><option value="auto" data-i18n="encodeAuto"></option><option value="render" data-i18n="encodeRender"></option></select></label>
+          <div class="output-grid"><label><span data-i18n="outputFps"></span><select id="outputFps"><option value="0" data-i18n="fpsProject"></option><option value="23.976023976023978">23.976</option><option value="24">24</option><option value="25">25</option><option value="29.97002997002997">29.97</option><option value="30">30</option><option value="50">50</option><option value="59.94005994005994">59.94</option><option value="60">60</option></select></label><label><span data-i18n="rateControl"></span><select id="rateControl"><option value="quantizer">CQP</option><option value="variable">VBR</option><option value="constant">CBR</option></select></label></div>
+          <div class="output-grid"><label id="qpField"><span data-i18n="quantizer"></span><input id="videoQp" type="number" min="0" max="51" step="1"></label><label id="bitrateField"><span data-i18n="videoBitrate"></span><input id="videoMbps" type="number" min="0.1" max="200" step="0.1"></label><label><span data-i18n="audioBitrate"></span><select id="audioKbps"><option value="128000">128 kbps</option><option value="192000">192 kbps</option><option value="256000">256 kbps</option><option value="320000">320 kbps</option></select></label></div>
+          <p id="qualityHint" class="muted"></p>
+        </fieldset>
+        <fieldset><legend data-i18n="outputFile"></legend><label><span data-i18n="fileName"></span><input id="exportName" type="text" maxlength="120"></label><p class="muted" data-i18n="outputPath"></p></fieldset>
+      </div>
+      <div class="output-actions"><div class="output-information"><output id="exportSummary"></output><span id="exportMode"></span><span id="outputCheck" role="status"></span></div><div class="output-buttons"><button id="checkOutput" data-i18n="checkOutput"></button><button id="export" class="primary" data-i18n="export" disabled></button></div></div>
+    </section>
+    <section id="upscalePanel" class="upscale-panel" role="tabpanel" aria-labelledby="upscaleTab" hidden>
+      <div class="upscale-fields">
+      <p class="muted" data-i18n="upscaleHelp"></p>
+      <div class="upscale-file-buttons"><button id="upscaleChoose" data-i18n="upscaleChoose"></button><button id="upscaleLatest" data-i18n="upscaleLatest" disabled></button></div>
+      <input id="upscaleFile" type="file" accept="video/mp4,.mp4" hidden>
+      <strong id="upscaleName"></strong><output id="upscaleInfo" role="status"></output>
+      <label><span data-i18n="upscaleResolution"></span><select id="upscaleMode"><option value="2x" data-i18n="upscale2x"></option><option value="1080p">Full HD · 1920 × 1080</option><option value="720p">720p · 1280 × 720</option></select></label>
+      <label><span data-i18n="upscaleSharpness"></span><div class="upscale-sharpness"><input id="upscaleSharpness" type="range" min="0" max="4" step="0.25" value="0" data-label="upscaleSharpness"><output id="upscaleSharpnessValue">0</output></div></label>
+      <div class="upscale-quality-grid">
+        <label><span data-i18n="rateControl"></span><select id="upscaleRateControl"><option value="quantizer">CQP</option><option value="variable">VBR</option><option value="constant">CBR</option></select></label>
+        <label id="upscaleQpField"><span>CQP (0–51)</span><input id="upscaleQp" type="number" min="0" max="51" step="1" value="20" data-title="upscaleQpHelp"></label>
+        <label id="upscaleBitrateField" hidden><span>Mbps</span><input id="upscaleMbps" type="number" min="0.1" max="200" step="0.1" value="12" data-title="upscaleBitrateHelp"></label>
+        <label><span data-i18n="upscaleAudio"></span><select id="upscaleAudioMode" data-title="upscaleAudioHelp"><option value="copy" data-i18n="upscaleAudioCopy"></option><option value="aac" data-i18n="upscaleAudioAac"></option></select></label>
+        <label id="upscaleAudioBitrateField" hidden><span>AAC kbps</span><select id="upscaleAudioKbps"><option value="128000">128</option><option value="192000" selected>192</option><option value="256000">256</option><option value="320000">320</option></select></label>
+      </div>
+      <p class="muted" data-i18n="upscaleSettingsHelp"></p></div><button id="upscaleRun" class="primary" data-i18n="upscaleRun" disabled></button>
+    </section>
+    </aside>
+    </div>
+    <section class="timeline-panel" aria-labelledby="timelineTitle">
+      <div class="timeline-toolbar">
+        <h2 id="timelineTitle" data-i18n="timeline"></h2>
+        <div class="edit-tools">
+          <button id="undo" data-title="undo" disabled>↶</button><button id="redo" data-title="redo" disabled>↷</button>
+          <button id="moveLeft" class="icon-button" data-title="moveLeft" disabled><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6M20 6v12"/></svg></button>
+          <button id="moveRight" class="icon-button" data-title="moveRight" disabled><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6M4 6v12"/></svg></button>
+          <button id="deleteClip" class="icon-button" data-title="deleteClip" disabled><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button>
+          <button id="swapMode" aria-pressed="false" data-i18n="swapMode"></button>
+        </div>
+        <div class="zoom-tools">
+          <button id="zoomOut" class="icon-button" data-title="zoomOut">−</button>
+          <input id="zoom" type="range" min="0" max="100" value="38" data-label="zoom">
+          <button id="zoomIn" class="icon-button" data-title="zoomIn">+</button>
+          <button id="fit" data-i18n="fit"></button>
+        </div>
+      </div>
+      <div class="timeline-body">
+        <div class="scrollbar-label" aria-hidden="true"></div>
+        <div id="timelineScrollbar" class="timeline-scrollbar" tabindex="0" data-label="timelineScroll"><div></div></div>
+        <div class="track-labels"><div class="ruler-label"></div><div class="video-label"><span data-i18n="video"></span></div><div class="boundary-label" data-i18n="boundaries"></div><div class="audio-label"><span data-i18n="audio"></span><button id="removeAudio" class="small-button" data-title="removeAudio" hidden>×</button></div></div>
+        <div id="timelineScroll" class="timeline-scroll" tabindex="0" data-label="timelineHelp">
+          <div id="timelineContent" class="timeline-content">
+            <div id="ruler" class="ruler" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-label="seek"></div>
+            <div id="videoLane" class="lane video-lane" role="group" data-label="video">
+              <div id="videoDrop" class="drop-hint" data-i18n="videoDrop"></div>
+              <div id="clips"></div>
+              <div id="dropPreview" class="drop-preview" hidden><span id="dropName"></span></div>
+              <div id="usedSegments" class="used-segments"></div>
+            </div>
+            <div id="boundaryLane" class="boundary-lane" role="group" data-label="boundaries"></div>
+            <div id="audioLane" class="lane audio-lane">
+              <div id="audioDrop" class="drop-hint audio-hint" data-i18n="audioDrop"></div>
+              <div id="audioClip" class="audio-clip" role="button" tabindex="0" data-title="audioEditTitle" hidden><canvas id="waveform"></canvas><span id="audioName"></span></div>
+              <div id="silence" class="silence" hidden data-i18n="silence"></div>
+            </div>
+            <div id="outputEnd" class="output-end" hidden><span data-i18n="outputEnd"></span></div>
+            <div id="playhead" class="playhead"><div></div></div>
+            <div id="insertMarker" class="insert-marker" hidden><span id="dropTime"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="timeline-detail"><span id="selection" data-i18n="timelineHelp"></span></div>
+      <div class="clip-inspector" id="clipInspector" hidden>
+        <label><span data-i18n="clipPosition"></span><input id="clipPosition" type="number" min="0" step="0.001"></label>
+        <label><span data-i18n="trimHead"></span><input id="trimHead" type="number" min="0" step="0.001"></label>
+        <label><span data-i18n="trimTail"></span><input id="trimTail" type="number" min="0" step="0.001"></label>
+        <label hidden><span data-i18n="imageDuration"></span><input id="imageDuration" type="number" min="0.001" step="0.001"></label>
+        <button id="nudgeLeft" data-i18n="nudgeLeft"></button><button id="nudgeRight" data-i18n="nudgeRight"></button>
+        <button id="preferClip" data-i18n="preferClip"></button>
+        <button id="editClip" data-i18n="detailOpen"></button>
+        <label><span data-i18n="clipFraming"></span><select id="clipFraming"><option value="project" data-i18n="framingProject"></option><option value="contain" data-i18n="framingContain"></option><option value="cover" data-i18n="framingCover"></option></select></label>
+      </div>
+      <div class="timeline-info"><button id="editAudio" data-i18n="editAudio" disabled></button><span class="legend-cut" data-i18n="legendCut"></span><span class="legend-hidden" data-i18n="legendHidden"></span><span id="summary"></span><span id="audioSummary"></span></div>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+  <input id="relinkFile" type="file" accept=".mp4,.png,.jpg,.jpeg,.wav,.mp3" hidden>
+  <audio id="audioPlayer" preload="auto" hidden></audio>
+  <dialog id="clipDialog" class="clip-dialog" aria-labelledby="clipEditTitle" aria-describedby="clipEditHelp">
+    <div class="clip-edit-heading"><h2 id="clipEditTitle" data-i18n="detailTitle"></h2><strong id="clipEditName"></strong></div>
+    <p id="clipEditHelp" class="muted" data-i18n="detailHelp"></p>
+    <div class="clip-color-workspace"><div class="clip-edit-stage clip-preview-layout">
+      <div class="clip-preview-meta">
+        <div class="clip-edit-clock"><output id="clipEditTime"></output><output id="clipEditLocalTime"></output></div>
+        <div class="clip-preview-settings">
+          <label><span data-i18n="detailSpeed"></span><select id="clipEditRate"><option value="1">1×</option><option value="0.8">0.8×</option><option value="0.7">0.7×</option><option value="0.6">0.6×</option><option value="0.5">0.5×</option></select></label>
+          <label><input id="clipEditLoop" type="checkbox" checked><span data-i18n="detailLoop"></span></label>
+        </div>
+        <p id="clipEditSoundtrack" class="muted"></p>
+      </div>
+      <canvas id="clipPreviewCanvas" width="960" height="540"></canvas>
+      <div class="clip-edit-transport clip-preview-buttons"><button id="clipEditRestart" data-i18n="detailRestart"></button><button id="clipEditPlay" data-i18n="detailPlay"></button></div>
+    </div>
+    <section class="clip-color-panel" aria-labelledby="clipColorTitle"><h3 id="clipColorTitle" data-i18n="colorTitle" hidden></h3><div id="clipColorControls"></div><button id="clipColorReset" data-i18n="colorReset" data-title="colorResetHelp"></button></section></div>
+    <section class="clip-time-panel" aria-labelledby="clipTimeTitle">
+      <div class="clip-time-toolbar"><h3 id="clipTimeTitle" data-i18n="detailTimeline"></h3><div>
+        <button id="clipViewLeft" data-title="detailPanLeft">‹</button><button id="clipViewRight" data-title="detailPanRight">›</button>
+        <button id="clipViewOut" data-title="zoomOut">−</button><button id="clipViewIn" data-title="zoomIn">+</button>
+        <button id="clipViewFit" data-i18n="detailFitClip"></button><button id="clipViewRange" data-i18n="detailFitRange"></button>
+      </div></div>
+      <div class="clip-time-grid">
+        <div class="clip-time-labels" aria-hidden="true"><span></span><span data-i18n="detailRange"></span><span data-i18n="audio"></span><span data-i18n="video"></span></div>
+        <div id="clipTimeSurface" class="clip-time-surface">
+          <div id="clipTimeRuler" class="clip-time-ruler" tabindex="0" role="group" data-label="detailSeek"></div>
+          <div id="clipRangeLane" class="clip-range-lane" data-title="detailRangeHelp">
+            <div id="clipRangeBand" class="clip-range-band"></div>
+            <button id="clipRangeIn" class="clip-range-handle" data-range-edge="start" role="slider" data-label="loopStart" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">I</button>
+            <button id="clipRangeOut" class="clip-range-handle" data-range-edge="end" role="slider" data-label="loopEnd" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1">O</button>
+          </div>
+          <div id="clipTimeWaveLane" class="clip-time-wave-lane" data-title="detailRangeHelp"><canvas id="clipTimeWave" data-label="detailWaveform"></canvas><div id="clipWaveSilence" class="clip-wave-silence" hidden></div><span id="clipTimeWaveMessage"></span></div>
+          <div class="clip-time-video-lane"><div id="clipTimeContext" aria-hidden="true"></div><div id="clipTimeOriginal" class="clip-time-original" hidden></div>
+            <div id="clipTimeBlock" class="clip-time-block" tabindex="0" role="slider" data-label="clipPosition" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <span id="clipTimeTrimIn" class="clip-time-trim head"></span><span id="clipTimeTrimOut" class="clip-time-trim tail"></span><span id="clipTimeCovered"></span><strong id="clipTimeName"></strong><small id="clipTimePosition"></small>
+            </div>
+          </div>
+          <div id="clipTimePlayhead" class="clip-time-playhead"></div>
+        </div>
+      </div>
+      <p class="muted" data-i18n="detailTimelineHelp"></p>
+    </section>
+    <input id="clipEditSeek" class="clip-edit-seek" type="range" min="0" max="1" value="0" data-label="detailSeek">
+    <div class="clip-edit-range"><span id="clipEditRangeStart"></span><span id="clipEditRangeEnd"></span></div>
+    <div class="clip-adjust-grid">
+    <div class="clip-loop-controls">
+      <label><span data-i18n="loopStart"></span><input id="clipLoopStart" type="number" min="0" step="0.001"></label>
+      <label><span data-i18n="loopEnd"></span><input id="clipLoopEnd" type="number" min="0" step="0.001"></label>
+      <output id="clipLoopDuration"></output>
+      <button id="clipLoopSetIn" data-i18n="loopSetIn"></button><button id="clipLoopSetOut" data-i18n="loopSetOut"></button><button id="clipLoopReset" data-i18n="loopReset"></button>
+      <span id="clipLoopMode" class="muted"></span>
+      <span class="muted" data-i18n="loopRemembered"></span>
+    </div>
+    <div class="clip-edit-position">
+      <label for="clipEditPosition" data-i18n="clipPosition"></label>
+      <div class="clip-edit-position-row"><input id="clipEditPosition" type="number" min="0" step="0.001"><output id="clipEditDelta"></output><button id="clipEditReset" data-i18n="detailReset"></button></div>
+      <div class="clip-edit-nudge"><button id="clipEarlier5" data-i18n="detailEarlier5"></button><button id="clipEarlier" data-i18n="detailEarlier"></button><button id="clipLater" data-i18n="detailLater"></button><button id="clipLater5" data-i18n="detailLater5"></button></div>
+      <p class="muted" data-i18n="detailKeys"></p>
+    </div>
+    </div>
+    <p id="clipEditStatus" class="error-text" role="status" hidden></p>
+    <div class="dialog-actions"><button id="clipEditCancel" data-i18n="detailCancel"></button><button id="clipEditApply" class="primary" data-i18n="detailApply"></button></div>
+    <audio id="clipAudioPlayer" preload="auto" hidden></audio>
+  </dialog>
+  <dialog id="boundaryDialog" class="clip-dialog boundary-dialog" aria-labelledby="boundaryTitle">
+    <div class="boundary-heading"><h2 id="boundaryTitle" data-i18n="boundaryEdit"></h2><p id="boundarySummary" class="boundary-summary"></p></div>
+    <div class="boundary-workspace">
+    <div class="boundary-preview"><div class="clip-edit-stage"><canvas id="boundaryCanvas" width="640" height="360"></canvas></div><div class="clip-edit-clock"><output id="boundaryTime"></output><span id="boundaryAudioName"></span></div></div>
+    <div class="boundary-settings">
+    <div class="boundary-cards"><section id="boundaryBefore"></section><section id="boundaryAfter"></section></div>
+    <div class="boundary-options"><div class="boundary-choice">
+    <fieldset id="boundaryOverlap"><legend data-i18n="boundaryPriority"></legend><label><input type="radio" name="boundaryPriority" id="boundaryPreferBefore"><span data-i18n="boundaryUseBefore"></span></label><label><input type="radio" name="boundaryPriority" id="boundaryPreferAfter"><span data-i18n="boundaryUseAfter"></span></label></fieldset>
+    <fieldset id="boundaryGap"><legend data-i18n="boundaryFill"></legend><label><input type="radio" name="boundaryFill" value="black"><span data-i18n="boundaryBlack"></span></label><label><input type="radio" name="boundaryFill" value="previous"><span data-i18n="boundaryHoldBefore"></span></label><label><input type="radio" name="boundaryFill" value="next"><span data-i18n="boundaryHoldAfter"></span></label></fieldset>
+    <p id="boundaryCutNote" class="muted" data-i18n="boundaryCutNote"></p>
+    <p id="boundaryResult" role="status"></p>
+    </div><div class="boundary-effect">
+    <fieldset class="boundary-transition"><legend data-i18n="transition"></legend><label><span data-i18n="transitionType"></span><select id="boundaryTransition"><option value="none" data-i18n="transitionNone"></option><option value="fade" data-i18n="transitionFade"></option><option value="wipe" data-i18n="transitionWipe"></option><option value="wipe_left" data-i18n="transitionWipeLeft"></option><option value="wipe_up" data-i18n="transitionWipeUp"></option><option value="wipe_down" data-i18n="transitionWipeDown"></option><option value="fade_blur" data-i18n="transitionBlur"></option></select></label><label><span data-i18n="transitionFrames"></span><input id="boundaryTransitionFrames" type="number" min="1" max="100000" step="1" value="8"></label><output id="boundaryTransitionRange"></output></fieldset>
+    <p id="boundaryTransitionNote" class="muted" data-i18n="transitionHelp" hidden></p>
+    </div></div></div></div>
+    <div class="boundary-controls">
+    <div class="boundary-playback"><button id="boundaryPlay" data-i18n="detailPlay"></button><button id="boundaryRestart" data-i18n="detailRestart"></button><label><span data-i18n="detailSpeed"></span><select id="boundaryRate"><option value="1">1×</option><option value="0.8">0.8×</option><option value="0.7">0.7×</option><option value="0.6">0.6×</option><option value="0.5">0.5×</option></select></label><label><input id="boundaryLoop" type="checkbox" checked><span data-i18n="detailLoop"></span></label></div>
+    <div class="boundary-view-tools"><span data-i18n="boundaryView"></span><button id="boundaryPanLeft" data-title="boundaryPanLeft">←</button><button id="boundaryZoomOut" data-title="boundaryZoomOut">−</button><button id="boundaryZoomIn" data-title="boundaryZoomIn">＋</button><button id="boundaryPanRight" data-title="boundaryPanRight">→</button><button id="boundaryFit" data-i18n="boundaryFit"></button><button id="boundaryFitPair" data-i18n="boundaryFitPair"></button><output id="boundaryViewRange"></output></div>
+    </div>
+    <div id="boundaryTimeline" class="boundary-timeline"><canvas id="boundaryOverview" width="960" height="128" data-label="boundaryOverview"></canvas></div>
+    <p class="muted" data-i18n="boundaryTrimHelp"></p>
+    <input id="boundarySeek" class="clip-edit-seek" type="range" data-label="seek">
+    <p id="boundaryError" class="error-text" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="boundaryCancel" data-i18n="detailCancel"></button><button id="boundaryApply" class="primary" data-i18n="detailApply"></button></div>
+    <audio id="boundaryAudio" preload="auto" hidden></audio>
+  </dialog>
+  <dialog id="audioDialog" class="clip-dialog audio-dialog" aria-labelledby="audioEditTitle">
+    <div class="clip-edit-heading"><h2 id="audioEditTitle" data-i18n="audioEditTitle"></h2><strong id="audioEditName"></strong></div>
+    <div class="audio-edit-workspace">
+      <div><div class="clip-edit-stage"><canvas id="audioEditCanvas" width="640" height="360"></canvas></div><output id="audioEditTime"></output></div>
+      <div class="audio-edit-settings">
+        <section><label for="audioGlobalStart" data-i18n="audioGlobalStart"></label><div class="audio-value"><input id="audioGlobalStart" type="number" min="0" max="86400" step="0.001"><button id="audioGlobalEarlier" data-i18n="detailEarlier"></button><button id="audioGlobalLater" data-i18n="detailLater"></button><button id="audioGlobalZero" data-i18n="resetZero"></button></div><p class="muted" data-i18n="audioGlobalHelp"></p></section>
+        <section><label for="audioSync" data-i18n="audioSync"></label><div class="audio-value"><input id="audioSync" type="number" min="-86400" max="86400" step="0.001"><button id="audioSyncEarlier" data-i18n="detailEarlier"></button><button id="audioSyncLater" data-i18n="detailLater"></button><button id="audioSyncZero" data-i18n="resetZero"></button></div><p class="muted" data-i18n="audioSyncHelp"></p></section>
+        <output id="audioActualStart"></output><p id="audioEditEffect" role="status"></p>
+      </div>
+    </div>
+    <div class="boundary-controls"><div class="boundary-playback"><button id="audioEditPlay" data-i18n="detailPlay"></button><button id="audioEditRestart" data-i18n="detailRestart"></button><label><span data-i18n="detailSpeed"></span><select id="audioEditRate"><option value="1">1×</option><option value="0.8">0.8×</option><option value="0.7">0.7×</option><option value="0.6">0.6×</option><option value="0.5">0.5×</option></select></label><label><input id="audioEditLoop" type="checkbox" checked><span data-i18n="detailLoop"></span></label></div><div class="boundary-view-tools"><span data-i18n="boundaryView"></span><button id="audioViewLeft" data-title="boundaryPanLeft">←</button><button id="audioViewOut" data-title="zoomOut">−</button><button id="audioViewIn" data-title="zoomIn">＋</button><button id="audioViewRight" data-title="boundaryPanRight">→</button><button id="audioViewFit" data-i18n="fit"></button><output id="audioViewRange"></output></div></div>
+    <label class="audio-drag-mode"><span data-i18n="audioDragMode"></span><select id="audioDragMode"><option value="all" data-i18n="audioMoveAll"></option><option value="sync" data-i18n="audioMoveOnly"></option></select></label>
+    <canvas id="audioEditOverview" class="audio-edit-overview" width="960" height="164" data-label="audioOverview"></canvas>
+    <p class="muted" data-i18n="audioOverviewHelp"></p>
+    <input id="audioEditSeek" class="clip-edit-seek" type="range" data-label="seek">
+    <p id="audioEditError" class="error-text" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="audioEditCancel" data-i18n="detailCancel"></button><button id="audioEditApply" class="primary" data-i18n="detailApply"></button></div>
+    <audio id="audioEditPlayer" preload="auto" hidden></audio>
+  </dialog>
+  <dialog id="progressDialog" aria-labelledby="progressTitle">
+    <h2 id="progressTitle"></h2><p id="progressMessage"></p>
+    <progress id="progressBar" max="1"></progress>
+    <p id="exportInfo" class="muted"></p>
+    <div class="dialog-actions"><button id="cancel" data-i18n="cancel"></button><a id="download" class="button primary" hidden data-i18n="download"></a><button id="closeDialog" data-i18n="close" hidden></button></div>
+  </dialog>
+  <script src="vendor/browser-media-io.js"></script>
+  <script src="i18n.js"></script><script src="ui.js"></script><script src="model.js"></script><script src="project.js"></script><script src="recent-folder.js"></script><script src="timed-placement.js"></script><script src="frames.js"></script><script src="media.js"></script>
+  <script src="color-mask.js"></script><script src="color.js"></script><script src="preview.js"></script><script src="timeline.js"></script><script src="clip-timeline.js"></script><script src="clip-editor.js"></script><script src="boundary-timeline.js"></script><script src="boundary-editor.js"></script><script src="audio-editor.js"></script><script src="output-panel.js"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js"></script><script src="upscale.js"></script><script src="app.js"></script>
+</body>
+</html>

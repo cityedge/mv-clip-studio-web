@@ -1,0 +1,343 @@
+/* Integer timeline. Full source footprints and active ranges are separate. */
+(function (root) {
+  'use strict';
+  const gcd = (a,b) => b ? gcd(b,a%b) : a;
+  const integer = n => Number.isSafeInteger(n);
+  const clone = items => items.map(p => ({...p,...(p.color?{color:{...p.color}}:{})}));
+  function validateColor(color){
+    if(color===undefined)return;
+    if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!['mono','sepia','soft','temperature','vignette','brightness','contrast','flip_horizontal'].includes(k)||!integer(v)||v>(k==='flip_horizontal'?1:100)||v<(['temperature','brightness','contrast'].includes(k)?-100:0)))throw Error('INVALID_COLOR');
+  }
+  const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:256000,fps:0,fileName:'MV'});
+  function validateSettings(data){
+    if(!data.output||!['width','height'].every(k=>integer(data.output[k])&&data.output[k]>=2&&data.output[k]<=16384&&data.output[k]%2===0)||!['contain','cover'].includes(data.framing))throw Error('INVALID_OUTPUT');
+    const e=data.encoding;
+    if(!e||!['auto','render'].includes(e.mode)||!['quantizer','variable','constant'].includes(e.rateControl)||!integer(e.quantizer)||e.quantizer<0||e.quantizer>51||!integer(e.bitrate)||e.bitrate<100000||e.bitrate>200000000||![128000,192000,256000,320000].includes(e.audioBitrate)||![0,24,25,30,50,60,24000/1001,30000/1001,60000/1001].includes(e.fps)||typeof e.fileName!=='string'||!e.fileName.trim()||e.fileName.length>120||/[<>:"/\\|?*\x00-\x1f]/.test(e.fileName)||/[. ]$/.test(e.fileName))throw Error('INVALID_OUTPUT');
+  }
+  const boundaryKey = (kind,a,b) => kind+':'+(kind==='overlap'?[a,b].sort():[a,b]).join(':');
+  function validateBoundaryRules(rules,placements){
+    if(!Array.isArray(rules)||rules.length>placements.length*2)throw Error('INVALID_PROJECT');
+    const ids=new Set(placements.map(p=>p.id)),seen=new Set();
+    for(const r of rules){
+      if(!r||!['overlap','gap'].includes(r.kind)||!ids.has(r.aId)||!ids.has(r.bId)||r.aId===r.bId)throw Error('INVALID_PROJECT');
+      const key=boundaryKey(r.kind,r.aId,r.bId);if(seen.has(key))throw Error('INVALID_PROJECT');seen.add(key);
+      if(r.kind==='overlap'?![r.aId,r.bId].includes(r.preferredId):!['black','previous','next'].includes(r.fill))throw Error('INVALID_PROJECT');
+    }
+  }
+  function validateTransitions(transitions,placements){
+    if(!Array.isArray(transitions)||transitions.length>placements.length*2)throw Error('INVALID_PROJECT');
+    const ids=new Set(placements.map(p=>p.id)),seen=new Set();
+    for(const r of transitions){
+      const key=r&&boundaryKey('transition',r.aId,r.bId);
+      if(!r||!ids.has(r.aId)||!ids.has(r.bId)||r.aId===r.bId||seen.has(key)||!['fade','wipe','wipe_left','wipe_right','wipe_up','wipe_down','fade_blur'].includes(r.type)||!integer(r.frames)||r.frames<1||r.frames>100000)throw Error('INVALID_PROJECT');
+      seen.add(key);
+    }
+  }
+  class TimelineModel {
+    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output={width:1920,height:1080};this.quality='standard';this.framing='contain';this.encoding=defaultEncoding(); }
+    get musicStart(){return this.globalStart+this.audioSync;}
+    get outputSize(){return this.output||{width:1920,height:1080};}
+    get outputFps(){return this.encoding.fps||this.fps;}
+    get encoderOptions(){return{...this.outputSize,fps:this.outputFps,videoBitrateMode:this.encoding.rateControl,...(this.encoding.rateControl==='quantizer'?{videoQuantizer:this.encoding.quantizer}:{videoBitrate:this.encoding.bitrate})};}
+    framingFor(p){return p.framing||this.framing;}
+    configure(settings){this.restore({...this.snapshot(),...settings});}
+    setFraming(id,framing){const items=clone(this.placements),p=items.find(p=>p.id===id);if(!p)throw Error('INVALID_PROJECT');if(framing==='project')delete p.framing;else p.framing=framing;this.commit(items);}
+    get videoBitrate(){const {width,height}=this.outputSize;return Math.round(Math.min(60000000,Math.max(12000000,12000000*width*height*this.fps/(1280*720*30)))*(this.quality==='high'?1.5:1));}
+    get durationTicks() { return this.placements.reduce((n,p)=>Math.max(n,p.startTick+p.durationTick),0); }
+    get duration() { return this.durationTicks/this.timeScale; }
+    get fullDuration() { return this.placements.reduce((n,p)=>Math.max(n,this.fullEnd(p)),0)/this.timeScale; }
+    sourceTicks(s,ticks) { return Math.round(ticks*this.timeScale/s.timeScale); }
+    fullStart(p) { const s=this.sources.get(p.sourceId);return s.kind==='image'?p.startTick:p.startTick-this.sourceTicks(s,p.sourceInTick-s.inTick); }
+    fullEnd(p) { const s=this.sources.get(p.sourceId);return s.kind==='image'?p.startTick+p.durationTick:this.fullStart(p)+this.sourceTicks(s,s.outTick-s.inTick); }
+    register(sources) { for(const s of sources)this.sources.set(s.id,s); }
+    ensureScale(s) {
+      if(!integer(s.timeScale)||s.timeScale<=0||!integer(s.inTick)||!integer(s.outTick)||s.outTick<=s.inTick)throw Error('INVALID_PROJECT');
+      // Images have no encoded media clock. Do not force their editable duration
+      // units into the LCM of video clocks (e.g. 12288 and 24000 exceed the cap).
+      const sourceScale=s.kind==='image'?(this.timeScale===1?600:this.timeScale):s.timeScale;
+      const scale=this.timeScale/gcd(this.timeScale,sourceScale)*sourceScale;
+      if(!integer(scale)||scale>1000000)throw Error('TIME_RESOLUTION');
+      const factor=scale/this.timeScale;
+      for(const p of this.placements){p.startTick*=factor;p.durationTick*=factor;}
+      this.timeScale=scale;
+      for(const p of this.placements){const source=this.sources.get(p.sourceId);if(source.kind==='image')p.durationTick=this.sourceTicks(source,p.sourceOutTick-p.sourceInTick);}
+    }
+    frameTick(seconds) { return Math.round(Math.round(seconds*this.fps)/this.fps*this.timeScale); }
+    sorted(items=this.placements) { return [...items].sort((a,b)=>this.fullStart(a)-this.fullStart(b)||a.priority-b.priority||a.id.localeCompare(b.id)); }
+    validate(items=this.placements) {
+      if(!integer(this.timeScale)||this.timeScale<1||this.timeScale>1000000||!Number.isFinite(this.fps)||this.fps<1||this.fps>240)throw Error('INVALID_PROJECT');
+      const ids=new Set(),events=[];
+      for(const p of items){
+        const s=this.sources.get(p.sourceId);
+        if(!s||s.kind==='audio'||typeof p.id!=='string'||!/^[\w-]{1,120}$/.test(p.id)||ids.has(p.id)||!integer(p.startTick)||!integer(p.durationTick)||!integer(p.sourceInTick)||!integer(p.sourceOutTick)||!integer(p.priority)||p.framing!==undefined&&!['contain','cover'].includes(p.framing))throw Error('INVALID_PROJECT');
+        ids.add(p.id);
+        validateColor(p.color);
+        if(s.kind!=='image'&&this.timeScale%s.timeScale!==0||p.startTick<0||p.sourceInTick<s.inTick||(s.kind!=='image'&&p.sourceOutTick>s.outTick)||p.sourceOutTick<=p.sourceInTick||p.durationTick<=0||p.durationTick!==this.sourceTicks(s,p.sourceOutTick-p.sourceInTick)||!integer(this.fullEnd(p)))throw Error('INVALID_PROJECT');
+        events.push([Math.max(0,this.fullStart(p)),1],[this.fullEnd(p),-1]);
+      }
+      events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      let count=0;for(const [,change] of events){count+=change;if(count>2)throw Error('THREE_OVERLAP');}
+      return true;
+    }
+    commit(items) {
+      this.validate(items);
+      const next=this.sorted(clone(items)),boundaries=this.boundaries(next),keys=new Set(boundaries.map(b=>b.key));
+      const transitions=this.transitions.filter(r=>boundaries.some(b=>b.aId===r.aId&&b.bId===r.bId));
+      this.checkTransitions(next,transitions);
+      this.boundaryRules=this.boundaryRules.filter(r=>r.kind==='overlap'?boundaries.some(b=>b.kind==='overlap'&&[b.aId,b.bId].includes(r.aId)&&[b.aId,b.bId].includes(r.bId)):keys.has(boundaryKey(r.kind,r.aId,r.bId)));
+      this.transitions=transitions;
+      this.placements=next;this.revision++;
+    }
+    place(sourceId,seconds,length) {
+      const s=this.sources.get(sourceId);if(!s||s.missing||s.error||!s.file)throw Error('MISSING_MEDIA');
+      const oldScale=this.timeScale,oldItems=clone(this.placements),oldFps=this.fps,oldOutput=this.output;
+      try{
+        this.ensureScale(s);
+        const start=seconds===undefined?Math.round(this.fullDuration*this.timeScale):this.frameTick(seconds);
+        const out=s.kind==='image'?Math.max(1,Math.round((length??3)*this.fps)/this.fps*s.timeScale):s.outTick;
+        const p={id:crypto.randomUUID(),sourceId,sourceInTick:s.inTick,sourceOutTick:Math.round(out),startTick:start,durationTick:this.sourceTicks(s,Math.round(out)-s.inTick),priority:Math.max(0,...this.placements.map(p=>p.priority))+1};
+        if(p.startTick+p.durationTick<=0)throw Error('BEFORE_ZERO');
+        this.cropZero(p);
+        this.commit([...this.placements,p]);return p.id;
+      }catch(e){this.timeScale=oldScale;this.placements=oldItems;this.fps=oldFps;this.output=oldOutput;throw e;}
+    }
+    cropZero(p){
+      if(p.startTick>=0)return;
+      const s=this.sources.get(p.sourceId),cut=Math.ceil(-p.startTick*s.timeScale/this.timeScale);
+      p.sourceInTick+=cut;p.startTick+=this.sourceTicks(s,cut);p.durationTick=this.sourceTicks(s,p.sourceOutTick-p.sourceInTick);
+      if(s.kind==='image'){p.sourceOutTick-=p.sourceInTick;p.sourceInTick=0;}
+    }
+    setAudioTiming(start,sync){
+      if(!Number.isFinite(start)||start<0||!Number.isFinite(sync)||Math.abs(sync)>86400||start>86400)throw Error('INVALID_PROJECT');
+      const before=this.snapshot();
+      try{
+        start=Math.round(start*this.fps)/this.fps;sync=Math.round(sync*this.fps)/this.fps;
+        const delta=Math.round((start-this.globalStart)*this.timeScale),items=clone(this.placements),kept=[];
+        for(const p of items){p.startTick+=delta;if(p.startTick+p.durationTick<=0)continue;this.cropZero(p);kept.push(p);}
+        this.globalStart=start;this.audioSync=sync;
+        // Cropping at zero can remove a boundary or its transition handle.
+        const boundaries=this.boundaries(kept);
+        this.transitions=this.transitions.filter(r=>boundaries.some(b=>b.aId===r.aId&&b.bId===r.bId));
+        this.transitions=this.transitions.filter(r=>{try{this.checkTransitions(kept,[r]);return true;}catch{return false;}});
+        this.commit(kept);
+      }catch(e){this.restore(before);throw e;}
+    }
+    add(sources) { this.register(sources);for(const s of sources)this.place(s.id); }
+    candidate(id,kind,value) {
+      const items=clone(this.placements),p=items.find(p=>p.id===id);if(!p)throw Error('INVALID_PROJECT');
+      const s=this.sources.get(p.sourceId),origin=this.fullStart(p);
+      if(kind==='move')p.startTick=Math.max(-this.sourceTicks(s,p.sourceInTick-s.inTick),Math.round(value))+this.sourceTicks(s,p.sourceInTick-s.inTick);
+      else if(kind==='swap'){
+        const other=items.find(p=>p.id===value);if(!other||other===p)return items;
+        const otherOrigin=this.fullStart(other),delta=otherOrigin-origin;p.startTick+=delta;other.startTick-=delta;
+      }else if(s.kind==='image'&&(kind==='in'||kind==='out')){
+        const minimum=Math.max(1,Math.round(s.timeScale/this.fps));
+        if(kind==='in'){const cut=Math.max(-Math.round(p.startTick*s.timeScale/this.timeScale),Math.min(p.sourceOutTick-minimum,Math.round(value)));p.startTick+=this.sourceTicks(s,cut);p.sourceOutTick-=cut;}
+        else p.sourceOutTick=Math.max(minimum,Math.round(value));
+        p.durationTick=this.sourceTicks(s,p.sourceOutTick);
+      }else if(kind==='in'||kind==='out'){
+        const tick=Math.round(value),minimum=Math.max(1,Math.round(s.timeScale/this.fps));
+        if(kind==='in')p.sourceInTick=Math.max(s.inTick,s.inTick+Math.ceil(-origin*s.timeScale/this.timeScale),Math.min(p.sourceOutTick-minimum,tick));
+        else p.sourceOutTick=Math.min(s.outTick,Math.max(p.sourceInTick+minimum,tick));
+        p.startTick=origin+this.sourceTicks(s,p.sourceInTick-s.inTick);p.durationTick=this.sourceTicks(s,p.sourceOutTick-p.sourceInTick);
+      }else throw Error('INVALID_PROJECT');
+      return items;
+    }
+    edit(id,kind,value) { this.commit(this.candidate(id,kind,value)); }
+    move(id,index) { const items=this.sorted(),target=items[Math.max(0,Math.min(items.length-1,index))];if(target)this.edit(id,'swap',target.id); }
+    remove(id) { this.commit(this.placements.filter(p=>p.id!==id)); }
+    promote(id) { const items=clone(this.placements),p=items.find(p=>p.id===id);if(p){const previous=this.boundaryRules;try{p.priority=Math.max(...items.map(x=>x.priority))+1;this.boundaryRules=this.boundaryRules.filter(r=>r.kind!=='overlap'||r.aId!==id&&r.bId!==id);this.commit(items);}catch(e){this.boundaryRules=previous;throw e;}} }
+    rawAt(time,items=this.placements) {
+      const tick=time*this.timeScale;
+      const active=items.filter(p=>tick>=p.startTick-1e-7&&tick<p.startTick+p.durationTick-1e-7).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
+      if(active.length===2&&this.transitions.some(r=>active.some(p=>p.id===r.aId)&&active.some(p=>p.id===r.bId))){
+        const [a,b]=active,contains=(a,b)=>a.startTick<=b.startTick&&a.startTick+a.durationTick>=b.startTick+b.durationTick&&(a.startTick<b.startTick||a.durationTick>b.durationTick);
+        if(contains(a,b))return b;if(contains(b,a))return a;
+      }
+      if(active.length===2){const key=boundaryKey('overlap',active[0].id,active[1].id),rule=this.boundaryRules.find(r=>boundaryKey(r.kind,r.aId,r.bId)===key);if(rule)return active.find(p=>p.id===rule.preferredId);}
+      return active[0]||null;
+    }
+    at(time,items=this.placements) {
+      const actual=this.rawAt(time,items);if(actual)return actual;
+      // Cache derived gaps for repeated preview/export frames. Draft arrays have
+      // distinct identity, so modal/drag candidates cannot reuse stale geometry.
+      const cache=this.boundaryCache;
+      if(!cache||cache.revision!==this.revision||cache.items!==items||cache.rules!==this.boundaryRules)this.boundaryCache={revision:this.revision,items,rules:this.boundaryRules,gaps:this.boundaries(items).filter(b=>b.kind==='gap'&&b.fill!=='black')};
+      const tick=time*this.timeScale,gap=this.boundaryCache.gaps.find(b=>tick>=b.startTick&&tick<b.endTick);
+      return gap?items.find(p=>p.id===(gap.fill==='previous'?gap.aId:gap.bId)):null;
+    }
+    sourceTime(p,time) {
+      const s=this.sources.get(p.sourceId);if(s.kind==='image')return 0;const value=p.sourceInTick/s.timeScale+time-p.startTick/this.timeScale;
+      // Outside the active range, at() only returns a configured gap's endpoint.
+      return Math.max(p.sourceInTick/s.timeScale,Math.min(value,p.sourceOutTick/s.timeScale-Math.min(1e-6,.5/s.timeScale)));
+    }
+    fullSourceTime(p,time,side){
+      const s=this.sources.get(p.sourceId);if(s.kind==='image')return 0;const local=s.inTick/s.timeScale+time-this.fullStart(p)/this.timeScale;
+      const first=s.inTick/s.timeScale,last=s.outTick/s.timeScale-Math.min(1e-6,.5/s.timeScale);
+      // Missing transition handles are role-specific, even for a very long effect:
+      // outgoing always holds its last frame, incoming always holds its first.
+      if(local<first||local>=s.outTick/s.timeScale)return side==='previous'?last:first;
+      return Math.min(local,last);
+    }
+    transitionRegions(items=this.placements,settings=this.transitions){
+      return this.boundaries(items).flatMap(b=>{
+        const effect=settings.find(r=>r.aId===b.aId&&r.bId===b.bId);if(!effect)return [];
+        const center=(b.startTick+b.endTick)/2/this.timeScale,half=effect.frames/this.fps/2,start=center-half,end=center+half;
+        return[{...effect,key:b.key,start,end,from:Math.min(start,b.startTick/this.timeScale),to:Math.max(end,b.endTick/this.timeScale)}];
+      });
+    }
+    checkTransitions(items=this.placements,settings=this.transitions){
+      validateTransitions(settings,items);const regions=this.transitionRegions(items,settings),visible=this.segments(items);
+      for(const r of regions){
+        // Only an actually displayed third clip conflicts. A long background A
+        // hidden by adjacent inserts B/C is not a third layer in their transition.
+        if(visible.some(s=>s.id&&s.id!==r.aId&&s.id!==r.bId&&s.startTick/this.timeScale<r.to-1e-9&&s.endTick/this.timeScale>r.from+1e-9))throw Error('TRANSITION_CONFLICT');
+        const duration=items.reduce((end,p)=>Math.max(end,p.startTick+p.durationTick),0)/this.timeScale;
+        if(r.start<-1e-9||r.end>duration+1e-9)throw Error('TRANSITION_OUTSIDE');
+      }
+      const sorted=[...regions].sort((a,b)=>a.from-b.from);
+      for(let i=1;i<sorted.length;i++)if(sorted[i].from<sorted[i-1].to-1e-9)throw Error('TRANSITION_CONFLICT');
+      return regions;
+    }
+    renderAt(time){
+      const cache=this.transitionCache;
+      if(!cache||cache.revision!==this.revision||cache.items!==this.placements||cache.transitions!==this.transitions)this.transitionCache={revision:this.revision,items:this.placements,transitions:this.transitions,regions:this.transitionRegions()};
+      const effect=this.transitionCache.regions.find(r=>time>=r.from&&time<r.to);
+      if(effect){
+        const a=this.placements.find(p=>p.id===effect.aId),b=this.placements.find(p=>p.id===effect.bId);
+        if(time<effect.start)return{layers:[{p:a,time:this.sourceTime(a,time)}]};
+        if(time>=effect.end)return{layers:[{p:b,time:this.sourceTime(b,time)}]};
+        return{type:effect.type,mix:Math.max(0,Math.min(1,(time-effect.start)/(effect.end-effect.start))),layers:[{p:a,time:this.fullSourceTime(a,time,'previous')},{p:b,time:this.fullSourceTime(b,time,'next')}]};
+      }
+      const p=this.at(time);return{layers:p?[{p,time:this.sourceTime(p,time)}]:[]};
+    }
+    segments(items=this.placements) {
+      const boundaries=[...new Set([0,...items.flatMap(p=>[p.startTick,p.startTick+p.durationTick])])].sort((a,b)=>a-b),segments=[];
+      for(let i=0;i<boundaries.length-1;i++){
+        const start=boundaries[i],end=boundaries[i+1],p=this.rawAt((start+end)/2/this.timeScale,items),id=p?.id||null;
+        if(segments.length&&segments.at(-1).id===id)segments.at(-1).endTick=end;
+        else segments.push({id,startTick:start,endTick:end});
+      }
+      return segments;
+    }
+    boundaries(items=this.placements){
+      const result=[],ordered=[...items].sort((a,b)=>this.fullStart(a)-this.fullStart(b)||a.id.localeCompare(b.id));
+      const order=new Map(ordered.map((p,i)=>[p.id,i])),overlaps=new Set();let active=[];
+      for(const p of [...items].sort((a,b)=>a.startTick-b.startTick||order.get(a.id)-order.get(b.id))){
+        active=active.filter(q=>q.startTick+q.durationTick>p.startTick);
+        for(const q of active){
+          const [a,b]=order.get(q.id)<order.get(p.id)?[q,p]:[p,q],startTick=Math.max(a.startTick,b.startTick),endTick=Math.min(a.startTick+a.durationTick,b.startTick+b.durationTick),key=boundaryKey('overlap',a.id,b.id);
+          overlaps.add(key);
+          const preferredId=this.rawAt((startTick+endTick)/2/this.timeScale,[a,b]).id,ae=a.startTick+a.durationTick,be=b.startTick+b.durationTick;
+          const outer=a.startTick<=b.startTick&&ae>=be?a:b.startTick<=a.startTick&&be>=ae?b:null,inner=outer&&(outer===a?b:a);
+          if(outer&&(outer.startTick<inner.startTick||outer.startTick+outer.durationTick>inner.startTick+inner.durationTick)){
+            const edge=(from,to,at)=>result.push({key:boundaryKey('overlap',a.id,b.id)+':'+from.id+'>'+to.id,kind:'overlap',aId:from.id,bId:to.id,startTick:at,endTick:at,overlapStartTick:startTick,overlapEndTick:endTick,innerId:inner.id,preferredId});
+            if(outer.startTick<inner.startTick)edge(outer,inner,inner.startTick);
+            if(outer.startTick+outer.durationTick>inner.startTick+inner.durationTick)edge(inner,outer,inner.startTick+inner.durationTick);
+          }else result.push({key,kind:'overlap',aId:a.id,bId:b.id,startTick,endTick,preferredId});
+        }active.push(p);
+      }
+      const segments=this.segments(items);
+      for(let i=0;i<segments.length;i++){
+        const s=segments[i],prev=segments[i-1],next=segments[i+1];
+        if(!s.id&&prev?.id&&next?.id){
+          const key=boundaryKey('gap',prev.id,next.id),rule=this.boundaryRules.find(r=>boundaryKey(r.kind,r.aId,r.bId)===key);
+          result.push({key,kind:'gap',aId:prev.id,bId:next.id,startTick:s.startTick,endTick:s.endTick,fill:rule?.fill||'previous'});
+        }else if(s.id&&next?.id&&!overlaps.has(boundaryKey('overlap',s.id,next.id))){
+          result.push({key:boundaryKey('cut',s.id,next.id),kind:'cut',aId:s.id,bId:next.id,startTick:s.endTick,endTick:s.endTick});
+        }
+      }
+      return result.sort((a,b)=>a.startTick-b.startTick||a.endTick-b.endTick||a.key.localeCompare(b.key)).map(b=>({...b,transition:this.transitions.find(r=>r.aId===b.aId&&r.bId===b.bId)}));
+    }
+    setTransition(key,type,frames=8){
+      const b=this.boundaries().find(b=>b.key===key);if(!b)throw Error('INVALID_BOUNDARY');
+      const previous=this.transitions;
+      const previousRules=this.boundaryRules;
+      try{this.transitions=this.transitions.filter(r=>r.aId!==b.aId||r.bId!==b.bId);if(type!=='none'){this.transitions.push({aId:b.aId,bId:b.bId,type,frames});if(b.innerId){this.boundaryRules=this.boundaryRules.filter(r=>r.kind!=='overlap'||boundaryKey(r.kind,r.aId,r.bId)!==boundaryKey('overlap',b.aId,b.bId));this.boundaryRules.push({kind:'overlap',aId:b.aId,bId:b.bId,preferredId:b.innerId});}}this.commit(this.placements);}
+      catch(e){this.transitions=previous;this.boundaryRules=previousRules;throw e;}
+    }
+    displayBoundaries(items=this.placements){
+      const visible=this.segments(items);
+      return this.boundaries(items).filter(b=>{
+        if(!b.innerId)return true;
+        // At B→C inside A, don't stack the hypothetical B→A / A→C edges
+        // over the real cut. Retain pair geometry in boundaries() for saved
+        // overlap preferences and for editing a pair when its priority changes.
+        const at=b.startTick,before=visible.find(s=>s.startTick<at&&s.endTick>=at),after=visible.find(s=>s.startTick<=at&&s.endTick>at);
+        return ![before?.id,after?.id].some(id=>id&&id!==b.aId&&id!==b.bId);
+      });
+    }
+    setBoundary(key,value){
+      const b=this.boundaries().find(b=>b.key===key);if(!b||b.kind==='cut')throw Error('INVALID_BOUNDARY');
+      if(b.kind==='overlap'?![b.aId,b.bId].includes(value):!['black','previous','next'].includes(value))throw Error('INVALID_BOUNDARY');
+      const previous=this.boundaryRules;
+      try{
+        this.boundaryRules=this.boundaryRules.filter(r=>boundaryKey(r.kind,r.aId,r.bId)!==boundaryKey(b.kind,b.aId,b.bId));
+        this.boundaryRules.push({kind:b.kind,aId:b.aId,bId:b.bId,...(b.kind==='overlap'?{preferredId:value}:{fill:value})});
+        // Changing overlap priority can change which visible clips border a gap.
+        this.commit(this.placements);
+      }catch(e){this.boundaryRules=previous;throw e;}
+    }
+    clipRanges(p,items=this.placements,segments=this.segments(items)) {
+      const start=Math.max(0,this.fullStart(p)),end=this.fullEnd(p),activeEnd=p.startTick+p.durationTick;
+      return{start,end,cut:[[start,p.startTick],[activeEnd,end]].filter(([a,b])=>b>a),
+        covered:segments.filter(s=>s.id!==p.id).map(s=>[Math.max(p.startTick,s.startTick),Math.min(activeEnd,s.endTick)]).filter(([a,b])=>b>a)};
+    }
+    lanes(items=this.placements,preferId=null) {
+      const rows=new Map(),ends=[-Infinity,-Infinity];
+      for(const p of this.sorted(items)){
+        const start=this.fullStart(p),row=ends[0]<=start?0:1;rows.set(p.id,row);ends[row]=Math.max(ends[row],this.fullEnd(p));
+      }
+      const selected=items.find(p=>p.id===preferId);
+      if(selected&&rows.get(preferId)===0){
+        const component=new Set([preferId]);let changed=true;
+        while(changed){changed=false;for(const a of items)if(component.has(a.id))for(const b of items)if(!component.has(b.id)&&this.fullStart(a)<this.fullEnd(b)&&this.fullStart(b)<this.fullEnd(a)){component.add(b.id);changed=true;}}
+        if(component.size>1)for(const id of component)rows.set(id,1-rows.get(id));
+      }
+      return rows;
+    }
+    exportClips() {
+      this.validate();if(this.transitions.length||this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))throw Error('UNSUPPORTED_TIMELINE');let expected=0;
+      return [...this.placements].sort((a,b)=>a.startTick-b.startTick).map(p=>{
+        const s=this.sources.get(p.sourceId);
+        if(!s.file||s.missing||s.error)throw Error('MISSING_MEDIA');
+        if(s.kind!=='video'||s.width&&(s.width!==this.outputSize.width||s.height!==this.outputSize.height)||Math.abs((s.fps||this.fps)-this.outputFps)>.001||p.startTick!==expected||p.sourceInTick!==s.inTick||p.sourceOutTick!==s.outTick)throw Error('UNSUPPORTED_TIMELINE');
+        expected+=p.durationTick;return{sourceId:s.id,placementId:p.id,file:s.file};
+      });
+    }
+    copyReason(){
+      if(this.encoding.mode==='render')return 'reasonForced';
+      if(this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))return 'reasonColor';
+      if(this.placements.some(p=>{const s=this.sources.get(p.sourceId);return s.kind==='image';}))return 'reasonImage';
+      if(this.placements.some(p=>{const s=this.sources.get(p.sourceId);return s.width&&(s.width!==this.outputSize.width||s.height!==this.outputSize.height);}))return 'reasonSize';
+      if(this.placements.some(p=>Math.abs((this.sources.get(p.sourceId).fps||this.fps)-this.outputFps)>.001))return 'reasonFps';
+      try{this.exportClips();return this.placements.length?'':'reasonEmpty';}catch{return 'reasonEdit';}
+    }
+    isCopy() { return !this.copyReason(); }
+    snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
+    restore(data) {
+      const previous=this.snapshot();
+      try{
+        this.timeScale=data.timeScale;this.fps=data.fps;this.globalStart=data.globalStart??0;this.audioSync=data.audioSync??0;this.output=data.output?{...data.output}:null;this.quality=data.quality??'standard';if(!['standard','high'].includes(this.quality))throw Error('INVALID_PROJECT');
+        if(!Number.isFinite(this.globalStart)||this.globalStart<0||this.globalStart>86400||!Number.isFinite(this.audioSync)||Math.abs(this.audioSync)>86400||this.output&&!['width','height'].every(k=>integer(this.output[k])&&this.output[k]>0&&this.output[k]<=16384))throw Error('INVALID_PROJECT');
+        if(!this.output){const s=this.sources.get(data.placements.find(p=>this.sources.get(p.sourceId)?.kind==='video')?.sourceId);if(s?.width&&s?.height)this.output={width:s.width,height:s.height};}
+        this.output??={width:1920,height:1080};this.framing=data.framing??'contain';
+        // Older browser projects retain their bitrate-based export quality.
+        this.encoding=data.encoding?{...data.encoding}:{...defaultEncoding(),rateControl:'variable',bitrate:this.videoBitrate,audioBitrate:192000};
+        validateSettings(this);
+        this.validate(data.placements);
+        const rules=data.boundaryRules===undefined?[]:data.boundaryRules;
+        validateBoundaryRules(rules,data.placements);this.boundaryRules=clone(rules);
+        const transitions=data.transitions===undefined?[]:data.transitions;validateTransitions(transitions,data.placements);this.transitions=clone(transitions);
+        const keys=new Set(this.boundaries(data.placements).map(b=>b.key));
+        if(this.boundaryRules.some(r=>r.kind==='overlap'?!this.boundaries(data.placements).some(b=>b.kind==='overlap'&&[b.aId,b.bId].includes(r.aId)&&[b.aId,b.bId].includes(r.bId)):!keys.has(boundaryKey(r.kind,r.aId,r.bId))))throw Error('INVALID_PROJECT');
+        if(this.transitionRegions(data.placements).length!==this.transitions.length)throw Error('INVALID_PROJECT');
+        this.commit(data.placements);
+      }
+      catch(e){Object.assign(this,previous);throw e;}
+    }
+  }
+  const timeToPx = (time, pixelsPerSecond) => time * pixelsPerSecond;
+  const pxToTime = (px, pixelsPerSecond) => px / pixelsPerSecond;
+  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor };
+})(globalThis);

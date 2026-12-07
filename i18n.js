@@ -1,0 +1,219 @@
+(function (root) {
+  'use strict';
+  const messages = {
+    ja: {
+      timelineScroll:'タイムラインを横にスクロール',
+      addVideo:'動画を追加',addAudio:'音源を選択',export:'MP4を書き出す',emptyTitle:'クリップを追加して、MVをつくる',emptySubtitle:'動画を下のトラックへドロップ',
+      loadingFrame:'フレームを読み込み中',toStart:'先頭へ',toEnd:'末尾へ',play:'再生（Space）',pause:'停止（Space）',timeline:'タイムライン',video:'動画',audio:'音声',
+      moveLeft:'選択クリップを前へ（Alt＋←）',moveRight:'選択クリップを後ろへ（Alt＋→）',deleteClip:'選択クリップを削除（Delete）',removeAudio:'音源を外す',
+      zoom:'タイムラインの拡大率',zoomIn:'拡大',zoomOut:'縮小',fit:'全体表示',seek:'再生位置',timelineHelp:'クリップをドラッグして並べ替え。時間目盛りをクリックして再生位置を移動。',
+      videoDrop:'MP4をドロップ、または「動画を追加」',audioDrop:'WAV / MP3をドロップ（省略時は無音）',silence:'無音',outputEnd:'書き出し終端',
+      summary:'{count}クリップ　｜　動画の長さ {duration}',noAudio:'音源なし · 無音で書き出し',audioEqual:'音源：{name}',
+      audioShort:'音源の後に {duration} の無音を補います',audioLong:'音源の最後 {duration} は書き出しに含めません',
+      selected:'{name}　｜　開始 {start} → 終了 {end}　｜　長さ {duration}',cancel:'中止',close:'閉じる',download:'MP4を保存',
+      importing:'素材を読み込み中',checking:'クリップを確認中',waveform:'音声と波形を読み込み中',exporting:'MP4を書き出し中',
+      stage_inspecting:'映像を検査中',stage_copying:'映像と音声を書き込み中',stage_finalizing:'ファイルを確定中',stage_complete:'保存が完了しました',
+      saved:'MP4を保存しました',ready:'MP4が完成しました',readyMessage:'「MP4を保存」から完成ファイルをダウンロードしてください。',savedMessage:'指定した保存先へ書き込みが完了しました。',
+      exportInfo:'{duration} · 映像は無再圧縮 · {audio}',aac:'音声 AAC 192 kbps',cancelled:'処理を中止しました。',cancelling:'中止処理を待っています…',
+      errorTitle:'処理できませんでした',unsupported:'この素材は無再圧縮結合に対応していません。',invalidFile:'MP4動画、またはWAV / MP3音源を指定してください。',
+      audioOnlyOne:'音源は1つだけ選んでください。',emptyFile:'空のファイルは使用できません。',missingLibrary:'同梱ライブラリを読み込めません。ZIPをすべて展開してindex.htmlを開いてください。',
+      VIDEO_DIMENSIONS:'動画の縦横サイズがほかのクリップと異なります。',AVC_CONFIG:'動画の圧縮設定が異なります。同じ設定で生成したクリップを使用してください。',
+      DISPLAY_METADATA:'動画の向き・画面比・色の設定が一致しません。',TIME_RESOLUTION:'動画の時間単位を正確に統一できません。',
+      VIDEO_TRACK_COUNT:'映像トラックが1つのMP4を使用してください。',CODEC:'対応するH.264 MP4を使用してください。',
+      LIMIT:'処理できる容量・時間の上限を超えています。保存先を指定するか、素材の量を減らしてください。',
+      ENCODE_FAILED:'書き出しまたは保存に失敗しました。保存先の空き容量・権限を確認して再試行してください。',DECODE_FAILED:'素材を読み込めません。ファイルの状態と形式を確認してください。',
+      unsupportedTimeline:'この版では全長クリップの連続配置だけを書き出せます。',sourceOverwrite:'入力素材と同じ名前には保存できません。別の名前を指定してください。',
+      previewError:'プレビューを再生できません。別の位置を選ぶか、Chrome / Edgeで開いてください。',audioPreviewError:'音源を試聴できません。Chrome / Edgeで確認してください。',
+      noAudioTrack:'このファイルには読み込める音声がありません。',dropImport:'素材を追加しました。',audioLoaded:'音源を設定しました。',
+      failedClip:'クリップ {index}「{name}」：{reason}',failedFile:'「{name}」：{reason}',saveCancelled:'保存を取り消しました。',
+      browserHint:'このアプリはデスクトップ版Chrome / Edgeを対象としています。',emptySelection:'クリップを選択してください。'
+    },
+    en: {
+      timelineScroll:'Scroll timeline horizontally',
+      addVideo:'Add clips',addAudio:'Choose audio',export:'Export MP4',emptyTitle:'Add clips. Make a music video.',emptySubtitle:'Drop your videos onto the track below',
+      loadingFrame:'Loading frame',toStart:'Go to start',toEnd:'Go to end',play:'Play (Space)',pause:'Pause (Space)',timeline:'Timeline',video:'Video',audio:'Audio',
+      moveLeft:'Move selected clip earlier (Alt + Left)',moveRight:'Move selected clip later (Alt + Right)',deleteClip:'Delete selected clip (Delete)',removeAudio:'Remove audio',
+      zoom:'Timeline zoom',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit all',seek:'Playhead',timelineHelp:'Drag clips to reorder. Click the ruler to seek.',
+      videoDrop:'Drop MP4 clips or choose “Add clips”',audioDrop:'Drop WAV / MP3 (optional; silent if empty)',silence:'Silence',outputEnd:'Export end',
+      summary:'{count} clips　|　Video duration {duration}',noAudio:'No soundtrack · Silent export',audioEqual:'Audio: {name}',
+      audioShort:'Add {duration} of silence after the soundtrack',audioLong:'The last {duration} of the soundtrack will be trimmed',
+      selected:'{name}　|　Start {start} → End {end}　|　Length {duration}',cancel:'Cancel',close:'Close',download:'Save MP4',
+      importing:'Importing media',checking:'Checking clips',waveform:'Reading audio and waveform',exporting:'Exporting MP4',
+      stage_inspecting:'Inspecting video',stage_copying:'Writing video and audio',stage_finalizing:'Finalizing file',stage_complete:'Saved',
+      saved:'MP4 saved',ready:'Your MP4 is ready',readyMessage:'Choose “Save MP4” to download the finished file.',savedMessage:'The file was written to your selected destination.',
+      exportInfo:'{duration} · Video copied without re-encoding · {audio}',aac:'AAC audio at 192 kbps',cancelled:'Operation cancelled.',cancelling:'Waiting for cancellation…',
+      errorTitle:'Could not complete this operation',unsupported:'This media is not supported for lossless concatenation.',invalidFile:'Choose MP4 video or WAV / MP3 audio files.',
+      audioOnlyOne:'Choose only one soundtrack.',emptyFile:'Empty files cannot be used.',missingLibrary:'The bundled library could not be loaded. Extract the whole ZIP before opening index.html.',
+      VIDEO_DIMENSIONS:'The video dimensions differ from the other clips.',AVC_CONFIG:'The video encoding settings differ. Use clips generated with matching settings.',
+      DISPLAY_METADATA:'Video rotation, aspect ratio or color settings differ.',TIME_RESOLUTION:'The video timebases cannot be combined exactly.',
+      VIDEO_TRACK_COUNT:'Use MP4 files containing exactly one video track.',CODEC:'Use supported H.264 MP4 video.',
+      LIMIT:'The size or duration limit was exceeded. Choose a file destination or reduce the amount of media.',
+      ENCODE_FAILED:'Export or saving failed. Check the destination space and permissions, then try again.',DECODE_FAILED:'Could not read the media. Check the file and its format.',
+      unsupportedTimeline:'This version only exports complete, contiguous clips.',sourceOverwrite:'Choose a different filename from your input media.',
+      previewError:'Preview could not play. Seek to another position or open the app in Chrome / Edge.',audioPreviewError:'The soundtrack could not play. Try Chrome / Edge.',
+      noAudioTrack:'No readable audio track was found.',dropImport:'Clips added.',audioLoaded:'Soundtrack selected.',
+      failedClip:'Clip {index} “{name}”: {reason}',failedFile:'“{name}”: {reason}',saveCancelled:'Save cancelled.',
+      browserHint:'This app targets desktop Chrome / Edge.',emptySelection:'Select a clip.'
+    }
+  };
+  Object.assign(messages.ja,{
+    openProject:'フォルダを開く',saveProject:'保存',noProject:'プロジェクト未選択',openFirst:'プロジェクトフォルダを開いて始めます。',
+    assets:'プロジェクトの素材',refreshAssets:'更新',searchAssets:'素材を検索',assetFilter:'素材の種類',allAssets:'すべて',assetEmpty:'動画・音源がここに並びます。ほかの作業ファイルはそのまま保管できます。',
+    addVideo:'素材を追加',addAudio:'音源を追加',placeAsset:'配置',chooseAssetAudio:'音源に設定',relinkMedia:'再指定',usedCount:'使用 {count} 回',selectedAudio:'使用中',
+    missingMedia:'ファイルなし · 配置は保持',changedMedia:'内容が変更されています · 再指定してください',missingSoundtrack:'音源ファイルがありません。再指定するか音源を外してください。',
+    timelinePreview:'タイムラインのプレビュー',sourcePreview:'素材プレビュー：{name}',returnTimeline:'タイムラインへ戻る',panelDivider:'プレビューと素材一覧の幅',
+    clipPosition:'全長の配置位置（秒）',trimHead:'先頭カット（秒）',trimTail:'末尾カット（秒）',nudgeLeft:'−1フレーム',nudgeRight:'＋1フレーム',preferClip:'このクリップを優先',
+    swapMode:'スワップ',undo:'元に戻す（Ctrl＋Z）',redo:'やり直す（Ctrl＋Shift＋Z）',
+    moveLeft:'前のクリップとスワップ（Alt＋←）',moveRight:'次のクリップとスワップ（Alt＋→）',
+    timelineHelp:'ドラッグで位置調整、縦のつまみでカット。Shift＋ドラッグでスワップ。Altでスナップ解除。',
+    videoDrop:'素材一覧から動画をドラッグ',emptyTitle:'フォルダから、MVの続きを',emptySubtitle:'プロジェクトフォルダを開き、素材をトラックへ配置',
+    legendCut:'斜線：手動カット',legendHidden:'点模様：重なりで不採用',blackGap:'空白 · 黒画面',copyMode:'書き出し：無再圧縮',renderMode:'書き出し：再エンコード · 未補完の隙間は黒画面',
+    moveHint:'仮配置 · 離すと確定（Altでスナップ解除）',swapHint:'入れ替え後の仮配置 · 離すと確定',
+    THREE_OVERLAP:'全長ブロックが同時に3本重なるため、この位置には確定できません。',SWAP_TARGET:'スワップする相手の上で離してください。',
+    INVALID_PROJECT:'編集ファイルの形式・時間情報が不正、または対応していない版です。元のファイルは上書きしません。',
+    PROJECT_CONFLICT:'編集ファイルがほかで更新されたか、保存先が使用中です。フォルダを開き直して確認してください。',
+    MISSING_MEDIA:'使用する素材を読み込めません。素材一覧から再指定してください。',RELINK_MISMATCH:'再指定する素材の種類・長さ・寸法が元の素材と一致しません。',
+    FOLDER_LIMIT:'素材数またはフォルダの階層が上限を超えています。',folderUnsupported:'フォルダの読み書きに対応したデスクトップ版Chrome / Edgeで開いてください。',
+    openingProject:'プロジェクトを開いています',restoringProject:'編集状態を復元中',refreshingAssets:'素材一覧を更新中',savingProject:'保存中…',projectSaved:'保存済み',projectDirty:'未保存の変更あり',saveFailed:'保存に失敗 ·「保存」で再試行',
+    operationFailed:'処理に失敗しました。ファイルの状態・保存先の権限と空き容量を確認してください。',NotAllowedError:'フォルダへのアクセスが許可されていません。フォルダを開き直してください。',NoModificationAllowedError:'保存先がほかで使用されています。処理が終わってから再試行してください。',
+    assetsImported:'素材をフォルダへ追加しました。',wrongTrack:'動画は動画トラックへ、音源は音声トラックへ配置してください。',stage_rendering:'編集結果の映像・音声を書き込み中'
+  });
+  Object.assign(messages.en,{
+    openProject:'Open folder',saveProject:'Save',noProject:'No project selected',openFirst:'Open a project folder to begin.',
+    assets:'Project media',refreshAssets:'Refresh',searchAssets:'Search media',assetFilter:'Media type',allAssets:'All media',assetEmpty:'Videos and music appear here. Keep other working files freely in the same folder.',
+    addVideo:'Add media',addAudio:'Add soundtrack',placeAsset:'Place',chooseAssetAudio:'Use audio',relinkMedia:'Relink',usedCount:'Used {count}×',selectedAudio:'In use',
+    missingMedia:'Missing · Placement retained',changedMedia:'File changed · Relink to use it',missingSoundtrack:'The soundtrack is missing. Relink it or remove it from the track.',
+    timelinePreview:'Timeline preview',sourcePreview:'Source preview: {name}',returnTimeline:'Back to timeline',panelDivider:'Preview and media panel widths',
+    clipPosition:'Full clip position (s)',trimHead:'Trim start (s)',trimTail:'Trim end (s)',nudgeLeft:'−1 frame',nudgeRight:'+1 frame',preferClip:'Prefer this clip',
+    swapMode:'Swap',undo:'Undo (Ctrl + Z)',redo:'Redo (Ctrl + Shift + Z)',moveLeft:'Swap with previous clip (Alt + Left)',moveRight:'Swap with next clip (Alt + Right)',
+    timelineHelp:'Drag to move, use handles to trim. Shift + drag swaps clips. Alt disables snapping.',
+    videoDrop:'Drag a video from project media',emptyTitle:'Resume your music video',emptySubtitle:'Open a project folder and place media on the timeline',
+    legendCut:'Hatching: trimmed',legendHidden:'Dots: covered by another clip',blackGap:'Gap · Black video',copyMode:'Export: no video re-encoding',renderMode:'Export: re-encoded · Unfilled gaps are black',
+    moveHint:'Provisional placement · Release to commit (Alt disables snapping)',swapHint:'Provisional swap · Release to commit',
+    THREE_OVERLAP:'Three full clip blocks would overlap at the same time. This placement cannot be committed.',SWAP_TARGET:'Release over the clip you want to swap with.',
+    INVALID_PROJECT:'Invalid or unsupported project format or timing. The existing file will not be overwritten.',PROJECT_CONFLICT:'The project was changed elsewhere or is being written. Reopen the folder to review it.',
+    MISSING_MEDIA:'A required source is unavailable. Relink it from the media list.',RELINK_MISMATCH:'The replacement type, duration or dimensions differ from the original.',
+    FOLDER_LIMIT:'Too many media files or folder levels.',folderUnsupported:'Open this app in desktop Chrome / Edge with folder read/write support.',
+    openingProject:'Opening project',restoringProject:'Restoring edit',refreshingAssets:'Refreshing media',savingProject:'Saving…',projectSaved:'Saved',projectDirty:'Unsaved changes',saveFailed:'Save failed · Choose Save to retry',
+    operationFailed:'Operation failed. Check the files, destination permissions and free space.',NotAllowedError:'Folder access was not granted. Open the folder again.',NoModificationAllowedError:'The destination is in use. Retry when the other write finishes.',
+    assetsImported:'Media added to the project folder.',wrongTrack:'Place video on the video track and music on the audio track.',stage_rendering:'Rendering edited video and audio'
+  });
+  Object.assign(messages.ja,{
+    dropAt:'開始 {time}',dropAtApprox:'開始目安 {time}',dropInvalid:'配置不可 · {time}',dropLeftEdge:'この線がクリップ全長の左端です。',
+    detailOpen:'詳細・リップシンク',detailTitle:'クリップの調整・設定',
+    detailHelp:'カット前のクリップ全体を、プロジェクトの音源に合わせて試聴します。前後のクリップは下の時間軸に薄く表示します。プレビューは選択クリップのみです。',
+    detailSoundtrack:'音源：{name} · 速度を変えても音程を保持',detailNoAudio:'音源が未設定または読み込めないため、無音で確認します。',
+    detailSeek:'試聴位置（プロジェクト時間）',detailTime:'音源・プロジェクト {time}',detailLocalTime:'クリップ内 {time}',
+    detailPlay:'再生',detailPause:'停止',detailRestart:'区間の先頭へ',detailSpeed:'再生速度',detailLoop:'区間をループ',detailCancel:'キャンセル',
+    detailDelta:'変更量 {value} 秒',detailReset:'元の位置へ',detailEarlier:'← 1フレーム',detailLater:'1フレーム →',detailEarlier5:'← 5フレーム',detailLater5:'5フレーム →',
+    detailKeys:'左へ動かすと映像が早く、右へ動かすと遅くなります。←／→で1フレーム、Shift併用で5フレーム移動。速度は試聴だけに適用されます。',detailApply:'適用',
+    timelineHelp:'ドラッグで移動、つまみでカット。ダブルクリックで位置の詳細調整。Shift＋ドラッグでスワップ。Altでスナップ解除。'
+  });
+  Object.assign(messages.en,{
+    dropAt:'Start {time}',dropAtApprox:'Approx. start {time}',dropInvalid:'Cannot place · {time}',dropLeftEdge:'This line marks the full clip’s left edge.',
+    detailOpen:'Details / lip sync',detailTitle:'Clip adjustments & settings',
+    detailHelp:'Audition the full, untrimmed clip against the project soundtrack. Other overlapping clips are hidden in this preview.',
+    detailSoundtrack:'Soundtrack: {name} · Pitch preserved at slower speeds',detailNoAudio:'No available soundtrack. This preview is silent.',
+    detailSeek:'Audition position (project time)',detailTime:'Soundtrack / project {time}',detailLocalTime:'Within clip {time}',
+    detailPlay:'Play',detailPause:'Pause',detailRestart:'Back to range start',detailSpeed:'Speed',detailLoop:'Loop range',detailCancel:'Cancel',
+    detailDelta:'Change {value} s',detailReset:'Reset position',detailEarlier:'← 1 frame',detailLater:'1 frame →',detailEarlier5:'← 5 frames',detailLater5:'5 frames →',
+    detailKeys:'Move left for earlier video, right for later video. Left / Right moves one frame; hold Shift for five. Speed affects audition only.',detailApply:'Apply',
+    timelineHelp:'Drag to move, handles to trim. Double-click for timing details. Shift + drag swaps. Alt disables snapping.'
+  });
+  Object.assign(messages.ja,{
+    detailTimeline:'波形とクリップ',detailPanLeft:'時間軸を前へ',detailPanRight:'時間軸を後ろへ',detailFitClip:'クリップ全体',detailFitRange:'区間を拡大',detailRange:'区間',
+    detailWaveform:'音源の波形',detailRangeHelp:'ドラッグで試聴区間を選択。クリックでシーク。',
+    detailTimelineHelp:'動画ブロックをドラッグして位置調整。波形をドラッグして試聴区間を選択し、I／Oのつまみで両端を調整します。',
+    loopStart:'区間開始（秒）',loopEnd:'区間終了（秒）',loopDuration:'長さ {time}',loopSetIn:'I：ここを開始',loopSetOut:'O：ここを終了',loopReset:'全長に戻す',
+    loopFixed:'試聴区間は音源時刻に固定',loopFollowsClip:'クリップ全長＋前後0.5秒を試聴',loopRemembered:'試聴区間はクリップごとに自動保存（キャンセル時も保持）'
+  });
+  Object.assign(messages.en,{
+    detailTimeline:'Waveform and clip',detailPanLeft:'Pan earlier',detailPanRight:'Pan later',detailFitClip:'Fit clip',detailFitRange:'Zoom to range',detailRange:'Range',
+    detailWaveform:'Soundtrack waveform',detailRangeHelp:'Drag to select an audition range. Click to seek.',
+    detailTimelineHelp:'Drag the video block to adjust its position. Drag across the waveform to select a range; move the I / O handles to refine it.',
+    loopStart:'Range start (s)',loopEnd:'Range end (s)',loopDuration:'Length {time}',loopSetIn:'I: Start here',loopSetOut:'O: End here',loopReset:'Full clip range',
+    loopFixed:'Audition range stays fixed to soundtrack time',loopFollowsClip:'Audition the full clip with 0.5 s on each side',loopRemembered:'Ranges are saved per clip, even when you cancel position changes.'
+  });
+  Object.assign(messages.ja,{
+    placingTimed:'ファイル名の時刻に配置',timedPlaced:'{count}本をファイル名の時刻に配置しました。',timedPlacedMismatch:'{count}本を配置しました。名前の区間と実尺が違うため、実尺を使用しています：{names}',
+    TIMED_NAME:'末尾が「_SSS_mmm-SSS_mmm.mp4」の動画を指定してください。終了は開始より後にしてください。',TIMED_OVERLAP:'{time}で3本が重なるため、今回の配置は追加していません。残すクリップを選んでください：{names}'
+  });
+  Object.assign(messages.en,{
+    placingTimed:'Placing clips at filename times',timedPlaced:'Placed {count} clips at their filename times.',timedPlacedMismatch:'Placed {count} clips using actual media duration. Filename range differs: {names}',
+    TIMED_NAME:'Choose videos ending in “_SSS_mmm-SSS_mmm.mp4”, with the end after the start.',TIMED_OVERLAP:'Three clips overlap at {time}. No placements were added. Choose which clips to keep: {names}'
+  });
+  Object.assign(messages.ja,{
+    placeAtTime:'{time}に配置',placeAtEnd:'動画トラックの末尾に配置',boundaries:'境界',boundaryEdit:'境界の編集',boundaryBefore:'前側のクリップ',boundaryAfter:'後側のクリップ',
+    boundaryOverlap:'重複',boundaryGap:'隙間',boundaryCut:'カット',boundaryHeld:'静止補完',boundaryDuration:'{seconds}秒 · {frames}フレーム',boundaryFull:'全長の配置',boundaryActive:'カット後の有効区間',boundaryTrim:'先頭カット {head} / 末尾カット {tail}',
+    boundaryPriority:'この重複区間で表示するクリップ',boundaryUseBefore:'前側を表示',boundaryUseAfter:'後側を表示',boundaryFill:'隙間の表示',boundaryBlack:'黒画面のまま',boundaryHoldBefore:'前側の最終フレームで埋める',boundaryHoldAfter:'後側の最初のフレームで埋める',
+    boundaryCutNote:'有効区間が隙間なく接しています。',boundaryPreferResult:'重複区間の表示：{name}',boundaryHoldResult:'トリム後の端のフレームを静止表示します。クリップと音源の位置は変わりません。',boundaryPairOnly:'この2本の重複だけに適用します。',
+    boundaryView:'表示範囲',boundaryPanLeft:'表示を左へ',boundaryPanRight:'表示を右へ',boundaryZoomIn:'表示範囲を狭める',boundaryZoomOut:'表示範囲を広げる',boundaryFit:'境界へ',boundaryFitPair:'2本の全体',boundaryTrimHelp:'動画の［ ］をドラッグ、または←／→で1フレームずつトリム。表示中の範囲を先頭から末尾まで再生します。',boundaryDetached:'この2本の間に別の採用区間があります。トリムは変更できますが、この組み合わせの境界設定は使われません。',
+    TRANSITION_OUTSIDE:'遷移範囲が動画全体の先頭または末尾を越えます。フレーム数を短くしてください。',transition:'トランジション',transitionType:'種類',transitionNone:'なし',transitionFade:'フェード',transitionWipe:'ワイプ（左→右）',transitionFrames:'長さ（フレーム）',transitionResult:'境界中央で前側から後側へ遷移します。重複の優先指定・隙間補完よりもトランジションを優先します。',transitionHelp:'紫の区間ではトリム前の映像を使用し、素材の範囲外は先頭・末尾フレームで補います。区間外に残る隙間は前側の末尾／後側の先頭で埋めます。',INVALID_TRANSITION:'フレーム数は1〜100000の整数で指定してください。',TRANSITION_CONFLICT:'遷移範囲が別の採用クリップ、または別のトランジションと重なります。フレーム数やトリムを調整してください。',
+    boundaryOverview:'境界周辺の音源波形と前後クリップ',boundarySameStart:'同時開始の2本です。名前で採用側を確認してください。',INVALID_BOUNDARY:'境界が変更されました。開き直してください。'
+  });
+  Object.assign(messages.en,{
+    placeAtTime:'Place at {time}',placeAtEnd:'Append to the video track',boundaries:'Boundary',boundaryEdit:'Edit boundary',boundaryBefore:'Earlier clip',boundaryAfter:'Later clip',
+    boundaryOverlap:'Overlap',boundaryGap:'Gap',boundaryCut:'Cut',boundaryHeld:'Freeze fill',boundaryDuration:'{seconds} s · {frames} frames',boundaryFull:'Full placement',boundaryActive:'Active range after trimming',boundaryTrim:'Head trim {head} / Tail trim {tail}',
+    boundaryPriority:'Clip shown in this overlap',boundaryUseBefore:'Show earlier clip',boundaryUseAfter:'Show later clip',boundaryFill:'Gap appearance',boundaryBlack:'Keep black',boundaryHoldBefore:'Hold the earlier clip’s last frame',boundaryHoldAfter:'Hold the later clip’s first frame',
+    boundaryCutNote:'The active ranges touch.',boundaryPreferResult:'Shown in overlap: {name}',boundaryHoldResult:'Hold the trimmed endpoint frame. Clip and soundtrack positions stay fixed.',boundaryPairOnly:'Applies only to the overlap between these two clips.',
+    boundaryView:'View',boundaryPanLeft:'Pan left',boundaryPanRight:'Pan right',boundaryZoomIn:'Zoom in',boundaryZoomOut:'Zoom out',boundaryFit:'Boundary',boundaryFitPair:'Both clips',boundaryTrimHelp:'Drag [ ] to trim, or use ← / → for one frame. Playback follows the entire visible range.',boundaryDetached:'Another visible segment lies between this pair. Trimming remains available, but boundary settings for this pair are inactive.',
+    TRANSITION_OUTSIDE:'The transition extends beyond the project start or end. Use fewer frames.',transition:'Transition',transitionType:'Type',transitionNone:'None',transitionFade:'Crossfade',transitionWipe:'Wipe (left → right)',transitionFrames:'Length (frames)',transitionResult:'Transition from the earlier to the later clip at the boundary center. This overrides overlap priority and gap fill.',transitionHelp:'The purple range uses untrimmed video, holding the source endpoint outside its full duration. Remaining gaps hold the earlier end / later start.',INVALID_TRANSITION:'Enter an integer from 1 to 100000 frames.',TRANSITION_CONFLICT:'The transition overlaps another visible clip or transition. Adjust its frame count or the trims.',
+    boundaryOverview:'Soundtrack waveform and clips around the boundary',boundarySameStart:'Both clips start together. Check the names when choosing the visible clip.',INVALID_BOUNDARY:'This boundary has changed. Reopen it.'
+  });
+  Object.assign(messages.ja,{
+    exportQuality:'出力画質',qualityStandard:'標準',qualityHigh:'高画質',editAudio:'音源位置',
+    image:'静止画',imageDuration:'表示時間（秒）',imageStart:'開始位置（秒）',imageEnd:'終了位置（秒）',addVideo:'動画・静止画を追加',videoDrop:'素材一覧から動画・静止画をドラッグ',invalidFile:'MP4・PNG・JPEG・WAV・MP3を選択してください。',wrongTrack:'映像トラックには動画・静止画、音声トラックには音源を配置してください。',
+    copyMode:'映像：無再圧縮',renderMode:'映像：再エンコード',audioEditTitle:'音源と全体の位置調整',audioGlobalStart:'全体の開始位置（秒）',audioSync:'音源だけの同期補正（秒）',resetZero:'0秒に戻す',audioGlobalHelp:'音源と配置済みの全素材を移動します。0秒より前の部分はカットし、完全に外れる配置は削除します。元ファイルは残ります。',audioSyncHelp:'映像は動かさず音源だけを調整します。負の開始位置では、音源の途中から再生します。',audioActualStart:'実際の音源開始位置：{seconds} 秒',audioShiftEffect:'今回の変更：カット {cut} 件・配置削除 {removed} 件・範囲外の遷移解除 {transitions} 件',audioDragMode:'波形ドラッグ',audioMoveAll:'素材も一緒に移動',audioMoveOnly:'音源だけを同期補正',audioOverview:'全体の映像配置と音源波形',audioOverviewHelp:'波形をドラッグして位置を調整。目盛り・映像の行をクリックすると、その時刻をプレビューします。再生・ループは表示範囲です。',BEFORE_ZERO:'この素材は音源開始位置を反映すると全体が0秒以前になります。',
+    TIMED_NAME:'音源名_SSS_mmm-SSS_mmm 形式のMP4・PNG・JPEGを選んでください。',boundaryBefore:'前側のクリップ',boundaryAfter:'後側のクリップ',boundaryUseBefore:'前側を表示',boundaryUseAfter:'後側を表示'
+  });
+  Object.assign(messages.en,{
+    exportQuality:'Export quality',qualityStandard:'Standard',qualityHigh:'High',editAudio:'Audio timing',
+    image:'Image',imageDuration:'Duration (s)',imageStart:'Start (s)',imageEnd:'End (s)',addVideo:'Add video / images',videoDrop:'Drag video or images from Assets',invalidFile:'Choose MP4, PNG, JPEG, WAV or MP3 files.',wrongTrack:'Place video / images on the visual track and music on the audio track.',
+    copyMode:'Video: stream copy',renderMode:'Video: re-encode',audioEditTitle:'Soundtrack and project timing',audioGlobalStart:'Project start (s)',audioSync:'Audio-only sync offset (s)',resetZero:'Reset to zero',audioGlobalHelp:'Move music and all placed clips together. Portions before zero are trimmed; placements entirely before zero are removed. Source files are kept.',audioSyncHelp:'Move only the music. A negative start plays the song from partway through at project zero.',audioActualStart:'Actual music start: {seconds} s',audioShiftEffect:'This change: {cut} trimmed, {removed} placements removed, {transitions} out-of-range transitions removed',audioDragMode:'Drag waveform',audioMoveAll:'Move all clips with music',audioMoveOnly:'Adjust audio sync only',audioOverview:'Visual placements and soundtrack waveform',audioOverviewHelp:'Drag the waveform to adjust timing. Click the ruler or video rows to preview any time. Playback and looping use the visible range.',BEFORE_ZERO:'This clip falls entirely before zero after applying the music start.',
+    TIMED_NAME:'Choose MP4, PNG or JPEG files named song_SSS_mmm-SSS_mmm.',boundaryBefore:'Outgoing clip',boundaryAfter:'Incoming clip',boundaryUseBefore:'Show outgoing clip',boundaryUseAfter:'Show incoming clip'
+  });
+  Object.assign(messages.ja,{
+    workspaceTabs:'素材と出力',assetsTab:'素材',outputTab:'出力',projectCanvas:'プロジェクトの画面',sizePreset:'解像度',customSize:'カスタム',width:'幅 (px)',height:'高さ (px)',applySize:'適用',aspectLock:'縦横比を維持',sizeSource:'基準にする素材を選択',useSourceSize:'素材から取得',projectFraming:'サイズが合わない素材',framingContain:'全体を収める（黒帯あり）',framingCover:'画面を埋める（中央で切り取り）',framingProject:'プロジェクト設定に従う',clipFraming:'このクリップのサイズ合わせ',projectCanvasHelp:'解像度はプロジェクトで固定します。素材の追加や並べ替えでは変わりません。幅・高さは偶数で指定してください。',projectResolution:'画面 {width} × {height}',
+    videoEncoding:'MP4 · H.264 / AAC',encodeMode:'映像の書き出し方式',encodeAuto:'自動（可能なら映像コピー）',encodeRender:'必ず再エンコード',outputFps:'書き出し fps',fpsProject:'編集と同じ',rateControl:'映像品質の指定',quantizer:'CQP 値（0–51）',videoBitrate:'映像ビットレート (Mbps)',audioBitrate:'音声ビットレート',copyCandidate:'映像：コピー候補（結合条件を検証）',copyQualityHint:'映像コピー時は画質指定を使いません。画質を指定するには「必ず再エンコード」を選びます。',cqpHint:'小さい値ほど高画質・大容量になる傾向です。ビットレートと容量は映像により変わります。',bitrateHint:'ビットレートは目標値です。実測値や容量は映像とエンコーダーにより変わります。',
+    reasonForced:'再エンコードを指定',reasonImage:'静止画を使用',reasonSize:'プロジェクト解像度へ変換',reasonFps:'fpsを変換',reasonEdit:'トリム・境界・配置を反映',reasonCodec:'素材の映像設定が異なる',reasonEmpty:'クリップを配置してください',outputFile:'出力ファイル',fileName:'ファイル名の先頭',outputPath:'プロジェクト内の exports/mv-clip-studio/ に、日時を付けて保存します。',checkOutput:'設定を検証',checkingOutput:'この環境での対応を確認中…',outputSupported:'この設定で書き出せます。',INVALID_OUTPUT:'解像度は2〜16384の偶数、CQPは0〜51の整数で指定してください。ビットレート・ファイル名も確認してください。',OUTPUT_UNSUPPORTED:'この環境は指定した解像度・fps・映像品質の組み合わせに対応していません。設定を変更してください。自動で別方式には変更しません。',
+    summary:'{count}クリップ ｜ 動画 {duration}',audioLong:'音源末尾 {duration} を除外',audioShort:'末尾 {duration} は無音',noAudio:'音源なし',audioEqual:'音源と同じ尺',legendCut:'斜線：手動カット',legendHidden:'点：重複で不採用',audioDrop:'素材一覧から音源をドラッグ（1つ）',emptySubtitle:'プロジェクトフォルダを開き、素材をトラックへ配置してください'
+  });
+  Object.assign(messages.en,{
+    workspaceTabs:'Assets and output',assetsTab:'Assets',outputTab:'Output',projectCanvas:'Project canvas',sizePreset:'Resolution',customSize:'Custom',width:'Width (px)',height:'Height (px)',applySize:'Apply',aspectLock:'Keep aspect ratio',sizeSource:'Select a reference asset',useSourceSize:'Use asset size',projectFraming:'Fit mismatched media',framingContain:'Fit entire image (black bars)',framingCover:'Fill canvas (center crop)',framingProject:'Use project setting',clipFraming:'Clip framing',projectCanvasHelp:'Resolution is fixed for the project. Adding or reordering assets never changes it. Use even pixel dimensions.',projectResolution:'Canvas {width} × {height}',
+    videoEncoding:'MP4 · H.264 / AAC',encodeMode:'Video export method',encodeAuto:'Auto (copy video when possible)',encodeRender:'Always re-encode',outputFps:'Export fps',fpsProject:'Match editing fps',rateControl:'Video quality mode',quantizer:'CQP value (0–51)',videoBitrate:'Video bitrate (Mbps)',audioBitrate:'Audio bitrate',copyCandidate:'Video: copy candidate (verify compatibility)',copyQualityHint:'Video copy does not apply quality settings. Choose Always re-encode to specify quality.',cqpHint:'Lower values generally give higher quality and larger files. Bitrate and size vary with content.',bitrateHint:'Bitrate is a target. Actual bitrate and size depend on the content and encoder.',
+    reasonForced:'Re-encoding selected',reasonImage:'Includes images',reasonSize:'Convert to project resolution',reasonFps:'Convert fps',reasonEdit:'Apply trims, boundaries and placements',reasonCodec:'Different video configurations',reasonEmpty:'Place a clip first',outputFile:'Output file',fileName:'Filename prefix',outputPath:'Saved with a timestamp in exports/mv-clip-studio/ inside the project.',checkOutput:'Check settings',checkingOutput:'Checking support on this device…',outputSupported:'These settings are supported.',INVALID_OUTPUT:'Use even dimensions from 2 to 16384 and an integer CQP from 0 to 51. Also check bitrates and the filename.',OUTPUT_UNSUPPORTED:'This device does not support the chosen resolution, fps and video quality settings. Change the settings; no automatic quality-mode fallback is applied.',
+    summary:'{count} clips | Video {duration}',audioLong:'Omit {duration} of audio tail',audioShort:'Silent tail {duration}',noAudio:'No soundtrack',audioEqual:'Audio matches video length',legendCut:'Hatch: trimmed',legendHidden:'Dots: covered',audioDrop:'Drag one soundtrack from Assets',emptySubtitle:'Open a project folder and place assets on the timeline'
+  });
+  messages.ja.AUDIO_OUTPUT_UNSUPPORTED='指定した音声ビットレート・サンプルレート・チャンネル数の組み合わせはAAC出力に対応していません。';
+  messages.en.AUDIO_OUTPUT_UNSUPPORTED='AAC output does not support this combination of audio bitrate, sample rate and channel count.';
+  messages.ja.previousFrame='1フレーム前へ';messages.ja.nextFrame='1フレーム後へ';
+  messages.en.previousFrame='Previous frame';messages.en.nextFrame='Next frame';
+  let language = 'ja';
+  Object.assign(messages.ja,{upscaleTab:'アップスケール',upscaleHelp:'完成したMP4をCPU Video 2×で拡大します。元の動画・音声は変更しません。',upscaleChoose:'動画を選ぶ',upscaleLatest:'直前に出力したMVを使う',upscaleNoFile:'動画が未選択です',upscaleResolution:'仕上がりの解像度',upscale2x:'元動画の縦横2倍',upscaleSharpness:'シャープネス（0〜4）',upscaleSettingsHelp:'0：オフ、1：弱、2：中、4：強。2倍処理後、指定解像度に縦横比を保って収めます（黒帯あり）。H.264 VBR 40 Mbps／音源がある場合AAC 256 kbps。プロジェクト内に別ファイルで保存します。プロジェクト未選択時は保存先フォルダを選びます。',upscaleRun:'アップスケール実行',upscaleRunning:'アップスケール中',stage_upscaling:'フレームを拡大中',UPSCALE_SETTINGS:'解像度とシャープネス（0〜4）を確認してください。',UPSCALE_CFR:'固定フレームレートのSDR動画（映像1トラック・音声は最大1トラック）を指定してください。',UPSCALE_FAILED:'アップスケール処理に失敗しました。',loading:'読み込み中…',color_brightness:'明るさ',color_contrast:'コントラスト',color_flip_horizontal:'左右反転',colorHelp_brightness:'−100〜100。0が元の明るさです。',colorHelp_contrast:'−100〜100。0が元のコントラストです。',colorHelp_flip_horizontal:'この配置の映像を左右に反転します。',transitionWipeLeft:'ワイプ（右→左）',transitionWipeUp:'ワイプ（下→上）',transitionWipeDown:'ワイプ（上→下）',transitionBlur:'ボケ経由フェード'});
+  Object.assign(messages.en,{upscaleTab:'Upscale',upscaleHelp:'Enlarge a finished MP4 with CPU Video 2×. Original media stays unchanged.',upscaleChoose:'Choose video',upscaleLatest:'Use last exported MV',upscaleNoFile:'No video selected',upscaleResolution:'Output resolution',upscale2x:'Double source width and height',upscaleSharpness:'Sharpness (0–4)',upscaleSettingsHelp:'0: off, 1: low, 2: medium, 4: high. Upscale 2×, then fit the chosen resolution with black bars. H.264 VBR 40 Mbps; AAC 256 kbps when audio exists. Save a new file inside the project. Without a project, choose a destination folder.',upscaleRun:'Run upscale',upscaleRunning:'Upscaling',stage_upscaling:'Upscaling frames',UPSCALE_SETTINGS:'Check output resolution and sharpness (0–4).',UPSCALE_CFR:'Choose constant-frame-rate SDR video with one video track and at most one audio track.',UPSCALE_FAILED:'Upscaling failed.',loading:'Loading…',color_brightness:'Brightness',color_contrast:'Contrast',color_flip_horizontal:'Flip horizontally',colorHelp_brightness:'−100 to 100; zero keeps the original brightness.',colorHelp_contrast:'−100 to 100; zero keeps the original contrast.',colorHelp_flip_horizontal:'Mirror this placement horizontally.',transitionWipeLeft:'Wipe (right → left)',transitionWipeUp:'Wipe (bottom → top)',transitionWipeDown:'Wipe (top → bottom)',transitionBlur:'Blur crossfade'});
+  Object.assign(messages.ja,{colorTitle:'カラー',colorReset:'カラーをリセット',colorResetHelp:'この配置のカラー設定をすべて0に戻します。適用するまで元の編集は変わりません。',color_mono:'白黒',color_sepia:'セピア',color_soft:'ソフト',color_temperature:'色温度',color_vignette:'周辺減光',colorHelp_mono:'白黒の強度。0〜100%。',colorHelp_sepia:'セピアの強度。0〜100%。',colorHelp_soft:'ソフトフォーカスの強度。0〜100%。',colorHelp_temperature:'−100（寒色）〜0（元の色）〜100（暖色）。',colorHelp_vignette:'画像の周辺を暗くする強度。0〜100%。',reasonColor:'クリップのカラーを反映',INVALID_COLOR:'カラー設定は指定範囲内の整数にしてください。'});
+  Object.assign(messages.en,{colorTitle:'Color',colorReset:'Reset color',colorResetHelp:'Reset all color settings for this placement to zero. Original edits stay unchanged until Apply.',color_mono:'Monochrome',color_sepia:'Sepia',color_soft:'Soft focus',color_temperature:'Temperature',color_vignette:'Vignette',colorHelp_mono:'Monochrome strength, 0–100%.',colorHelp_sepia:'Sepia strength, 0–100%.',colorHelp_soft:'Soft focus strength, 0–100%.',colorHelp_temperature:'−100 (cool), 0 (original), +100 (warm).',colorHelp_vignette:'Darken picture edges, 0–100%.',reasonColor:'Apply clip color',INVALID_COLOR:'Color settings must be integers within the allowed range.'});
+  Object.assign(messages.ja,{upscaleAudio:'音声の扱い',upscaleAudioCopy:'元の音声をコピー（無再圧縮）',upscaleAudioAac:'AACへ再エンコード',upscaleMuxing:'元の音声を結合中',upscaleQpHelp:'CQPは0〜51。小さいほど高画質・大容量になる傾向です。既定20。',upscaleBitrateHelp:'VBR／CBRの目標映像ビットレート（0.1〜200 Mbps）。',upscaleAudioHelp:'既定は元音声の圧縮データとタイミングを保持します。AACを選んだ場合のみ音声ビットレートを指定します。',upscaleSettingsHelp:'シャープネス0：オフ、1：弱、2：中、4：強。音声は既定で無再圧縮コピー。完成品は別名で保存し、元動画は変更しません。',UPSCALE_AUDIO_COPY:'このMP4の音声はそのままコピーできません。音声を「AACへ再エンコード」に切り替えるか、通常形式のMP4を指定してください。自動では再圧縮しません。',UPSCALE_SETTINGS:'解像度・シャープネス（0〜4）、CQP（整数0〜51）、映像ビットレート（0.1〜200 Mbps）と音声設定を確認してください。'});
+  Object.assign(messages.en,{upscaleAudio:'Audio handling',upscaleAudioCopy:'Copy original audio (lossless)',upscaleAudioAac:'Re-encode to AAC',upscaleMuxing:'Joining original audio',upscaleQpHelp:'CQP 0–51. Lower usually means higher quality and larger files. Default: 20.',upscaleBitrateHelp:'Target video bitrate for VBR/CBR (0.1–200 Mbps).',upscaleAudioHelp:'By default, preserve original encoded audio and timing. Audio bitrate applies only when re-encoding to AAC.',upscaleSettingsHelp:'Sharpness 0: off, 1: low, 2: medium, 4: high. Audio is copied without re-encoding by default. Save a separate file; original media stays unchanged.',UPSCALE_AUDIO_COPY:'This MP4 audio cannot be copied directly. Choose Re-encode to AAC or a regular MP4. Audio is never silently re-encoded.',UPSCALE_SETTINGS:'Check resolution, sharpness (0–4), integer CQP (0–51), video bitrate (0.1–200 Mbps), and audio settings.'});
+  try { language = localStorage.getItem('mv-clip-studio-language') === 'en' ? 'en' : 'ja'; } catch {}
+  function t(key, data = {}) { return (messages[language][key] || key).replace(/\{(\w+)\}/g, (_, k) => data[k] ?? ''); }
+  Object.assign(messages.ja, {manual:'マニュアル',manualHelp:'日本語ユーザーマニュアルを別タブで開く（オフライン対応）'});
+  Object.assign(messages.en, {manual:'Manual',manualHelp:'Open the English user manual in a new tab (available offline)'});
+  function apply() {
+    document.documentElement.lang = language;
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll('[data-title]').forEach(el => { el.title = t(el.dataset.title); el.setAttribute('aria-label', el.title); });
+    document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
+    document.querySelectorAll('[data-placeholder]').forEach(el => el.placeholder=t(el.dataset.placeholder));
+    document.getElementById('language').textContent = language === 'ja' ? 'English' : '日本語';
+    const manual = document.getElementById('manualLink');
+    if (manual) manual.href = `docs/manual.${language}.html`;
+    root.MVUI?.refresh();
+  }
+  function toggle() { language = language === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('mv-clip-studio-language', language); } catch {} apply(); }
+  function time(value) {
+    const ms = Math.max(0, Math.round(value * 1000)), min = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
+    return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(ms % 1000).padStart(3,'0')}`;
+  }
+  root.MVI18n = { t, apply, toggle, time, get language() { return language; }, has: key => key in messages.ja };
+})(globalThis);

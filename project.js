@@ -1,0 +1,115 @@
+(function(root){
+  'use strict';
+  const FILE='mv-clip-project.json',INTERNAL='_mv-clip-studio',FORMAT='mv-clip-project';
+  const abort=signal=>{if(signal?.aborted)throw new DOMException('Cancelled','AbortError');};
+  function pathParts(path){
+    if(typeof path!=='string'||!path||path.length>4096||path.includes('\\')||path.includes('\0'))throw Error('INVALID_PROJECT');
+    const parts=path.split('/');if(parts.some(p=>!p||p==='.'||p==='..'||p.includes(':')))throw Error('INVALID_PROJECT');return parts;
+  }
+  function parse(text){
+    let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    for(const p of data.timeline.placements){root.MVModel.validateColor(p.color);if(data.version<6&&p.color!==undefined)throw Error('INVALID_PROJECT');}
+    if(data.version<6&&data.timeline.boundaryRules?.some(r=>r.fill==='black'))throw Error('INVALID_PROJECT');
+    if(data.version<7&&(data.timeline.placements.some(p=>['brightness','contrast','flip_horizontal'].some(k=>p.color?.[k]!==undefined))||data.timeline.transitions?.some(r=>!['fade','wipe'].includes(r.type))))throw Error('INVALID_PROJECT');
+    if(data.version>=5)root.MVModel.validateSettings(data.timeline);
+    root.MVModel.validateBoundaryRules(data.timeline.boundaryRules===undefined?[]:data.timeline.boundaryRules,data.timeline.placements);
+    if(data.version===1&&data.timeline.boundaryRules?.length)throw Error('INVALID_PROJECT');
+    root.MVModel.validateTransitions(data.timeline.transitions===undefined?[]:data.timeline.transitions,data.timeline.placements);
+    if(data.version<3&&data.timeline.transitions?.length)throw Error('INVALID_PROJECT');
+    const ids=new Set(),paths=new Set();
+    for(const s of data.sources){
+      pathParts(s.path);
+      if(typeof s.id!=='string'||!/^[\w-]{1,120}$/.test(s.id)||ids.has(s.id)||paths.has(s.path)||!['video','audio','image'].includes(s.kind)||typeof s.name!=='string'||!Number.isFinite(s.size)||s.size<0||!Number.isFinite(s.lastModified))throw Error('INVALID_PROJECT');
+      ids.add(s.id);paths.add(s.path);
+      if(s.kind!=='audio'&&!s.error){
+        if(!['timeScale','inTick','outTick','width','height'].every(k=>Number.isSafeInteger(s[k]))||s.timeScale<1||s.outTick<=s.inTick||s.inTick<0||s.width<1||s.height<1)throw Error('INVALID_PROJECT');
+      }
+    }
+    if(data.musicId!==null&&data.musicId!==undefined&&!data.sources.some(s=>s.id===data.musicId&&s.kind==='audio'))throw Error('INVALID_PROJECT');
+    if(data.auditions!==undefined){
+      if(!Array.isArray(data.auditions)||data.auditions.length>data.timeline.placements.length)throw Error('INVALID_PROJECT');
+      const placements=new Set(data.timeline.placements.map(p=>p?.id)),seen=new Set(),{fps,timeScale}=data.timeline;
+      for(const a of data.auditions){
+        if(!a||typeof a.placementId!=='string'||!placements.has(a.placementId)||seen.has(a.placementId)||!['full','fixed'].includes(a.mode)||typeof a.loop!=='boolean')throw Error('INVALID_PROJECT');
+        seen.add(a.placementId);
+        if(a.mode==='fixed'&&(!Number.isFinite(fps)||fps<1||fps>240||!Number.isSafeInteger(timeScale)||timeScale<1||
+          ![a.start,a.end].every(v=>Number.isFinite(v)&&v>=0&&Number.isSafeInteger(Math.round(v*timeScale))&&v+1/fps!==v)||a.end<=a.start||a.end-a.start<1/fps-1e-7))throw Error('INVALID_PROJECT');
+      }
+    }
+    return data;
+  }
+  function sourceRecord(source){
+    const record={};
+    for(const key of ['id','path','name','kind','size','lastModified','timeScale','inTick','outTick','width','height','fps','duration','sampleRate','channels','error'])if(source[key]!==undefined)record[key]=source[key];
+    return record;
+  }
+  class ProjectStore {
+    constructor(handle){this.handle=handle;this.id=crypto.randomUUID();this.revision=0;this.lastText=null;this.queue=Promise.resolve();}
+    async readText(){
+      try{const file=await(await this.handle.getFileHandle(FILE)).getFile();if(file.size>8*1024*1024)throw Error('INVALID_PROJECT');return await file.text();}
+      catch(e){if(e.name==='NotFoundError')return null;throw e;}
+    }
+    async load(){const text=await this.readText();if(text===null)return null;const data=parse(text);this.id=data.id;this.revision=data.revision;this.lastText=text;return data;}
+    async scan(signal){
+      const results=[];
+      const walk=async(dir,prefix,depth)=>{
+        if(depth>24)throw Error('FOLDER_LIMIT');
+        for await(const [name,entry] of dir.entries()){
+          abort(signal);const path=prefix+name;
+          if(path===INTERNAL||path==='exports/mv-clip-studio'||['.git','node_modules'].includes(name))continue;
+          if(entry.kind==='directory')await walk(entry,path+'/',depth+1);
+          else if(/\.(mp4|wav|mp3|png|jpe?g)$/i.test(name)){results.push({path,file:await entry.getFile()});if(results.length>10000)throw Error('FOLDER_LIMIT');}
+        }
+      };
+      await walk(this.handle,'',0);return results.sort((a,b)=>a.path.toUpperCase().localeCompare(b.path.toUpperCase(),'en',{numeric:true}));
+    }
+    async fileAt(path){const parts=pathParts(path);let dir=this.handle;for(const part of parts.slice(0,-1))dir=await dir.getDirectoryHandle(part);return dir.getFileHandle(parts.at(-1));}
+    async uniqueFile(dir,original){
+      const names=new Set();for await(const name of dir.keys())names.add(name.toLowerCase());
+      const dot=original.lastIndexOf('.'),stem=dot>0?original.slice(0,dot):original,ext=dot>0?original.slice(dot):'';
+      let name=original,count=2;while(names.has(name.toLowerCase()))name=stem+' ('+(count++)+')'+ext;
+      return{name,handle:await dir.getFileHandle(name,{create:true})};
+    }
+    async importFile(file,signal){
+      abort(signal);
+      const {name,handle}=await this.uniqueFile(this.handle,file.name);
+      let stream;
+      try{stream=await handle.createWritable({mode:'exclusive'});await file.stream().pipeTo(stream,{signal});abort(signal);return{path:name,file:await handle.getFile()};}
+      catch(e){try{if(stream&&!stream.locked)await stream.abort();}catch{}await this.handle.removeEntry(name).catch(()=>{});throw e;}
+    }
+    save(snapshot){
+      // Snapshot at the call site; a queued save must not read a later UI state.
+      const state=JSON.parse(JSON.stringify(snapshot));
+      const task=this.queue.catch(()=>{}).then(()=>this.write(state));this.queue=task;return task;
+    }
+    async write(snapshot){
+      const data={...snapshot,format:FORMAT,version:7,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
+      const text=JSON.stringify(data,null,2)+'\n';parse(text);
+      const current=await this.readText();
+      if(current!==this.lastText&&!(this.createdManifest&&this.lastText===null&&current===''))throw Error('PROJECT_CONFLICT');
+      const handle=await this.handle.getFileHandle(FILE,{create:true});if(current===null)this.createdManifest=true;let stream;
+      try{
+        stream=await handle.createWritable({mode:'exclusive'});
+        const existing=await(await handle.getFile()).text();
+        if(existing!==(this.lastText??''))throw Error('PROJECT_CONFLICT');
+        if(this.lastText!==null){
+          const dir=await this.handle.getDirectoryHandle(INTERNAL,{create:true});
+          const backup=await dir.getFileHandle('project.previous.json',{create:true});
+          const old=await(await backup.getFile()).text();
+          if(old&&parse(old).id!==this.id)throw Error('PROJECT_CONFLICT');
+          const out=await backup.createWritable({mode:'exclusive'});
+          try{await out.write(this.lastText);await out.close();}catch(e){await out.abort().catch(()=>{});throw e;}
+        }
+        await stream.write(text);await stream.close();this.lastText=text;this.revision=data.revision;
+      }catch(e){if(stream)await stream.abort().catch(()=>{});throw e;}
+    }
+    async exportTarget(stem='MV'){
+      if(typeof stem!=='string'||!stem.trim()||stem.length>120||/[<>:"/\\|?*\x00-\x1f]/.test(stem)||/[. ]$/.test(stem))throw Error('INVALID_OUTPUT');
+      const parent=await this.handle.getDirectoryHandle('exports',{create:true}),dir=await parent.getDirectoryHandle('mv-clip-studio',{create:true});
+      const name=stem+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.mp4',file=await this.uniqueFile(dir,name);
+      return{path:'exports/mv-clip-studio/'+file.name,stream:await file.handle.createWritable({mode:'exclusive'}),cleanup:()=>dir.removeEntry(file.name)};
+    }
+  }
+  root.MVProject={ProjectStore,sourceRecord,parse,pathParts,FILE,INTERNAL};
+})(globalThis);
