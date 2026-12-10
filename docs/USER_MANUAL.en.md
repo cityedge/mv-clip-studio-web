@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.1** · Updated December 8, 2026
+For **version 1.0.4** · Updated December 9, 2026
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -38,7 +38,7 @@ The app uses folder read/write access, Canvas and WebCodecs. Windows desktop Chr
 6. In **Output**, check the project canvas and encoding settings, validate them and export MP4.
 7. Wait for **Saved** before closing. Reopen the same project folder to resume.
 
-The visual timeline sets the output duration. Music beyond the visual end is omitted; if music ends sooner, the remaining visual duration is silent.
+The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
 ## 4. Project folders, saving and recovery
 
@@ -57,7 +57,7 @@ The JSON does not contain your actual video or audio. Copy the **entire project 
 
 ### Save and reopen
 
-Edits autosave after a short delay. **Save** or Ctrl/Cmd+S also saves. Check the saved status before closing. If saving fails, check folder permission and free space while the app is still open.
+Edits autosave after a short delay. **Save project** or Ctrl/Cmd+S also saves. Check the saved status before closing. If saving fails, check folder permission and free space while the app is still open.
 
 Choose the same folder to restore media and edits. The app supplies the last opened folder as the picker starting location, but browser settings or permissions may change that behavior.
 
@@ -65,7 +65,7 @@ Undo/Redo history lasts only for the current session. Reopening restores the sav
 
 ### Refreshing and relinking media
 
-After adding files, click **Refresh**: the app does not continuously watch the folder. Search and type filters only change the asset list, not files. Importing externally dropped media copies it into the project and uses a new name if necessary.
+After adding files, click **Refresh**: the app does not continuously watch the folder. The Image, Video and Audio checkboxes only change the asset list, not files. Importing externally dropped media copies it into the project and uses a new name if necessary.
 
 Moving, renaming or replacing a source file can make it missing or changed on reopening. Use the asset relink operation to select the corresponding file. Incompatible types or media properties may be rejected. For a new take, use a distinct filename and choose its placement explicitly.
 
@@ -79,11 +79,15 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.1 writes project format 7 and reads this browser app's formats 1–6. Older apps may not read newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.4 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
 The preview is at the upper left. Assets, Output and Upscale share the upper-right pane; drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
+
+The asset title, Image/Video/Audio checkboxes and Refresh share one row. Video and Audio are on by default; enable Image to see stills. Assets currently used in the timeline have desaturated, dimmer thumbnails and gray names. They remain reusable. Removing their last placement or clearing the selected soundtrack restores normal styling. The selected soundtrack's selection button is disabled until you clear it or select a different soundtrack.
+
+Missing assets offer Relink and Remove entry. Remove entry removes the registration, all placements using that asset, and their related boundary settings. It also clears the soundtrack if that asset is selected. It does not delete files. Undo/Redo restores/removes the entry together with its placements; the removal survives saving and reopening. If the file later returns to the folder, Refresh discovers it as a new asset.
 
 Preview controls beside the image provide playback, start/end and previous/next frame. Stepping pauses playback and moves the playhead by one editing frame; it does not move a clip. Asset audition shows the original asset. Use **Return to timeline** to view the edited composition again.
 
@@ -95,7 +99,9 @@ Hover over controls for hints. A disabled control may require a project or clip 
 
 ### Add, move and remove
 
-**Place** uses a recognized filename timestamp first; otherwise it appends the clip. Dragging onto the track places at the displayed candidate position. Clips snap to zero and other clip edges; hold Alt while dragging to disable snapping.
+Assets with recognized filename timestamps show **Auto-place**; other visual assets show **Place**. Auto-place uses the filename time relative to the soundtrack, while Place appends to the end. Dragging onto the track places at the displayed candidate position. Clips snap to zero and other clip edges; hold Alt while dragging to disable snapping.
+
+Auto-place is disabled if any clip already has the same full, untrimmed start on the editing frame grid, even if it is another asset or take with a different duration. Moving or deleting the existing clip frees that position. Manual drag placement remains available, subject to the usual limit of two overlapping full blocks.
 
 Drag a block to move it. A drop that would overlap three full clip blocks is rejected. Trimmed and obscured portions still count toward this full-block overlap rule. The two rows display overlapping positions automatically.
 
@@ -158,6 +164,8 @@ Settings belong to a placement, not the source file. Reset returns them to neutr
 
 Click a boundary block between the video and audio tracks. Inspect both clips, their trims, the gap/cut/overlap and the visible side. Trim either side here as well; changing from an overlap into a gap updates the mode and available settings.
 
+Cut and overlap markers sit where the displayed clip actually changes. An overlap that favors the outgoing clip switches at its active end; one that favors the incoming clip switches at its active start. The marker does not span the entire overlap. Pairs with no visible switch have no marker; select a clip and use Prefer this clip to change its visibility. The dialog shows the overlap interval separately from the switch / transition center.
+
 Zoom and pan the displayed interval. Only the relevant pair is displayed even when the view expands. Playback and loop use **the entire currently visible interval**; there is no separate audition range as in the clip dialog.
 
 ### Priority and gaps
@@ -170,11 +178,13 @@ You can place a short B inside a long A for A–B–A, or adjacent B and C for A
 
 Available types are fade, wipes left-to-right/right-to-left/bottom-to-top/top-to-bottom, and blur fade. The default length is eight editing frames, approximately 0.333 seconds at 24 editing fps. Changing export fps does not change that duration in seconds.
 
-A transition is centered on the boundary, or the midpoint of a gap/overlap. During the transition it uses available original video even outside manual trims. Where source time is unavailable, it holds the first or last source frame.
+A transition is centered on the actual visible switch, or the midpoint of a gap. Its center follows changes to the switch caused by trimming. During the transition it uses available original video even outside manual trims. Where source time is unavailable, it holds the first or last source frame.
 
 For a gap longer than its transition, the region before the effect holds the preceding clip's tail and the region after it holds the following clip's head. A transition may not overlap another transition or unrelated visible clip. Shorten the effect or adjust placement when validation rejects it.
 
 Apply commits trims and boundary settings. They are included in save/restore, Undo/Redo, preview and MP4 export.
+
+Projects saved in v1.0.1 or earlier also use visible switches when reopened. Effects previously centered on an overlap's midpoint move to the new center. Effects with no visible switch, a conflicting span, or a span outside the video duration are removed with a notification showing the count. Placements, trims and colors are preserved. Review boundary settings if notified. The save before this update is retained in `_mv-clip-studio/project.previous.json`; this single backup is replaced by subsequent saves.
 
 ## 9. Soundtrack position and synchronization
 
@@ -195,6 +205,14 @@ New timestamped placements use the current actual soundtrack start. Soundtrack-o
 
 ## 10. Project canvas and MP4 export
 
+### Choose the export range
+
+The default **Full** range ends at the later of the clips and the positioned soundtrack, including timing corrections. If music lasts longer, the last visible clip's final trimmed frame is held with color and framing applied. If music ends sooner, the remainder is silent.
+
+Select **Custom interval**, enter start and end times in seconds, then apply the range. For example, start 30 and end 45 exports timeline video and audio from 30 to 45 seconds as an approximately 15-second MP4. Start/end markers appear on the timeline; normal preview still covers the entire MV.
+
+Start must be nonnegative, and end must be later than start and within the full MV. The end is exclusive; duration is rounded up to a whole output frame. If an edit shortens the MV below a custom end, adjust the interval or switch to Full before exporting. The setting supports saving/reopening and Undo/Redo. Full automatically follows subsequent duration changes.
+
 ### Set the canvas
 
 Resolution in **Output** belongs to the project. New projects start at 1920×1080 with an editing frame rate of 24. Mixing asset dimensions does not automatically change the canvas. Use a preset or enter width and height.
@@ -214,13 +232,13 @@ Contain fits the entire source with black bars. Cover fills the canvas and crops
 | VBR/CBR | Specify a target in Mbps; availability depends on the encoder |
 | Audio | AAC 128/192/256/320 kbps; default 256 kbps |
 
-Color, stills, transitions, held-frame gaps and resizing require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video rather than producing a byte-identical MP4 container.
+Color, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video rather than producing a byte-identical MP4 container.
 
-The selected soundtrack is positioned and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the visual duration; frame and AAC packet boundaries can cause a small difference at the end.
+The selected soundtrack is positioned, cut to the export interval and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the output duration; frame and AAC packet boundaries can cause a small difference at the end.
 
 ### Export and review
 
-1. Check filename, canvas, fps, quality and audio.
+1. Check export range, filename, canvas, fps, quality and audio.
 2. Validate settings to check support on this device.
 3. Export MP4 and wait for completion.
 4. Open the result in `exports/mv-clip-studio/` with a video player and check the beginning, end, lip-sync and boundaries.
@@ -276,7 +294,7 @@ While editing a dialog draft, use Cancel instead of main-editor Undo. After Appl
 | Problem | What to check |
 | --- | --- |
 | Cannot open a folder | Desktop Windows Chrome/Edge, read/write permission and extraction of the entire ZIP |
-| New assets missing | Refresh, search/type filters, extensions and excluded directories |
+| New assets missing | Refresh, Image/Video/Audio checkboxes, extensions and excluded directories; images are hidden by default |
 | Missing thumbnails/waveform | Wait for decoding; check missing/changed media and decoder errors |
 | Placement rejected | Three full blocks overlap; trimmed portions still count |
 | Lip-sync mismatch | Compare a short range at 1×; adjust one clip or the common audio offset |

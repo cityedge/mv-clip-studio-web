@@ -55,12 +55,13 @@
       this.trimTicks(id,edge,edge==='in'?s.inTick+Math.round(seconds*m.fps)/m.fps*s.timeScale:s.outTick-Math.round(seconds*m.fps)/m.fps*s.timeScale);
     }
     render(){
-      const m=this.view,pairMatches=b=>this.pair.includes(b.aId)&&this.pair.includes(b.bId),actual=m.boundaries().find(b=>b.aId===this.pair[0]&&b.bId===this.pair[1])||m.boundaries().find(pairMatches);
+      const m=this.view,pairMatches=b=>this.pair.includes(b.aId)&&this.pair.includes(b.bId),all=m.boundaries(),actual=all.find(b=>!b.hidden&&b.aId===this.pair[0]&&b.bId===this.pair[1])||all.find(b=>!b.hidden&&pairMatches(b))||all.find(pairMatches);
       const b=this.boundary=actual||m.boundaries(m.placements.filter(p=>this.pair.includes(p.id))).find(pairMatches);if(!b)return;
       this.key=b.key;this.pair=[b.aId,b.bId];this.detached=!actual;
       const focused=document.activeElement?.id;
       const seconds=((b.overlapEndTick??b.endTick)-(b.overlapStartTick??b.startTick))/m.timeScale;
       $('boundarySummary').textContent=t(b.kind==='overlap'?'boundaryOverlap':b.kind==='gap'?'boundaryGap':'boundaryCut')+' · '+time((b.overlapStartTick??b.startTick)/m.timeScale)+' – '+time((b.overlapEndTick??b.endTick)/m.timeScale)+' · '+t('boundaryDuration',{seconds:seconds.toFixed(3),frames:Number((seconds*m.fps).toFixed(3))});
+      $('boundarySummary').textContent+=' · '+(b.hidden?t('boundaryNoSwitch'):t('boundarySwitchAt',{time:time((b.startTick+b.endTick)/2/m.timeScale)}));
       for(const [host,id,label]of [['boundaryBefore',b.aId,'boundaryBefore'],['boundaryAfter',b.bId,'boundaryAfter']]){
         const p=m.placements.find(p=>p.id===id),s=m.sources.get(p.sourceId),card=$(host);card.replaceChildren();
         const heading=document.createElement('h3');heading.textContent=t(label);card.append(heading);
@@ -75,7 +76,7 @@
       for(const radio of this.dialog.querySelectorAll('[name="boundaryFill"]'))radio.checked=radio.value===b.fill;
       const enabled=!!b.transition;
       $('boundaryOverlap').disabled=enabled||this.detached||!!(b.innerId&&m.transitions.some(r=>this.pair.includes(r.aId)&&this.pair.includes(r.bId)));$('boundaryGap').disabled=enabled||this.detached;
-      $('boundaryTransition').disabled=this.detached;$('boundaryTransition').value=b.transition?.type==='wipe_right'?'wipe':b.transition?.type||'none';$('boundaryTransitionFrames').value=b.transition?.frames||this.framePreference;$('boundaryTransitionFrames').disabled=this.detached;
+      $('boundaryTransition').disabled=this.detached||!!b.hidden;$('boundaryTransition').value=b.transition?.type==='wipe_right'?'wipe':b.transition?.type||'none';$('boundaryTransitionFrames').value=b.transition?.frames||this.framePreference;$('boundaryTransitionFrames').disabled=this.detached||!!b.hidden;
       const region=m.transitionRegions().find(r=>r.aId===b.aId&&r.bId===b.bId);$('boundaryTransitionRange').textContent=region?time(region.start)+' – '+time(region.end):'';$('boundaryTransitionNote').hidden=!enabled;
       const p=m.placements.find(p=>p.id===b.preferredId),same=m.fullStart(m.placements.find(p=>p.id===b.aId))===m.fullStart(m.placements.find(p=>p.id===b.bId));
       $('boundaryResult').textContent=b.kind==='overlap'?t('boundaryPreferResult',{name:m.sources.get(p.sourceId).name})+' · '+t('boundaryPairOnly')+(same?' '+t('boundarySameStart'):''):b.kind==='gap'?t(b.fill==='black'?'boundaryBlack':'boundaryHoldResult'):'';

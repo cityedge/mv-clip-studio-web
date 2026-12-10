@@ -1,6 +1,33 @@
-# MV Clip Studio Web v1.0.1
+# MV Clip Studio Web v1.0.4
 
-公開準備版 / Prepared for public release · 2026-12-08
+公開準備版 / Prepared for public release · 2026-12-09
+
+## v1.0.4：MV全長と出力範囲
+
+- 素材タイトル・種類フィルター・更新を1行へ集約。選択中の音源の設定ボタンを無効化。「保存」を「プロジェクトを保存」へ変更。
+- MV全長は、クリップ終端と位置補正後の音源終端の長い方。音源が長い場合は最後に表示されるクリップのトリム後の最終フレームを、カラー・構図を保って補完。プレビューとMP4へ反映。
+- 出力タブに全体／指定区間を追加。映像・音声を同じ時刻から書き出し、指定区間は保存・Undo／Redoに対応。範囲外の設定は書き出し前に通知。
+- 保存形式8。旧形式1〜7は全体出力で復元。新しく保存した作品はv1.0.4以降で開く。
+
+Version 1.0.4 compacts the asset header, disables the selected soundtrack's selection button and renames Save to Save project. Full MV duration follows the later visual/audio endpoint and holds the final trimmed, graded frame when music lasts longer. Output supports persisted custom intervals with matching video/audio offsets and Undo/Redo. Project format is now 8; formats 1–7 load with the Full range. Newly saved projects require v1.0.4 or later.
+
+## v1.0.3：素材タブの整理
+
+- 検索と種類ドロップダウンを廃止。「更新」と同じ行に静止画・動画・音源のチェックを置き、起動時は動画・音源を表示。
+- ファイル名時刻を使うボタンを「自動配置」と表示。同じ編集フレームに全長開始位置を持つクリップがある場合は自動配置を拒否。手動ドラッグは可能。
+- 使用中の素材を彩度・明るさを下げて表示。再利用でき、配置0件または音源選択解除で通常表示へ戻る。
+- 見つからない素材の「登録を削除」を追加。全配置・関連境界・音源選択も解除し、Undo／Redoと保存再開へ反映。実ファイルは削除しない。
+
+Version 1.0.3 adds Image/Video/Audio filters beside Refresh, with videos and audio enabled by default. Timestamp buttons say Auto-place and reject occupied full-start frames; manual dragging remains available. Used assets are desaturated but reusable. Missing assets can be removed together with their placements and soundtrack selection, with Undo/Redo and persistence. Files are not deleted; project format remains 7.
+
+## v1.0.2：表示切替に基づく境界
+
+- 重複区間全体ではなく、実際に映像が切り替わる位置に境界を表示。クリップが1フレームずれている場合も同じ判定を使う。
+- トランジションをその切替位置の中心に配置。隙間は従来どおり中間。トリム・優先変更、プレビュー、MP4に共通の判定を適用する。
+- モーダルで重複区間と切替・遷移中心を別々に表示。実際の切替がない組み合わせには境界を表示しない。
+- 既存の遷移も開き直すと新しい中心へ移る。切替なし・競合・尺外の遷移は解除して通知し、配置・トリム・カラーを保持。更新直前JSONは通常の1世代バックアップに残す。保存形式は7のまま。
+
+Version 1.0.2 places overlap boundary markers and transition centers at actual visible switches, including one-frame overhangs. Gap transitions still use the midpoint. Trim/priority edits, preview and MP4 share this calculation. Existing effects are recentered on open; effects with no switch or an invalid new span are removed with a warning, preserving clip edits and the previous-save backup. Project format remains 7.
 
 ## v1.0.1：クリップ操作とトリム
 
@@ -41,7 +68,7 @@ Colabなどで生成した短い動画と静止画を、1つの音源に合わ�
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.0.1.zip`：アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.0.4.zip`：アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`：配布ZIPのSHA-256。
 - 本リリースノート。

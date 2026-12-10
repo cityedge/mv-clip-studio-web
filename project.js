@@ -8,7 +8,8 @@
   }
   function parse(text){
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
-    if(data?.format!==FORMAT||![1,2,3,4,5,6,7].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
     for(const p of data.timeline.placements){root.MVModel.validateColor(p.color);if(data.version<6&&p.color!==undefined)throw Error('INVALID_PROJECT');}
     if(data.version<6&&data.timeline.boundaryRules?.some(r=>r.fill==='black'))throw Error('INVALID_PROJECT');
     if(data.version<7&&(data.timeline.placements.some(p=>['brightness','contrast','flip_horizontal'].some(k=>p.color?.[k]!==undefined))||data.timeline.transitions?.some(r=>!['fade','wipe'].includes(r.type))))throw Error('INVALID_PROJECT');
@@ -84,7 +85,7 @@
       const task=this.queue.catch(()=>{}).then(()=>this.write(state));this.queue=task;return task;
     }
     async write(snapshot){
-      const data={...snapshot,format:FORMAT,version:7,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
+      const data={...snapshot,format:FORMAT,version:8,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
       const text=JSON.stringify(data,null,2)+'\n';parse(text);
       const current=await this.readText();
       if(current!==this.lastText&&!(this.createdManifest&&this.lastText===null&&current===''))throw Error('PROJECT_CONFLICT');

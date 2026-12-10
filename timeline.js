@@ -102,7 +102,7 @@
         for(let x=0;x<canvas.width;x+=2){const a=Math.floor(x/canvas.width*peaks.length),b=Math.min(peaks.length,Math.ceil((x+2)/canvas.width*peaks.length));let peak=0;for(let i=a;i<b;i++)peak=Math.max(peak,peaks[i]);const h=Math.max(1,Math.min(1,peak)*Math.max(1,canvas.height-8));ctx.fillRect(x,(canvas.height-h)/2,1,h);}
         $('silence').style.left=((this.music.duration+this.model.musicStart)*this.zoom)+'px';$('silence').style.width=(Math.max(0,this.model.duration-this.music.duration-this.model.musicStart)*this.zoom)+'px';
       }
-      $('outputEnd').hidden=!this.model.duration;$('outputEnd').style.left=(this.model.duration*this.zoom)+'px';this.renderSelection();this.updateTime(this.time);this.syncScrollbar();
+      const range=this.model.exportWindow;$('outputStart').hidden=!this.model.duration||range.start===0;$('outputStart').style.left=(range.start*this.zoom)+'px';$('outputEnd').hidden=!this.model.duration;$('outputEnd').style.left=(range.end*this.zoom)+'px';this.renderSelection();this.updateTime(this.time);this.syncScrollbar();
     }
     renderClips(items,invalid=false){
       const model=this.model,rows=model.lanes(items,this.drag?.id||this.lastMoved),segments=model.segments(items),active=document.activeElement?.dataset?.id;
@@ -128,6 +128,7 @@
       }else if(active)$('clips').querySelector(`[data-id="${active}"]`)?.focus({preventScroll:true});
       this.renderBoundaries(items);$('usedSegments').replaceChildren();
       for(const segment of segments){const node=document.createElement('span');node.style.left=segment.startTick/model.timeScale*this.zoom+'px';node.style.width=(segment.endTick-segment.startTick)/model.timeScale*this.zoom+'px';const held=!segment.id&&(model.at((segment.startTick+segment.endTick)/2/model.timeScale,items)||model.transitionRegions(items).some(r=>r.from<=segment.startTick/model.timeScale&&r.to>=segment.endTick/model.timeScale));node.className=segment.id?'used':held?'held':'gap';node.title=segment.id?model.sources.get(items.find(p=>p.id===segment.id).sourceId).name:t(held?'boundaryHeld':'blackGap');$('usedSegments').append(node);}
+      const end=segments.at(-1)?.endTick/model.timeScale;if(end>0&&model.duration>end){const tail=document.createElement('span');tail.className='held';tail.style.left=end*this.zoom+'px';tail.style.width=(model.duration-end)*this.zoom+'px';tail.title=t('tailHold');$('usedSegments').append(tail);}
       this.renderSelection();
     }
     renderBoundaries(items){
@@ -138,7 +139,7 @@
         button.className='boundary-block '+b.kind+(b.fill&&b.fill!=='black'?' filled':'')+(b.transition?' transition':'');button.dataset.key=b.key;button.dataset.kind=b.kind;button.disabled=this.busy||!!this.drag;
         const half=(b.transition?.frames||0)/this.model.fps/2,center=(b.startTick+b.endTick)/2/this.model.timeScale,start=Math.max(0,Math.min(b.startTick/this.model.timeScale,center-half)),end=Math.max(b.endTick/this.model.timeScale,center+half);
         button.style.left=start*this.zoom+'px';button.style.width=Math.max(3,(end-start)*this.zoom)+'px';
-        button.textContent=label;button.dataset.caption=label;button.title=label+' · '+time(b.startTick/this.model.timeScale)+' – '+time(b.endTick/this.model.timeScale)+'\n'+name(a.id)+' / '+name(c.id)+(b.transition?'\n'+t('transitionFrames')+': '+b.transition.frames+' · '+time(center-half)+' – '+time(center+half):b.preferredId?'\n'+t('boundaryPreferResult',{name:name(b.preferredId)}):b.fill?'\n'+t(b.fill==='previous'?'boundaryHoldBefore':b.fill==='next'?'boundaryHoldAfter':'boundaryBlack'):'');button.setAttribute('aria-label',button.title);
+        button.textContent=label;button.dataset.caption=label;button.title=label+' · '+t('boundarySwitchAt',{time:time(center)})+'\n'+name(a.id)+' / '+name(c.id)+(b.kind==='overlap'?'\n'+t('boundaryOverlap')+': '+time(b.overlapStartTick/this.model.timeScale)+' – '+time(b.overlapEndTick/this.model.timeScale):b.kind==='gap'?'\n'+time(b.startTick/this.model.timeScale)+' – '+time(b.endTick/this.model.timeScale):'')+(b.transition?'\n'+t('transitionFrames')+': '+b.transition.frames+' · '+time(center-half)+' – '+time(center+half):b.preferredId?'\n'+t('boundaryPreferResult',{name:name(b.preferredId)}):b.fill?'\n'+t(b.fill==='previous'?'boundaryHoldBefore':b.fill==='next'?'boundaryHoldAfter':'boundaryBlack'):'');button.setAttribute('aria-label',button.title);
         lane.append(button);if(focused===b.key)button.focus({preventScroll:true});
       }
     }

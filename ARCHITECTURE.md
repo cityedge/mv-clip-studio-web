@@ -1,4 +1,28 @@
-# MV Clip Studio Web：編集・保存の契約（v1.0.1）
+# MV Clip Studio Web：編集・保存の契約（v1.0.4）
+
+## v1.0.4：音源を含めたMV全長と出力範囲
+
+videoDurationは有効配置の末尾、durationはvideoDurationとmusicStart＋musicDurationの大きい方。musicDurationは選択音源のメタデータから導出する実行時情報で、snapshotには重複保存しない。末尾補完はat()で音源終端まで最後の採用配置を返し、sourceTimeのトリム端クランプと共通描画でカラー・構図も維持する。音源なしで無限に末尾を延長しない。
+
+exportRange={mode:'full'|'custom',start,end}をsnapshotへ保存する。fullは常に最新durationへ追従し、customは絶対時刻。編集後に尺外となっても黙って丸めず、checkedExportWindowで書き出しを拒否する。映像取得はrange.start+n/fps、PCMはmusicStart-range.startへ補正し、出力時間は0から始める。長さは出力フレーム単位へ切り上げる。末尾補完や映像部分区間は再エンコード。0〜videoDurationの指定なら既存のコピー条件をそのまま使える。
+
+保存は形式8。旧1〜7を全体出力として読み込み、8ではexportRangeを必須にする。タイムラインは全MVを維持し、出力範囲の開始・終了線を別表示する。素材タイトル・フィルター・更新は一行で、選択中音源の再設定をUIと処理の両方で抑止。検証はexport-range.test.cjs、export-range.cjs、output-settings.cjs。
+
+## v1.0.3：素材一覧・自動配置・欠落素材の登録削除
+
+素材リストはimage/video/audioの独立チェックで絞り込み、初期表示はvideo/audio。検索は撤去。使用件数とmusicIdから使用中スタイルを導出し、配置削除・音源解除・Undoで即時更新する。フィルターは表示だけの状態で、起動時に既定へ戻す。
+
+MVTimedPlacement.occupiedは全長開始を編集フレームに丸めて比較し、素材ID・尺・手動トリムに依存しない。planの草案内でも検証して一括の途中重複を拒否する。UIは同じ判定で自動配置ボタンを無効化し、モデルrevisionで候補位置の変化を追従。通常のplace・ドラッグ・既存配置のalignは制限を加えない。3本重複の検証は引き続き共通モデルが行う。
+
+欠落素材の登録削除は配置と関連境界をcommitで除き、sourcesから素材を除く。選択中の音源も解除。履歴に削除ID集合、セッション内のsourceArchiveに欠落レコードを保持し、Undo／Redoでsourcesと配置を一緒に復元する。保存JSONには削除したsourcesも内部履歴情報も含めない。フォルダを開く／更新で履歴を破棄し、再指定成功時は該当archiveも破棄する。ファイルへの削除APIは使用しない。asset-panel.cjsが表示、重複防止と手動、欠落動画／音源／未使用画像、保存再開・Undo、非破壊を検証する。
+
+## v1.0.2：実際の映像切替に基づく境界
+
+`segments()`の採用クリップが変わる時刻から、重複境界の方向とstart/end（同一tick）を決める。重複全体の範囲はoverlapStartTick/overlapEndTickに保持し、モーダルの区間情報と優先選択に使う。切替を起こさない組み合わせはhiddenとして内部の優先設定だけを残し、displayBoundariesとtransitionRegionsから除外する。同位置・同長の2素材も、映像切替がなければ境界を表示しない。配置の優先ボタンで変更可能。1フレームの位置差で内包関係から部分重複へ変わっても、同じ実映像切替に境界を置く。
+
+遷移中心はこの切替時刻、隙間では従来どおり中間。renderAtはメイン・境界プレビューとMP4書き出しで共通。表示幅と重複情報を遷移範囲に混用しない。トリム・優先設定の変更で境界と遷移を再計算し、表示される第3クリップ・別遷移との競合や尺外への拡張を従来どおり拒否する。
+
+プロジェクトを開く経路はrestoreForOpenを使う。形式7のまま、旧重複中心の設定を切替中心へ再配置し、全長開始順と実映像の順序が逆なら部分重複の遷移方向も合わせる。切替なし・競合・尺外の遷移のみ解除してUIに件数を通知し、通常の保存で直前JSONの控えを残す。壊れた参照・設定は引き続き拒否する。Undo/Redoや編集中の検証は厳密なrestoreを使い、移行処理を流用しない。検証はvisible-boundary.test.cjsとvisible-boundary.cjs（境界点、トリム・優先、保存、Undo、MP4全フレーム比較）、既存のinsert-transitions.cjsで行う。
 
 ## v1.0.1：配置再調整とクリップモーダルのトリム
 
@@ -26,7 +50,7 @@ encodingはmode(auto/render)、rateControl(quantizer/variable/constant)、quanti
 
 素材を配置する際の結合互換検査は廃止。prepareExportは寸法・fps・全長・連続配置からコピー候補を求め、openVideoConcat.planでSPS/PPS等も検証する。VIDEO_DIMENSIONS/AVC_CONFIG/TIME_RESOLUTIONの不一致だけは指定設定での描画へ切り替え、破損・読み込み失敗は握りつぶさない。描画ではgetCapabilitiesでH.264の指定モードを確認し、不対応なら書き込み開始前に拒否する。CQPからVBRへの暗黙変更はしない。音源は両経路でencoding.audioBitrateを渡す。
 
-この設定を導入した時点の保存はversion 6（現行は冒頭のversion 7）。version 5の画面・出力設定は維持し、1〜4は従来の寸法・fps・標準/高画質に相当するVBR・AAC192kbpsへ復元。旧アプリが新構図設定を無視して出力しないよう新形式にする。管理フォルダ名・picker ID・言語記憶キーは改名しない。
+この設定を導入した時点の保存はversion 6（現行は冒頭のversion 8）。version 5の画面・出力設定は維持し、1〜4は従来の寸法・fps・標準/高画質に相当するVBR・AAC192kbpsへ復元。旧アプリが新構図設定を無視して出力しないよう新形式にする。管理フォルダ名・picker ID・言語記憶キーは改名しない。
 
 output-panel.jsが右上の素材／出力タブと設定UIを担当。高さ264pxのタイムラインは目盛り32・動画140・境界32・音声60。動画ブロック50、行間58、行先頭7をCSS／ドラッグ座標で共用する。波形の基線はcanvas.height/2。追加ボタン／独立フッターは撤去し、共通情報行はクリップ未選択でも表示する。
 
@@ -147,7 +171,7 @@ FrameReader.paintで見える画像部分を黒マット化してからMVColorGr
 
 時刻付き配置は `MVTimedPlacement.plan()` が別モデル上で全ファイルを検査し、全件成立後に外部コピー・配置確定を行う。開始のミリ秒にmusicStartを加えて既存fps格子へ丸める。動画の終了は実尺照合、画像は終了－開始を表示尺に使う。配置のUndoはバッチ単位。重複テイクを自動置換しない。不正な名前・重なりはコピー前に拒否する。コピー途中の容量不足などでは取り込み済み素材だけを保存し、配置は変更しない。素材横の「配置」は解析可能な名前ならplaceTimedを呼び、失敗しても末尾に回さない。解析できない動画・画像は末尾追加する。通常ドロップは自由配置を維持する。
 
-`showDirectoryPicker({mode:'readwrite'})` で選んだルートが正本。`mv-clip-project.json` はformat `mv-clip-project` / version 7。version 1／2／3／4／5／6も読めるが、保存はversion 7として旧アプリによる設定の欠落を防ぐ。素材参照に絶対パスを保存しない。ルートとサブフォルダのMP4 / PNG / JPEG / WAV / MP3を列挙し、その他の作業ファイルは変更しない。`_mv-clip-studio/`、`exports/mv-clip-studio/` と `.git` / `node_modules` は探索しない。
+`showDirectoryPicker({mode:'readwrite'})` で選んだルートが正本。`mv-clip-project.json` はformat `mv-clip-project` / version 8。version 1／2／3／4／5／6／7も読めるが、保存はversion 8として旧アプリによる設定の欠落を防ぐ。素材参照に絶対パスを保存しない。ルートとサブフォルダのMP4 / PNG / JPEG / WAV / MP3を列挙し、その他の作業ファイルは変更しない。`_mv-clip-studio/`、`exports/mv-clip-studio/` と `.git` / `node_modules` は探索しない。
 
 素材は相対パス、サイズ、最終更新時刻で既存記録と対応付ける。これは内容の暗号学的同一性検証ではない。通常の外部更新は変更扱いとし、既存の尺・配置を維持したまま再指定を求める。紛失した素材も削除しない。明示的な再指定では種類・時間単位・有効尺・寸法を照合し、新しいコピーへ参照を変更する。
 

@@ -20,6 +20,8 @@
       const fields={encodeMode:['mode',String],outputFps:['fps',Number],rateControl:['rateControl',String],videoQp:['quantizer',value=>value.trim()===''?NaN:Number(value)],videoMbps:['bitrate',value=>Math.round(Number(value)*1000000)],audioKbps:['audioBitrate',Number],exportName:['fileName',String]};
       for(const [id,[key,convert]]of Object.entries(fields))$(id).onchange=()=>callbacks.edit(()=>model.configure({encoding:{...model.encoding,[key]:convert($(id).value)}}));
       $('checkOutput').onclick=()=>this.check();
+      $('exportRangeMode').onchange=()=>callbacks.edit(()=>{const old=model.exportRange,mode=$('exportRangeMode').value;model.configure({exportRange:mode==='full'?{...old,mode}:{mode,start:old.end>old.start&&old.end<=model.duration?old.start:0,end:old.end>old.start&&old.end<=model.duration?old.end:model.duration}});});
+      $('applyExportRange').onclick=()=>callbacks.edit(()=>{const start=Number($('exportRangeStart').value),end=Number($('exportRangeEnd').value);if(!$('exportRangeStart').value||!$('exportRangeEnd').value||end>model.duration+1e-8)throw Error('INVALID_EXPORT_RANGE');model.configure({exportRange:{mode:'custom',start,end}});});
     }
     selectTab(name){
       this.tab=name;
@@ -35,7 +37,7 @@
       finally{this.checking=false;this.renderState();}
     }
     render(disabled,music){
-      const m=this.model,e=m.encoding,size=m.outputSize,key=JSON.stringify([m.revision,music?.id,[...m.sources.values()].map(s=>[s.id,s.missing,s.error])]);
+      const m=this.model,e=m.encoding,size=m.outputSize,key=JSON.stringify([m.revision,music?.id,m.duration,[...m.sources.values()].map(s=>[s.id,s.missing,s.error])]);
       if(key!==this.key){this.key=key;this.controller?.abort();this.prepared=null;this.status='';this.failed=false;}
       this.disabled=disabled;this.music=music;
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;
@@ -50,16 +52,20 @@
       $('useSourceSize').disabled=disabled||!$('sizeSource').value;
       $('qpField').hidden=e.rateControl!=='quantizer';$('bitrateField').hidden=e.rateControl==='quantizer';
       $('projectResolution').textContent=t('projectResolution',{width:size.width,height:size.height});
+      const range=m.exportWindow,custom=m.exportRange.mode==='custom';$('exportRangeMode').value=m.exportRange.mode;$('exportRangeMode').disabled=disabled||!m.duration;
+      for(const [id,value]of [['exportRangeStart',range.start],['exportRangeEnd',range.end]]){if(document.activeElement!==$(id))$(id).value=String(Number(value.toFixed(6)));$(id).max=String(m.duration);$(id).disabled=disabled||!custom;}
+      $('applyExportRange').disabled=disabled||!custom;for(const id of ['exportRangeFields','applyExportRange','exportRangeHelp'])$(id).hidden=!custom;$('exportRangeInfo').textContent=t('exportTotal',{time:time(m.duration)});
       this.renderState();
     }
     renderState(){
       const m=this.model,e=m.encoding,reason=this.prepared?.reason||m.copyReason(),copy=this.prepared?this.prepared.mode==='copy':m.isCopy();
       const quality=e.rateControl==='quantizer'?'CQP '+e.quantizer:e.rateControl.toUpperCase()+' '+(e.bitrate/1000000).toFixed(1)+' Mbps';
-      $('exportSummary').textContent=m.outputSize.width+' × '+m.outputSize.height+' · '+Number(m.outputFps.toFixed(3))+' fps · '+time(m.duration)+' · '+(this.music?'AAC '+e.audioBitrate/1000+' kbps':t('silence'));
+      const range=m.exportWindow;let valid=true;try{m.checkedExportWindow();}catch{valid=false;}
+      $('exportSummary').textContent=m.outputSize.width+' × '+m.outputSize.height+' · '+Number(m.outputFps.toFixed(3))+' fps · '+time(range.start)+' – '+time(range.end)+' ('+time(range.end-range.start)+') · '+(this.music?'AAC '+e.audioBitrate/1000+' kbps':t('silence'));
       $('exportMode').textContent=t(copy?(this.prepared?'copyMode':'copyCandidate'):'renderMode')+(copy?'':' · '+quality+' · '+t(reason));
       $('qualityHint').textContent=t(copy?'copyQualityHint':e.rateControl==='quantizer'?'cqpHint':'bitrateHint');
       for(const id of ['rateControl','videoQp','videoMbps'])$(id).disabled=this.disabled||copy;
-      $('outputCheck').textContent=this.status?t(this.status):'';$('outputCheck').classList.toggle('error-text',!!this.failed);
+      $('outputCheck').textContent=!valid&&m.placements.length?t('INVALID_EXPORT_RANGE'):this.status?t(this.status):'';$('outputCheck').classList.toggle('error-text',!valid||!!this.failed);if(!valid)$('export').disabled=true;
       $('checkOutput').disabled=this.disabled||this.checking||!m.placements.length;
     }
   }

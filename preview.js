@@ -8,7 +8,7 @@
       document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause();});
     }
     setAudio(music) {
-      this.pause();this.music=music;
+      this.pause();this.music=music;this.model.musicDuration=music?.duration||0;
       if(music)this.audio.src=music.url;else {this.audio.removeAttribute('src');this.audio.load();}
     }
     pause() { this.playing=false;cancelAnimationFrame(this.raf);this.audio.pause();this.onTime(this.time,false); }

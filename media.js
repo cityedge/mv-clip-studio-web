@@ -98,7 +98,8 @@
     } finally { await reader?.return(); }
   }
   async function prepareExport(model,music,signal){
-    model.validate();if(!model.placements.length)throw Error('reasonEmpty');
+    model.musicDuration=music?.duration||0;
+    model.validate();if(!model.placements.length)throw Error('reasonEmpty');model.checkedExportWindow();
     for(const p of model.placements){const s=model.sources.get(p.sourceId);if(!s?.file||s.missing||s.error)throw Error('MISSING_MEDIA');}
     if(music&&(!music.file||music.missing||music.error))throw Error('MISSING_MEDIA');
     if(music){
@@ -126,7 +127,7 @@
     try {
       const plan=await session.plan({audioMode:music?'pcm':'none',audioSampleRate:music?.sampleRate,signal,onProgress});
       // The editor and export must use the same time-axis, including after future edits.
-      if (Math.abs(plan.duration-model.duration)>1e-6 || plan.placements.some((p,i)=>Math.abs(p.outputStart-model.placements[i].startTick/model.timeScale)>1e-6)) throw Error('UNSUPPORTED_TIMELINE');
+      if (Math.abs(plan.duration-model.checkedExportWindow().duration)>1e-6 || plan.placements.some((p,i)=>Math.abs(p.outputStart-model.placements[i].startTick/model.timeScale)>1e-6)) throw Error('UNSUPPORTED_TIMELINE');
       let audio;
       if(music){
         await api().enableAacFallback({sampleRate:music.sampleRate,channels:music.channels,audioBitrate:model.encoding.audioBitrate});aborted(signal);
@@ -144,19 +145,19 @@
   async function exportEdited(model,music,{signal,onProgress,target}){
     model.validate();
     for(const p of model.placements){const s=model.sources.get(p.sourceId);if(!s?.file||s.missing||s.error)throw Error('MISSING_MEDIA');}
-    const source=model.outputSize,fps=model.outputFps,count=Math.ceil(model.duration*fps-1e-8),duration=count/fps;
+    const range=model.checkedExportWindow(),source=model.outputSize,fps=model.outputFps,count=Math.ceil(range.duration*fps-1e-8),duration=count/fps;
     const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
     const painter=new MVFramePainter(model,canvas);let writer,input,pcm,block,audioAt=0;
     try{
       if(music){
         await api().enableAacFallback({sampleRate:music.sampleRate,channels:music.channels,audioBitrate:model.encoding.audioBitrate});aborted(signal);
         input=await api().openMedia(music.file,{signal});
-        pcm=soundtrackPcm(input,{duration,audioSamples:Math.round(duration*music.sampleRate),audioSampleRate:music.sampleRate},music.channels,signal,model.musicStart);
+        pcm=soundtrackPcm(input,{duration,audioSamples:Math.round(duration*music.sampleRate),audioSampleRate:music.sampleRate},music.channels,signal,model.musicStart-range.start);
       }
       writer=await api().createMp4Writer({...model.encoderOptions,expectedFrames:count,
         audio:music?{sampleRate:music.sampleRate,channels:music.channels,codec:'aac',bitrate:model.encoding.audioBitrate}:undefined,target,signal});
       for(let n=0;n<count;n++){
-        aborted(signal);await painter.draw(n/fps,signal);await writer.addVideoFrame(canvas);
+        aborted(signal);await painter.draw(range.start+n/fps,signal);await writer.addVideoFrame(canvas);
         if(pcm){
           const endSample=Math.round((n+1)/fps*music.sampleRate);
           while(audioAt<endSample){
