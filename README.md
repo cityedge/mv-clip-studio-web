@@ -1,4 +1,4 @@
-# MV Clip Studio Web v1.0.4
+# MV Clip Studio Web v1.0.5
 
 短い動画・静止画と1つの音源からMVを組み立てる、ローカルで動くブラウザ動画編集アプリです。Colabで生成したタイムスタンプ付きクリップの配置、リップシンク調整、境界のトランジション、MP4書き出し、完成動画の2倍アップスケールに対応します。
 
@@ -9,15 +9,17 @@
 1. 配布ZIPを**すべて展開**し、`index.html`をWindowsのデスクトップ版ChromeまたはEdgeで開きます。
 2. 「フォルダを開く」で作品用フォルダを選び、読み書きを許可します。起動時の空プレビューをクリックしても開けます。
 3. MP4、PNG／JPEG、WAV／MP3を作品フォルダへ置き、素材タブの「更新」を押します。
-4. 動画・画像を「配置」またはタイムラインへのドラッグで並べ、音源を1つ選びます。
-5. 出力タブでプロジェクト解像度と画質を確認し、「MP4を書き出す」を押します。
+4. タイムスタンプ付きの素材は「全自動配置」でまとめて並べられます。複数の音源から自分で選びたいときは、先に音源を設定します。個別の配置やドラッグも使えます。
+5. 出力タブで解像度、画質、出力範囲とファイル名を確認し、「MP4を書き出す」を押します。動画の解像度に合わせるには「プロジェクトの画面」の先頭にある「素材から取得」を使います。
+
+「全自動配置」は表示中の一覧を上から順に処理し、すでに使用中の素材や配置できない候補は飛ばします。静止画も含める場合は「静止画」をオンにしてください。音源が未設定なら一覧で最初に使える音源も設定します。まとめて取り消すにはUndoを1回押します。
 
 Python、Node.js、FFmpeg、サーバー、インターネット接続は利用時には不要です。アプリは素材を外部へ送信しません。上部の言語ボタンで日本語／英語を切り替えられます。「マニュアル」は現在の言語の同梱HTMLを開きます。
 
 ## できること
 
 - 動画1トラックを上下2段で表示し、位置・トリム・重複時の優先表示を編集。音源は1トラック・1ファイル。
-- タイムスタンプ付きファイル名の「配置」、同名ダウンロードの番号付きファイル、静止画クリップ。
+- タイムスタンプ付き素材の「自動配置」と「全自動配置」。同名ダウンロードの番号付きファイル、静止画クリップにも対応。
 - 波形、低速再生、コマ送り、配置ごとに記憶する試聴区間でリップシンク調整。
 - フェード、4方向ワイプ、ボケ経由フェード。隙間の静止フレーム補完。A–B–A／A–B–C–Aの挿入編集。
 - 白黒・セピア・ソフト・色温度・周辺減光・明るさ・コントラスト・左右反転。
@@ -62,8 +64,8 @@ Extract the **entire ZIP**, then open `index.html` in desktop Chrome or Edge on 
 
 1. Open a project folder and allow read/write access.
 2. Put MP4, PNG/JPEG and WAV/MP3 files into that folder; click **Refresh** in Assets.
-3. Place visual clips and select one soundtrack.
-4. Set the project canvas and encoding options in **Output**, then export MP4.
+3. Use **Auto-place all** to place unused timestamped assets in list order, skipping conflicts. Enable Image to include stills. The first available listed soundtrack is selected if none is set. One Undo reverses the batch.
+4. In **Output**, use a reference video or a preset for the canvas. Check encoding, range and filename before exporting. New projects default to AAC at 192 kbps. The filename prefix defaults to the soundtrack name without its extension, or MV if unavailable.
 5. Wait for **Saved** before closing. Reopen the same folder to resume.
 
 Use the [detailed English manual](docs/manual.en.html) for timing, trimming, transitions, color, export, upscaling and recovery. Editing export uses the selected soundtrack and ignores clip audio; upscaling copies the finished MP4's audio by default. Back up the entire project folder. The app is MIT licensed; bundled dependencies retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).

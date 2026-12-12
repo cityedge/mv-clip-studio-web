@@ -99,6 +99,18 @@ button.preview-empty{border:0;border-radius:0;background:transparent;color:var(-
 #clipDialog #clipEditSoundtrack{font-size:12px;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #clipDialog #clipPreviewCanvas{min-width:0;min-height:0;contain:size}
 .side-panel .asset-heading{flex-wrap:nowrap;gap:8px;flex-shrink:0}.side-panel .asset-heading h2{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.asset-heading .asset-filter-bar{margin:0;gap:8px;flex-shrink:0}.asset-heading .asset-type-filters{gap:6px;font-size:12px}.output-start span{left:4px;right:auto}
+.asset-panel{container-type:inline-size}
+#assetsTitle [data-i18n="assetsTab"]{display:none}
+@container (max-width:445px){
+  #assetsTitle [data-i18n="assets"]{display:none}
+  #assetsTitle [data-i18n="assetsTab"]{display:inline}
+  .asset-heading .asset-filter-bar,.side-panel .asset-heading,.asset-heading .asset-type-filters{gap:4px}
+  .asset-heading .asset-filter-bar button{padding-inline:5px}
+}
+@container (max-width:342px){
+  .asset-heading .asset-filter-bar{flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto;min-width:0}
+  .side-panel .asset-heading h2{flex:0 0 auto}
+}
 #clipDialog .clip-preview-buttons{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;margin:0}
 #clipDialog .clip-preview-buttons .icon-button{width:40px;min-width:40px;height:34px;padding:4px;gap:0}#clipDialog .clip-preview-buttons #clipEditPlay{height:42px;border-color:#78bda3;background:#263a32}
 @media(max-width:650px){#clipDialog .clip-preview-layout{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:180px auto auto}#clipDialog #clipPreviewCanvas{grid-row:1}#clipDialog .clip-preview-meta{grid-row:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px 18px;padding:8px}#clipDialog .clip-preview-meta .clip-edit-clock{flex:1;min-width:130px}#clipDialog .clip-preview-settings{gap:5px}#clipDialog #clipEditSoundtrack{width:100%}#clipDialog .clip-preview-buttons{grid-row:3;flex-direction:row;justify-content:center;padding:0 8px 8px}}

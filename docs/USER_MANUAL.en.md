@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.4** · Updated December 9, 2026
+For **version 1.0.5** · Updated December 12, 2026
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -32,7 +32,7 @@ The app uses folder read/write access, Canvas and WebCodecs. Windows desktop Chr
 
 1. Create a folder for the project and put videos, images and music inside it. Keep this separate from the extracted application folder.
 2. Click **Open folder**, select the project folder and grant read/write access. The initial empty preview also opens the folder picker.
-3. Select a soundtrack in Assets. Use a visual asset's **Place** button, or drag it onto the visual track.
+3. Click **Auto-place all** to place timestamped clips in one pass. Select a specific soundtrack first if desired. You can also place clips individually or drag them onto the visual track.
 4. Play the preview, check timing, trim clip edges and double-click a clip for detailed adjustment.
 5. Open boundary blocks between the video and audio tracks to set gap filling and transitions.
 6. In **Output**, check the project canvas and encoding settings, validate them and export MP4.
@@ -79,7 +79,7 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.4 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.5 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
@@ -96,6 +96,12 @@ Click the ruler to seek. Plus/minus and zoom controls zoom around the current pl
 Hover over controls for hints. A disabled control may require a project or clip selection, or completion of another operation.
 
 ## 6. Placing and trimming clips
+
+### Auto-place all
+
+Click **Auto-place all** beside **Refresh** to scan the filtered list once, from top to bottom. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
+
+The first take that fits wins. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.
 
 ### Add, move and remove
 
@@ -217,7 +223,7 @@ Start must be nonnegative, and end must be later than start and within the full 
 
 Resolution in **Output** belongs to the project. New projects start at 1920×1080 with an editing frame rate of 24. Mixing asset dimensions does not automatically change the canvas. Use a preset or enter width and height.
 
-If no reference asset is selected when opening Output, the first available candidate is selected. Selection alone does not resize the canvas: use **Use asset size**. Dimensions must be even. Review framing after changing them.
+**Use asset size** at the top of **Project canvas** lists videos only. If no reference video is selected when opening Output, the first available video is selected. Selection alone does not resize the canvas: use **Use asset size**. Without a video, use a preset or enter width and height. Dimensions must be even. Review framing after changing them.
 
 Contain fits the entire source with black bars. Cover fills the canvas and crops the excess around the center. A placement-specific framing override takes precedence if set.
 
@@ -230,11 +236,13 @@ Contain fits the entire source with black bars. Cover fills the canvas and crops
 | Output fps | Project rate or a listed rate from 23.976 to 60; separate from the editing frame step |
 | CQP | 0–51, default 20. Lower generally improves quality and increases size; not a fixed bitrate |
 | VBR/CBR | Specify a target in Mbps; availability depends on the encoder |
-| Audio | AAC 128/192/256/320 kbps; default 256 kbps |
+| Audio | AAC 128/192/256/320 kbps; default 192 kbps |
 
 Color, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video rather than producing a byte-identical MP4 container.
 
 The selected soundtrack is positioned, cut to the export interval and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the output duration; frame and AAC packet boundaries can cause a small difference at the end.
+
+The default filename prefix is the soundtrack filename without its extension, falling back to MV without a usable name. Unsupported characters are replaced and long names are shortened. Manually edited prefixes are kept when changing the soundtrack. An MV prefix from older versions switches to the soundtrack name. To keep MV fixed, enter it again after selecting a soundtrack. Previously saved audio bitrate settings are preserved.
 
 ### Export and review
 

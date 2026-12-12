@@ -18,7 +18,7 @@
     </nav>
   </header>
   <main>
-    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.0.4</span></div>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.0.5</span></div>
     <div class="workspace-top" id="workspaceTop">
     <section class="preview-section" id="previewSection" aria-label="Preview">
       <div id="previewStage" class="preview-stage">
@@ -43,17 +43,17 @@
     <aside class="side-panel">
     <div class="panel-tabs" role="tablist" data-label="workspaceTabs"><button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button><button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button><button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button></div>
     <section id="assetsPanel" class="asset-panel" role="tabpanel" aria-labelledby="assetsTab">
-      <div class="asset-heading"><h2 id="assetsTitle" data-i18n="assets" data-title="assets"></h2><div class="asset-filter-bar"><div class="asset-type-filters" role="group" data-label="assetFilter"><label><input id="filterImages" data-title="filterImages" type="checkbox" value="image"><span data-i18n="image"></span></label><label><input id="filterVideos" data-title="filterVideos" type="checkbox" value="video" checked><span data-i18n="video"></span></label><label><input id="filterAudio" data-title="filterAudio" type="checkbox" value="audio" checked><span data-i18n="audioAssets"></span></label></div><button id="refreshAssets" data-i18n="refreshAssets" disabled></button></div></div>
+      <div class="asset-heading"><h2 id="assetsTitle" data-title="assets"><span data-i18n="assets"></span><span data-i18n="assetsTab"></span></h2><div class="asset-filter-bar"><div class="asset-type-filters" role="group" data-label="assetFilter"><label><input id="filterImages" data-title="filterImages" type="checkbox" value="image"><span data-i18n="image"></span></label><label><input id="filterVideos" data-title="filterVideos" type="checkbox" value="video" checked><span data-i18n="video"></span></label><label><input id="filterAudio" data-title="filterAudio" type="checkbox" value="audio" checked><span data-i18n="audioAssets"></span></label></div><button id="refreshAssets" data-i18n="refreshAssets" disabled></button><button id="autoPlaceAll" data-i18n="autoPlaceAll" disabled></button></div></div>
       <div id="assetList" class="asset-list"></div><p id="assetEmpty" class="muted" data-i18n="assetEmpty"></p>
     </section>
     <section id="outputPanel" class="output-panel" role="tabpanel" aria-labelledby="outputTab" hidden>
       <div class="output-fields">
         <fieldset><legend data-i18n="exportRange"></legend><label><span data-i18n="exportRangeMode"></span><select id="exportRangeMode" data-title="exportRangeHelp"><option value="full" data-i18n="exportRangeFull"></option><option value="custom" data-i18n="exportRangeCustom"></option></select></label><div id="exportRangeFields" class="output-grid"><label><span data-i18n="exportRangeStart"></span><input id="exportRangeStart" type="number" min="0" step="0.001" data-title="exportRangeHelp"></label><label><span data-i18n="exportRangeEnd"></span><input id="exportRangeEnd" type="number" min="0" step="0.001" data-title="exportRangeHelp"></label></div><button id="applyExportRange" data-i18n="applyExportRange"></button><p id="exportRangeInfo" class="muted"></p><p id="exportRangeHelp" class="muted" data-i18n="exportRangeHelp"></p></fieldset>
         <fieldset><legend data-i18n="projectCanvas"></legend>
+          <div class="output-row source-size"><select id="sizeSource" data-label="sizeSource"></select><button id="useSourceSize" data-i18n="useSourceSize"></button></div>
           <label><span data-i18n="sizePreset"></span><select id="sizePreset"><option value="custom" data-i18n="customSize"></option><option value="1920x1080">1920 × 1080 (16:9)</option><option value="1280x720">1280 × 720 (16:9)</option><option value="3840x2160">3840 × 2160 (16:9)</option><option value="1080x1920">1080 × 1920 (9:16)</option><option value="1080x1080">1080 × 1080 (1:1)</option></select></label>
           <div class="output-row size-inputs"><label><span data-i18n="width"></span><input id="projectWidth" type="number" min="2" max="16384" step="2"></label><span>×</span><label><span data-i18n="height"></span><input id="projectHeight" type="number" min="2" max="16384" step="2"></label><button id="applySize" data-i18n="applySize"></button></div>
           <label class="inline-check"><input id="sizeLock" type="checkbox" checked><span data-i18n="aspectLock"></span></label>
-          <div class="output-row source-size"><select id="sizeSource" data-label="sizeSource"></select><button id="useSourceSize" data-i18n="useSourceSize"></button></div>
           <label><span data-i18n="projectFraming"></span><select id="projectFraming"><option value="contain" data-i18n="framingContain"></option><option value="cover" data-i18n="framingCover"></option></select></label>
           <p class="muted" data-i18n="projectCanvasHelp"></p>
         </fieldset>

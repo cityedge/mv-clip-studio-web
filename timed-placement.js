@@ -24,13 +24,24 @@
     const frame=Math.round((source.kind==='image'?Math.max(0,timing.start+model.musicStart):timing.start+model.musicStart)*model.fps);
     return model.placements.some(p=>Math.round(model.fullStart(p)/model.timeScale*model.fps)===frame);
   }
-  function plan(model,sources){
-    const entries=sources.map(source=>{const timing=parse(source.name);if(!timing||!['video','image'].includes(source.kind))throw Object.assign(Error('TIMED_NAME'),{fileName:source.name});return{source,timing};}).sort((a,b)=>a.timing.start-b.timing.start||a.source.name.localeCompare(b.source.name,'en',{numeric:true}));
+  function plan(model,sources,{fromList=false}={}){
+    const entries=sources.map(source=>{const timing=parse(source.name);if(!timing||!['video','image'].includes(source.kind))throw Object.assign(Error('TIMED_NAME'),{fileName:source.name});return{source,timing};});
+    // List order determines which take wins. File imports keep chronological, all-or-nothing placement.
+    if(!fromList)entries.sort((a,b)=>a.timing.start-b.timing.start||a.source.name.localeCompare(b.source.name,'en',{numeric:true}));
     const draft=new MVModel.TimelineModel();draft.sources=new Map(model.sources);draft.register(sources);draft.restore(model.snapshot());
     const ids=[],mismatches=[];
     for(const {source,timing}of entries){
-      if(occupied(draft,source))throw Object.assign(Error('TIMED_OCCUPIED'),{fileName:source.name});
-      try{ids.push(draft.place(source.id,timing.start+model.musicStart,timing.end-timing.start));}catch(e){if(e.message==='THREE_OVERLAP')throw overlapError(draft,source,draft.frameTick(timing.start+model.musicStart)/draft.timeScale);throw e;}
+      if(occupied(draft,source)){
+        if(fromList)continue;
+        throw Object.assign(Error('TIMED_OCCUPIED'),{fileName:source.name});
+      }
+      try{ids.push(draft.place(source.id,timing.start+model.musicStart,timing.end-timing.start));}
+      catch(e){
+        // place() rolls back this candidate, including any media clock changes.
+        if(fromList&&['THREE_OVERLAP','BEFORE_ZERO','TIME_RESOLUTION','MISSING_MEDIA','TRANSITION_CONFLICT','TRANSITION_OUTSIDE','INVALID_PROJECT'].includes(e.message))continue;
+        if(e.message==='THREE_OVERLAP')throw overlapError(draft,source,draft.frameTick(timing.start+model.musicStart)/draft.timeScale);
+        throw e;
+      }
       const duration=(source.outTick-source.inTick)/source.timeScale;
       if(source.kind==='video'&&Math.abs(duration-(timing.end-timing.start))>1/(source.fps||draft.fps)+1e-7)mismatches.push(source.name);
     }

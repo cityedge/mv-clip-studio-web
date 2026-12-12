@@ -1,6 +1,6 @@
 # Third-party notices / 第三者ライブラリ
 
-MV Clip Studio Web v1.0.4の独自コード・ドキュメントは[MIT](LICENSE.md)、Copyright (c) 2026 cityedgeです。このライセンスは同梱された第三者コードの条件を置き換えません。
+MV Clip Studio Web v1.0.5の独自コード・ドキュメントは[MIT](LICENSE.md)、Copyright (c) 2026 cityedgeです。このライセンスは同梱された第三者コードの条件を置き換えません。
 
 Original MV Clip Studio Web code and documentation are MIT licensed. Bundled dependencies retain their own licenses. Preserve these notices and the bundled license texts when redistributing.
 
