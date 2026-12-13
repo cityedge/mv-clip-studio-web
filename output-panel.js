@@ -14,11 +14,12 @@
         if(!$('sizeLock').checked)return;const ratio=model.outputSize.width/model.outputSize.height,value=Number($(id).value);
         if(value>0)$(other).value=Math.max(2,Math.round((id==='projectWidth'?value/ratio:value*ratio)/2)*2);
       };
-      $('useSourceSize').onclick=()=>{const s=model.sources.get($('sizeSource').value);if(s)this.resize(s.width,s.height);};
+      $('useSourceSize').onclick=()=>{const s=model.sources.get($('sizeSource').value);if(s?.kind==='video')this.resize(s.width,s.height);};
       $('sizeSource').onchange=()=>{$('useSourceSize').disabled=!$('sizeSource').value||this.disabled;};
       $('projectFraming').onchange=()=>callbacks.edit(()=>model.configure({framing:$('projectFraming').value}));
-      const fields={encodeMode:['mode',String],outputFps:['fps',Number],rateControl:['rateControl',String],videoQp:['quantizer',value=>value.trim()===''?NaN:Number(value)],videoMbps:['bitrate',value=>Math.round(Number(value)*1000000)],audioKbps:['audioBitrate',Number],exportName:['fileName',String]};
+      const fields={encodeMode:['mode',String],outputFps:['fps',Number],rateControl:['rateControl',String],videoQp:['quantizer',value=>value.trim()===''?NaN:Number(value)],videoMbps:['bitrate',value=>Math.round(Number(value)*1000000)],audioKbps:['audioBitrate',Number]};
       for(const [id,[key,convert]]of Object.entries(fields))$(id).onchange=()=>callbacks.edit(()=>model.configure({encoding:{...model.encoding,[key]:convert($(id).value)}}));
+      $('exportName').onchange=()=>callbacks.edit(()=>model.configure({encoding:{...model.encoding,fileName:$('exportName').value,fileNameMode:'custom'}}));
       $('checkOutput').onclick=()=>this.check();
       $('exportRangeMode').onchange=()=>callbacks.edit(()=>{const old=model.exportRange,mode=$('exportRangeMode').value;model.configure({exportRange:mode==='full'?{...old,mode}:{mode,start:old.end>old.start&&old.end<=model.duration?old.start:0,end:old.end>old.start&&old.end<=model.duration?old.end:model.duration}});});
       $('applyExportRange').onclick=()=>callbacks.edit(()=>{const start=Number($('exportRangeStart').value),end=Number($('exportRangeEnd').value);if(!$('exportRangeStart').value||!$('exportRangeEnd').value||end>model.duration+1e-8)throw Error('INVALID_EXPORT_RANGE');model.configure({exportRange:{mode:'custom',start,end}});});
@@ -41,10 +42,10 @@
       if(key!==this.key){this.key=key;this.controller?.abort();this.prepared=null;this.status='';this.failed=false;}
       this.disabled=disabled;this.music=music;
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;
-      const values={projectWidth:size.width,projectHeight:size.height,projectFraming:m.framing,encodeMode:e.mode,outputFps:e.fps,rateControl:e.rateControl,videoQp:e.quantizer,videoMbps:e.bitrate/1000000,audioKbps:e.audioBitrate,exportName:e.fileName};
+      const values={projectWidth:size.width,projectHeight:size.height,projectFraming:m.framing,encodeMode:e.mode,outputFps:e.fps,rateControl:e.rateControl,videoQp:e.quantizer,videoMbps:e.bitrate/1000000,audioKbps:e.audioBitrate,exportName:m.exportFileName(music)};
       for(const [id,value]of Object.entries(values))$(id).value=value;
       const preset=size.width+'x'+size.height;$('sizePreset').value=[...$('sizePreset').options].some(o=>o.value===preset)?preset:'custom';
-      const sources=[...m.sources.values()].filter(s=>s.kind!=='audio'&&s.width&&s.height&&!s.error&&!s.missing),selected=$('sizeSource').value;
+      const sources=[...m.sources.values()].filter(s=>s.kind==='video'&&s.width&&s.height&&!s.error&&!s.missing),selected=$('sizeSource').value;
       $('sizeSource').replaceChildren(new Option(t('sizeSource'),''));
       for(const s of sources)$('sizeSource').add(new Option(s.name+' — '+s.width+' × '+s.height,s.id));
       if(sources.some(s=>s.id===selected))$('sizeSource').value=selected;

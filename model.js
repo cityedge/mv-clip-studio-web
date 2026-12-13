@@ -8,13 +8,14 @@
     if(color===undefined)return;
     if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!['mono','sepia','soft','temperature','vignette','brightness','contrast','flip_horizontal'].includes(k)||!integer(v)||v>(k==='flip_horizontal'?1:100)||v<(['temperature','brightness','contrast'].includes(k)?-100:0)))throw Error('INVALID_COLOR');
   }
-  const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:256000,fps:0,fileName:'MV'});
+  const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:192000,fps:0,fileName:'MV'});
   const defaultRange=()=>({mode:'full',start:0,end:0});
   function validateSettings(data){
     const r=data.exportRange;
     if(r!==undefined&&(!r||!['full','custom'].includes(r.mode)||![r.start,r.end].every(n=>Number.isFinite(n)&&n>=0&&n<=172800)||r.mode==='custom'&&r.end<=r.start))throw Error('INVALID_EXPORT_RANGE');
     if(!data.output||!['width','height'].every(k=>integer(data.output[k])&&data.output[k]>=2&&data.output[k]<=16384&&data.output[k]%2===0)||!['contain','cover'].includes(data.framing))throw Error('INVALID_OUTPUT');
     const e=data.encoding;
+    if(e?.fileNameMode!==undefined&&!['auto','custom'].includes(e.fileNameMode))throw Error('INVALID_OUTPUT');
     if(!e||!['auto','render'].includes(e.mode)||!['quantizer','variable','constant'].includes(e.rateControl)||!integer(e.quantizer)||e.quantizer<0||e.quantizer>51||!integer(e.bitrate)||e.bitrate<100000||e.bitrate>200000000||![128000,192000,256000,320000].includes(e.audioBitrate)||![0,24,25,30,50,60,24000/1001,30000/1001,60000/1001].includes(e.fps)||typeof e.fileName!=='string'||!e.fileName.trim()||e.fileName.length>120||/[<>:"/\\|?*\x00-\x1f]/.test(e.fileName)||/[. ]$/.test(e.fileName))throw Error('INVALID_OUTPUT');
   }
   const boundaryKey = (kind,a,b) => kind+':'+(kind==='overlap'?[a,b].sort():[a,b]).join(':');
@@ -41,6 +42,10 @@
     get musicStart(){return this.globalStart+this.audioSync;}
     get outputSize(){return this.output||{width:1920,height:1080};}
     get outputFps(){return this.encoding.fps||this.fps;}
+    exportFileName(music){
+      const e=this.encoding;if(e.fileNameMode==='custom'||e.fileNameMode!=='auto'&&e.fileName!=='MV')return e.fileName;
+      return (music?.name||'').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').trim().slice(0,120).replace(/[. ]+$/,'')||'MV';
+    }
     get encoderOptions(){return{...this.outputSize,fps:this.outputFps,videoBitrateMode:this.encoding.rateControl,...(this.encoding.rateControl==='quantizer'?{videoQuantizer:this.encoding.quantizer}:{videoBitrate:this.encoding.bitrate})};}
     framingFor(p){return p.framing||this.framing;}
     configure(settings){this.restore({...this.snapshot(),...settings});}
