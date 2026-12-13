@@ -16,7 +16,7 @@
 <li><a href="#section-29">12. Keyboard reference</a></li>
 <li><a href="#section-30">13. Troubleshooting</a></li>
 <li><a href="#section-31">14. Licenses</a></li></ol><a class="source-link" href="USER_MANUAL.en.md">Markdown</a></nav><main id="content"><h1 id="top">MV Clip Studio Web User Manual</h1>
-<p>For <strong>version 1.0.5</strong> · Updated December 12, 2026</p>
+<p>For <strong>version 1.0.5</strong> · Updated December 13, 2026</p>
 <p><a href="manual.ja.html">日本語マニュアル</a> · <a href="../index.html">Open the app</a> · <a href="../README.md">README</a></p>
 <h2 id="section-1">1. What this app does</h2>
 <p>Build a music video from short videos, still images and one soundtrack. Save edits in a project folder, then export an MP4 with H.264 video and AAC audio. You can upscale the finished MP4 in a separate operation.</p>
@@ -55,8 +55,8 @@
 <p>Hover over controls for hints. A disabled control may require a project or clip selection, or completion of another operation.</p>
 <h2 id="section-10">6. Placing and trimming clips</h2>
 <h3 id="section-11">Auto-place all</h3>
-<p>Click <strong>Auto-place all</strong> beside <strong>Refresh</strong> to scan the filtered list once, from top to bottom. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.</p>
-<p>The first take that fits wins. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.</p>
+<p>Click <strong>Auto-place all</strong> beside <strong>Refresh</strong> to scan the filtered list once, from bottom to top. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.</p>
+<p>For takes with the same start, the one lower in the list gets priority. For example, the app tries T10 before T02 for the same cut. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.</p>
 <h3 id="section-12">Add, move and remove</h3>
 <p>Assets with recognized filename timestamps show <strong>Auto-place</strong>; other visual assets show <strong>Place</strong>. Auto-place uses the filename time relative to the soundtrack, while Place appends to the end. Dragging onto the track places at the displayed candidate position. Clips snap to zero and other clip edges; hold Alt while dragging to disable snapping.</p>
 <p>Auto-place is disabled if any clip already has the same full, untrimmed start on the editing frame grid, even if it is another asset or take with a different duration. Moving or deleting the existing clip frees that position. Manual drag placement remains available, subject to the usual limit of two overlapping full blocks.</p>

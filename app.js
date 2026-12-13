@@ -192,7 +192,7 @@
   }
   async function autoPlaceAll(){
     if(busy||!store||!autoPlaceCandidates.length)return;
-    const clips=autoPlaceCandidates.filter(s=>s.kind!=='audio');
+    const clips=autoPlaceCandidates.filter(s=>s.kind!=='audio').reverse();
     const audio=!musicId&&autoPlaceCandidates.find(s=>s.kind==='audio');
     const before=snapshot(),signal=begin('autoPlaceAll');
     try{

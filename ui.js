@@ -4,7 +4,7 @@
     openProject:['作品フォルダを開き、素材と保存した編集を復元します。','Open a project folder and restore its media and edits.'],
     saveProject:['現在の編集をプロジェクトフォルダへ保存します（Ctrl+S）。','Save edits to the project folder (Ctrl+S).'],
     refreshAssets:['フォルダを再走査し、追加・変更された素材を確認します。','Rescan the folder for added or changed media.'],
-    autoPlaceAll:['表示中の未使用素材を上から順に自動配置します。置けないものは飛ばし、音源が未設定なら最初の音源を使います。1回のUndoで戻せます。','Auto-place unused assets in list order, skipping conflicts. Use the first listed soundtrack if none is set. Undo restores everything in one step.'],
+    autoPlaceAll:['表示中の未使用の動画・静止画を一覧の下から順に自動配置します。置けないものは飛ばし、音源が未設定なら先頭の音源を使います。1回のUndoで戻せます。','Auto-place unused videos and stills from the bottom of the filtered list up, skipping conflicts. Use the first listed soundtrack if none is set. Undo restores everything in one step.'],
     language:['表示言語を日本語／英語で切り替えます。','Switch between Japanese and English.'],
     sizePreset:['プロジェクト全体の固定解像度を選びます。','Choose the fixed resolution for the entire project.'],
     projectWidth:['幅を偶数のピクセル数で指定し、「適用」で確定します。','Enter an even pixel width, then Apply.'],

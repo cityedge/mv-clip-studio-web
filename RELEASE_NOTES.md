@@ -1,17 +1,17 @@
 # MV Clip Studio Web v1.0.5
 
-公開準備版 / Prepared for public release · 2026-12-12
+公開準備版 / Prepared for public release · 2026-12-12 · 改訂 / Revised 2026-12-13
 
 ## v1.0.5　全自動配置と出力設定
 
-- 素材タブの「更新」の右に「全自動配置」を追加しました。表示中の一覧を上から順に1回だけ処理し、「自動配置」が有効な未使用の動画・静止画を並べます。同じ開始位置の別テイクや3本重複など、置けない候補は飛ばして次へ進みます。
+- 素材タブの「更新」の右に「全自動配置」を追加しました。表示中の一覧を下から順に1回だけ処理し、「自動配置」が有効な未使用の動画・静止画を並べます。同じ開始位置の別テイクや3本重複など、置けない候補は飛ばして次へ進みます。
 - 音源が未設定なら、一覧の最初の利用可能な音源を1曲だけ設定します。設定済みの音源は維持します。クリップと音源をまとめて1回のUndoで戻せます。
 - 「素材から取得」を「プロジェクトの画面」の最上部へ移動し、解像度の候補を動画だけに絞りました。動画がない場合もプリセットや数値入力を使えます。
 - 新規プロジェクトの音声はAAC 192 kbpsが初期値です。保存済みのビットレートは維持します。出力名の先頭には拡張子を除いた音源名を使い、使えない場合は「MV」にします。手入力した名前は音源を変更しても保持します。
 
 保存形式はv1.0.4と同じ8です。旧形式1〜7も読み込めます。v1.0.4で出力名の先頭が「MV」だった場合は、音源名を使う初期設定として扱います。「MV」に固定する場合は、音源の設定後に「MV」と入力してください。
 
-**Version 1.0.5** adds **Auto-place all** beside **Refresh**. It places unused timestamped assets in the filtered list from top to bottom, skips conflicts and selects the first available listed soundtrack only if none is set. One Undo reverses the batch.
+**Version 1.0.5** adds **Auto-place all** beside **Refresh**. It places unused timestamped assets in the filtered list from bottom to top, skips conflicts and selects the first available listed soundtrack only if none is set. One Undo reverses the batch.
 
 **Use asset size** now lists only videos and appears first under **Project canvas**. New projects default to AAC at 192 kbps. Existing bitrate settings are kept. The filename prefix follows the soundtrack name without its extension and falls back to MV. An existing MV prefix from v1.0.4 is treated as automatic. Enter MV again after selecting a soundtrack to keep it fixed. The project format remains 8, with support for reading formats 1–7.
 

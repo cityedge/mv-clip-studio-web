@@ -12,7 +12,7 @@
 4. タイムスタンプ付きの素材は「全自動配置」でまとめて並べられます。複数の音源から自分で選びたいときは、先に音源を設定します。個別の配置やドラッグも使えます。
 5. 出力タブで解像度、画質、出力範囲とファイル名を確認し、「MP4を書き出す」を押します。動画の解像度に合わせるには「プロジェクトの画面」の先頭にある「素材から取得」を使います。
 
-「全自動配置」は表示中の一覧を上から順に処理し、すでに使用中の素材や配置できない候補は飛ばします。静止画も含める場合は「静止画」をオンにしてください。音源が未設定なら一覧で最初に使える音源も設定します。まとめて取り消すにはUndoを1回押します。
+「全自動配置」は表示中の一覧を下から順に処理し、すでに使用中の素材や配置できない候補は飛ばします。静止画も含める場合は「静止画」をオンにしてください。音源が未設定なら一覧で最初に使える音源も設定します。まとめて取り消すにはUndoを1回押します。
 
 Python、Node.js、FFmpeg、サーバー、インターネット接続は利用時には不要です。アプリは素材を外部へ送信しません。上部の言語ボタンで日本語／英語を切り替えられます。「マニュアル」は現在の言語の同梱HTMLを開きます。
 
@@ -64,7 +64,7 @@ Extract the **entire ZIP**, then open `index.html` in desktop Chrome or Edge on 
 
 1. Open a project folder and allow read/write access.
 2. Put MP4, PNG/JPEG and WAV/MP3 files into that folder; click **Refresh** in Assets.
-3. Use **Auto-place all** to place unused timestamped assets in list order, skipping conflicts. Enable Image to include stills. The first available listed soundtrack is selected if none is set. One Undo reverses the batch.
+3. Use **Auto-place all** to place unused timestamped assets from the bottom of the list up, skipping conflicts. Enable Image to include stills. The first available listed soundtrack is selected if none is set. One Undo reverses the batch.
 4. In **Output**, use a reference video or a preset for the canvas. Check encoding, range and filename before exporting. New projects default to AAC at 192 kbps. The filename prefix defaults to the soundtrack name without its extension, or MV if unavailable.
 5. Wait for **Saved** before closing. Reopen the same folder to resume.
 

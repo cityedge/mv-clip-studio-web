@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.5** · Updated December 12, 2026
+For **version 1.0.5** · Updated December 13, 2026
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -99,9 +99,9 @@ Hover over controls for hints. A disabled control may require a project or clip 
 
 ### Auto-place all
 
-Click **Auto-place all** beside **Refresh** to scan the filtered list once, from top to bottom. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
+Click **Auto-place all** beside **Refresh** to scan the filtered list once, from bottom to top. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
 
-The first take that fits wins. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.
+For takes with the same start, the one lower in the list gets priority. For example, the app tries T10 before T02 for the same cut. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.
 
 ### Add, move and remove
 
