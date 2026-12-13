@@ -1,4 +1,4 @@
-# MV Clip Studio Web：編集・保存の契約（v1.0.5）
+# MV Clip Studio Web：編集・保存の契約（v1.0.6）
 
 ## v1.0.5　逆順の全自動配置と出力初期値
 
@@ -50,7 +50,7 @@ v1.0.0では編集処理を変更せず、日英マニュアルと公開配布�
 
 ## プロジェクト解像度・構図・エンコード
 
-TimelineModel.outputは固定のプロジェクト寸法。新規1920×1080、最初の動画からの自動変更を廃止した。素材からの取得もconfigureによる明示変更で、配置の座標・時刻は変えない。framingはcontain／cover、placement.framingは配置別の任意上書き。FrameReader.paintが同じ比率計算を全プレビュー／遷移2層／MP4へ適用する。
+TimelineModel.outputは固定のプロジェクト寸法。新規はカスタム896×512。再開時は保存済みの寸法を維持する。寸法のない旧作品では最初の動画の寸法を使い、取得できなければ従来どおり1920×1080とする。素材からの取得もconfigureによる明示変更で、配置の座標・時刻は変えない。framingはcontain／cover、placement.framingは配置別の任意上書き。FrameReader.paintが同じ比率計算を全プレビュー／遷移2層／MP4へ適用する。
 
 encodingはmode(auto/render)、rateControl(quantizer/variable/constant)、quantizer、bitrate、audioBitrate、fps(0=編集fps)、fileNameを保存する。CQPはvideoBitrateを渡さずvideoQuantizer、VBR/CBRは逆。outputFpsはフレーム出力にのみ使い、時間軸とtransition.framesの基準はmodel.fpsのまま。設定と構図変更はsnapshot/restoreで一括Undoする。設定の異常値は原子的に拒否する。
 

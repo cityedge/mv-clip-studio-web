@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.5** · Updated December 13, 2026
+For **version 1.0.6** · Updated December 13, 2026
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -79,7 +79,7 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.5 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.6 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
@@ -221,7 +221,7 @@ Start must be nonnegative, and end must be later than start and within the full 
 
 ### Set the canvas
 
-Resolution in **Output** belongs to the project. New projects start at 1920×1080 with an editing frame rate of 24. Mixing asset dimensions does not automatically change the canvas. Use a preset or enter width and height.
+Resolution in **Output** belongs to the project. New projects start at **Custom · 896×512** for Colab clips, with an editing frame rate of 24 fps. Reopening a project restores its saved resolution. Mixing asset dimensions does not automatically change the canvas. Use a preset or enter width and height.
 
 **Use asset size** at the top of **Project canvas** lists videos only. If no reference video is selected when opening Output, the first available video is selected. Selection alone does not resize the canvas: use **Use asset size**. Without a video, use a preset or enter width and height. Dimensions must be even. Review framing after changing them.
 

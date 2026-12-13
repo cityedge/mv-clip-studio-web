@@ -8,6 +8,7 @@
     if(color===undefined)return;
     if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!['mono','sepia','soft','temperature','vignette','brightness','contrast','flip_horizontal'].includes(k)||!integer(v)||v>(k==='flip_horizontal'?1:100)||v<(['temperature','brightness','contrast'].includes(k)?-100:0)))throw Error('INVALID_COLOR');
   }
+  const defaultOutput=()=>({width:896,height:512});
   const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:192000,fps:0,fileName:'MV'});
   const defaultRange=()=>({mode:'full',start:0,end:0});
   function validateSettings(data){
@@ -38,9 +39,9 @@
     }
   }
   class TimelineModel {
-    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output={width:1920,height:1080};this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.musicDuration=0; }
+    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output=defaultOutput();this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.musicDuration=0; }
     get musicStart(){return this.globalStart+this.audioSync;}
-    get outputSize(){return this.output||{width:1920,height:1080};}
+    get outputSize(){return this.output||defaultOutput();}
     get outputFps(){return this.encoding.fps||this.fps;}
     exportFileName(music){
       const e=this.encoding;if(e.fileNameMode==='custom'||e.fileNameMode!=='auto'&&e.fileName!=='MV')return e.fileName;
@@ -357,6 +358,7 @@
         this.timeScale=data.timeScale;this.fps=data.fps;this.globalStart=data.globalStart??0;this.audioSync=data.audioSync??0;this.output=data.output?{...data.output}:null;this.quality=data.quality??'standard';if(!['standard','high'].includes(this.quality))throw Error('INVALID_PROJECT');
         if(!Number.isFinite(this.globalStart)||this.globalStart<0||this.globalStart>86400||!Number.isFinite(this.audioSync)||Math.abs(this.audioSync)>86400||this.output&&!['width','height'].every(k=>integer(this.output[k])&&this.output[k]>0&&this.output[k]<=16384))throw Error('INVALID_PROJECT');
         if(!this.output){const s=this.sources.get(data.placements.find(p=>this.sources.get(p.sourceId)?.kind==='video')?.sourceId);if(s?.width&&s?.height)this.output={width:s.width,height:s.height};}
+        // Preserve the historical fallback for older projects with no canvas or video.
         this.output??={width:1920,height:1080};this.framing=data.framing??'contain';
         // Older browser projects retain their bitrate-based export quality.
         this.encoding=data.encoding?{...data.encoding}:{...defaultEncoding(),rateControl:'variable',bitrate:this.videoBitrate,audioBitrate:192000};this.exportRange=data.exportRange===undefined?defaultRange():{...data.exportRange};

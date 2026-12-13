@@ -1,6 +1,12 @@
-# MV Clip Studio Web v1.0.5
+# MV Clip Studio Web v1.0.6
 
-公開準備版 / Prepared for public release · 2026-12-12 · 改訂 / Revised 2026-12-13
+2026-12-13
+
+## v1.0.6　Colab向けの初期解像度
+
+新規作品の「出力」→「プロジェクトの画面」は「カスタム」896×512で始まります。保存済みの作品は以前の解像度で開きます。保存形式は8のままです。
+
+**Version 1.0.6** sets the initial canvas for new projects to **Custom · 896×512** for Colab clips. Existing projects retain their saved resolution. The project format remains 8.
 
 ## v1.0.5　全自動配置と出力設定
 
@@ -81,7 +87,7 @@ Colabなどで生成した短い動画と静止画を、1つの音源に合わ�
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.0.5.zip`　アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.0.6.zip`　アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`：配布ZIPのSHA-256。
 - 本リリースノート。
