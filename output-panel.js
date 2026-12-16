@@ -1,12 +1,19 @@
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id),{t,time}=MVI18n;
+  const tabs=['assets','title','output','upscale'];
   class OutputPanel{
     constructor(model,callbacks){
       this.model=model;this.callbacks=callbacks;this.tab='assets';
-      for(const name of ['assets','output','upscale']){
+      for(const name of tabs){
         $(name+'Tab').onclick=()=>this.selectTab(name);
-        $(name+'Tab').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const tabs=['assets','output','upscale'],i=tabs.indexOf(name);this.selectTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs[2]:tabs[(i+(e.key==='ArrowLeft'?2:1))%3]);$(this.tab+'Tab').focus();}};
+        $(name+'Tab').onkeydown=e=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+          e.preventDefault();
+          const next=(tabs.indexOf(name)+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
+          this.selectTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[next]);
+          $(this.tab+'Tab').focus();
+        };
       }
       $('sizePreset').onchange=()=>{const values=$('sizePreset').value.split('x').map(Number);if(values.length===2)this.resize(...values);};
       $('applySize').onclick=()=>this.resize(Number($('projectWidth').value),Number($('projectHeight').value));
@@ -27,7 +34,8 @@
     selectTab(name){
       this.tab=name;
       if(name==='output')this.selectReference();
-      for(const key of ['assets','output','upscale']){const active=key===name;$(key+'Panel').hidden=!active;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;}
+      for(const key of tabs){const active=key===name;$(key+'Panel').hidden=!active;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;}
+      if(name==='title')this.callbacks.showTimeline();
     }
     selectReference(){if(!$('sizeSource').value&&$('sizeSource').options.length>1)$('sizeSource').selectedIndex=1;$('useSourceSize').disabled=this.disabled||!$('sizeSource').value;}
     resize(width,height){this.callbacks.edit(()=>this.model.configure({output:{width,height}}));}

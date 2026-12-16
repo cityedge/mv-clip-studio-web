@@ -4,6 +4,7 @@
     constructor(model, canvas, audio, onTime, onError) {
       Object.assign(this,{model,canvas,audio,onTime,onError,time:0,playing:false,rate:1,range:null,pending:null,pumping:false,epoch:0,reader:null,input:null,frame:null,sourceId:null,lastLocal:-1});
       this.painter=new MVFramePainter(model,canvas);
+      this.displayedTime=null;
       audio.addEventListener('error',()=>{ if(audio.getAttribute('src'))this.onError('audioPreviewError'); });
       document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause();});
     }
@@ -14,6 +15,7 @@
     pause() { this.playing=false;cancelAnimationFrame(this.raf);this.audio.pause();this.onTime(this.time,false); }
     seek(time) {
       const resume=this.playing;this.pause();this.epoch++;this.controller?.abort();
+      this.setDisplayedTime(null);
       this.time=Math.max(0,Math.min(time,this.model.duration));this.request(this.time);this.onTime(this.time,false);
       if(resume && this.time<this.model.duration)this.play();
     }
@@ -69,10 +71,16 @@
       while(this.pending!==null){
         const time=this.pending,epoch=this.epoch;this.pending=null;
         try{await this.draw(time,epoch);}catch(e){
+          this.setDisplayedTime(null);
           await this.resetReader();
           if(e.code!=='ABORTED' && e.name!=='AbortError' && epoch===this.epoch){this.pause();this.onError(e.message==='MISSING_MEDIA'?'MISSING_MEDIA':'previewError');}
         }
       }
+    }
+    setDisplayedTime(value){
+      const changed=(value===null)!==(this.displayedTime===null);
+      this.displayedTime=value;
+      if(changed)this.onFrameReadyChange?.();
     }
     async draw(time,epoch) {
       const duration=this.model.duration;
@@ -82,7 +90,10 @@
       if(source&&(this.canvas.width!==source.width||this.canvas.height!==source.height)){this.canvas.width=source.width;this.canvas.height=source.height;}
       this.painter.model=this.model;
       await this.painter.draw(Math.max(0,viewTime),this.controller.signal,()=>epoch===this.epoch);
+      if(epoch!==this.epoch)return;
       this.frame=this.painter.frame;this.sourceId=this.model.at(Math.max(0,viewTime))?.sourceId||null;
+      this.setDisplayedTime(this.frame||(duration>0&&this.model.hasTitle)?Math.max(0,viewTime):null);
+      this.onFrameDrawn?.(this.displayedTime);
     }
     async suspend() {this.pause();this.epoch++;this.controller?.abort();this.pending=null;await this.idle;await this.resetReader();}
   }

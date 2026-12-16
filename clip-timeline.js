@@ -27,10 +27,11 @@
     setView(start,span){
       span=Math.max(4/this.editor.model.fps,Math.min(86400,span));this.viewStart=Math.max(0,start);this.viewEnd=this.viewStart+span;this.render();
     }
-    fit(kind){
+    fit(kind,cursor){
       const e=this.editor,first=kind==='range'?e.rangeStart:e.origin,last=kind==='range'?e.rangeEnd:e.origin+e.fullLength;
       const pad=kind==='range'?Math.max(1/e.model.fps,(last-first)*.08):.75;
-      this.setView(Math.max(0,first-pad),last+pad-Math.max(0,first-pad));
+      const start=Math.max(0,Math.min(first,cursor??first)-pad);
+      this.setView(start,Math.max(last,cursor??last)+pad-start);
     }
     zoom(factor){const middle=(this.viewStart+this.viewEnd)/2,span=this.span*factor;this.setView(middle-span/2,span);}
     pan(fraction){this.setView(this.viewStart+this.span*fraction,this.span);}

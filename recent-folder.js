@@ -2,10 +2,13 @@
   'use strict';
   // The browser owns this reference; never put absolute paths in a project JSON.
   class RecentFolder {
-    constructor(){this.handle=null;this.generation=0;this.ready=this.read();}
+    constructor({databaseName='mv-clip-studio-preferences',pickerId='mv-clip-project'}={}){
+      this.databaseName=databaseName;this.pickerId=pickerId;
+      this.handle=null;this.generation=0;this.ready=this.read();
+    }
     async database(){
       return new Promise((resolve,reject)=>{
-        const request=indexedDB.open('mv-clip-studio-preferences',1);let settled=false;
+        const request=indexedDB.open(this.databaseName,1);let settled=false;
         const fail=error=>{settled=true;clearTimeout(timer);reject(error);};
         const timer=setTimeout(()=>fail(Error('Storage unavailable')),1500);
         request.onupgradeneeded=()=>request.result.createObjectStore('preferences');
@@ -29,7 +32,7 @@
     }
     async pick(){
       // Read on startup, not during the click: the native picker needs user activation.
-      const options={id:'mv-clip-project',mode:'readwrite'};if(this.handle)options.startIn=this.handle;
+      const options={id:this.pickerId,mode:'readwrite'};if(this.handle)options.startIn=this.handle;
       try{return await window.showDirectoryPicker(options);}
       catch(e){if(options.startIn&&['TypeError','NotFoundError'].includes(e.name)){this.handle=null;return window.showDirectoryPicker({id:options.id,mode:options.mode});}throw e;}
     }

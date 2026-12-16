@@ -2,6 +2,8 @@
   'use strict';
   const FILE='mv-clip-project.json',INTERNAL='_mv-clip-studio',FORMAT='mv-clip-project';
   const abort=signal=>{if(signal?.aborted)throw new DOMException('Cancelled','AbortError');};
+  const ignoredFolder=name=>['thumbnails','progress','stems'].includes(name?.toLowerCase());
+  const mediaPattern=/\.(mp4|wav|mp3|png|jpe?g|webp|bmp)$/i;
   function pathParts(path){
     if(typeof path!=='string'||!path||path.length>4096||path.includes('\\')||path.includes('\0'))throw Error('INVALID_PROJECT');
     const parts=path.split('/');if(parts.some(p=>!p||p==='.'||p==='..'||p.includes(':')))throw Error('INVALID_PROJECT');return parts;
@@ -10,6 +12,7 @@
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
     if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
     if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
+    if(data.prepId!==undefined&&(typeof data.prepId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(data.prepId)))throw Error('INVALID_PROJECT');
     for(const p of data.timeline.placements){root.MVModel.validateColor(p.color);if(data.version<6&&p.color!==undefined)throw Error('INVALID_PROJECT');}
     if(data.version<6&&data.timeline.boundaryRules?.some(r=>r.fill==='black'))throw Error('INVALID_PROJECT');
     if(data.version<7&&(data.timeline.placements.some(p=>['brightness','contrast','flip_horizontal'].some(k=>p.color?.[k]!==undefined))||data.timeline.transitions?.some(r=>!['fade','wipe'].includes(r.type))))throw Error('INVALID_PROJECT');
@@ -52,15 +55,18 @@
       catch(e){if(e.name==='NotFoundError')return null;throw e;}
     }
     async load(){const text=await this.readText();if(text===null)return null;const data=parse(text);this.id=data.id;this.revision=data.revision;this.lastText=text;return data;}
-    async scan(signal){
+    async scan(signal,manifests){
       const results=[];
       const walk=async(dir,prefix,depth)=>{
         if(depth>24)throw Error('FOLDER_LIMIT');
         for await(const [name,entry] of dir.entries()){
           abort(signal);const path=prefix+name;
-          if(path===INTERNAL||path==='exports/mv-clip-studio'||['.git','node_modules'].includes(name))continue;
+          if(name===INTERNAL||path.endsWith('/exports/mv-clip-studio')||path==='exports/mv-clip-studio'||['.git','node_modules'].includes(name))continue;
           if(entry.kind==='directory')await walk(entry,path+'/',depth+1);
-          else if(/\.(mp4|wav|mp3|png|jpe?g)$/i.test(name)){results.push({path,file:await entry.getFile()});if(results.length>10000)throw Error('FOLDER_LIMIT');}
+          else if(!ignoredFolder(dir.name)){
+            if(manifests&&name.toLowerCase()==='project.json')manifests.push({path,file:await entry.getFile()});
+            else if(mediaPattern.test(name)){results.push({path,file:await entry.getFile()});if(results.length>10000)throw Error('FOLDER_LIMIT');}
+          }
         }
       };
       await walk(this.handle,'',0);return results.sort((a,b)=>a.path.toUpperCase().localeCompare(b.path.toUpperCase(),'en',{numeric:true}));
@@ -72,12 +78,13 @@
       let name=original,count=2;while(names.has(name.toLowerCase()))name=stem+' ('+(count++)+')'+ext;
       return{name,handle:await dir.getFileHandle(name,{create:true})};
     }
-    async importFile(file,signal){
+    async importFile(file,signal,folder){
       abort(signal);
-      const {name,handle}=await this.uniqueFile(this.handle,file.name);
+      const dir=folder?await this.handle.getDirectoryHandle(folder,{create:true}):this.handle;
+      const {name,handle}=await this.uniqueFile(dir,file.name);
       let stream;
-      try{stream=await handle.createWritable({mode:'exclusive'});await file.stream().pipeTo(stream,{signal});abort(signal);return{path:name,file:await handle.getFile()};}
-      catch(e){try{if(stream&&!stream.locked)await stream.abort();}catch{}await this.handle.removeEntry(name).catch(()=>{});throw e;}
+      try{stream=await handle.createWritable({mode:'exclusive'});await file.stream().pipeTo(stream,{signal});abort(signal);return{path:folder?folder+'/'+name:name,file:await handle.getFile()};}
+      catch(e){try{if(stream&&!stream.locked)await stream.abort();}catch{}await dir.removeEntry(name).catch(()=>{});throw e;}
     }
     save(snapshot){
       // Snapshot at the call site; a queued save must not read a later UI state.
@@ -112,5 +119,5 @@
       return{path:'exports/mv-clip-studio/'+file.name,stream:await file.handle.createWritable({mode:'exclusive'}),cleanup:()=>dir.removeEntry(file.name)};
     }
   }
-  root.MVProject={ProjectStore,sourceRecord,parse,pathParts,FILE,INTERNAL};
+  root.MVProject={ProjectStore,sourceRecord,parse,pathParts,ignoredFolder,mediaPattern,FILE,INTERNAL};
 })(globalThis);

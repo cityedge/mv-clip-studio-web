@@ -1,32 +1,55 @@
-# MV Clip Studio Web v1.0.6
+# MV Clip Studio Web v1.1.0
 
-**MV Clip Workflow v0.7.0 対応のレガシー最終版は v1.0.6 です。** [固定版を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) · [配布ZIPと対応ソース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6)
+**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.1.0 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.0/MV_Clip_Studio_Web_v1.1.0.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.1.0)
 
-For MV Clip Workflow v0.7.0, use [the final legacy editor v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) or [download the offline release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6).
+MV Clip Prep で計画したカットに生成動画を並べ、1曲のMVに仕上げるブラウザ編集アプリです。Windows版のChrome／Edgeで動作します。編集・保存・MP4書き出しは手元のPCで完結します。
 
-短い動画・静止画と1つの音源からMVを組み立てる、ローカルで動くブラウザ動画編集アプリです。Colabで生成したタイムスタンプ付きクリップの配置、リップシンク調整、境界のトランジション、MP4書き出し、完成動画の2倍アップスケールに対応します。
+**[日本語マニュアル](docs/USER_MANUAL.ja.md)** · **[English manual](docs/USER_MANUAL.en.md)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
 
-**[日本語ユーザーマニュアル](docs/manual.ja.html)** · **[English user manual](docs/manual.en.html)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
+### 作品に合う版を選ぶ
 
-## はじめる
+| 手元の作品 | 使用する版 |
+| --- | --- |
+| MV Clip Prep の `project.json` と生成した動画がある | v1.1.0。企画から本編・カットイン・指定音源を読み取ります |
+| MV Clip Workflow v0.7.0 の作品、またはPrepの企画がない従来の編集 | **[固定版 v1.0.6 を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)** · [固定版の配布ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) |
+| 完成したMP4だけを拡大したい | この版の「アップスケール」をプロジェクトを開かずに使えます |
 
-1. 配布ZIPを**すべて展開**し、`index.html`をWindowsのデスクトップ版ChromeまたはEdgeで開きます。
-2. 「フォルダを開く」で作品用フォルダを選び、読み書きを許可します。起動時の空プレビューをクリックしても開けます。
-3. MP4、PNG／JPEG、WAV／MP3を作品フォルダへ置き、素材タブの「更新」を押します。
-4. タイムスタンプ付きの素材は「全自動配置」でまとめて並べられます。複数の音源から自分で選びたいときは、先に音源を設定します。個別の配置やドラッグも使えます。
-5. 新規作品はColabの動画に合わせて「カスタム」896×512で始まります。出力タブで解像度、画質、出力範囲とファイル名を確認し、「MP4を書き出す」を押します。動画の解像度に合わせるには「プロジェクトの画面」の先頭にある「素材から取得」を使います。
+For a new project, start with the local MV Clip Prep folder containing `project.json`. For Workflow v0.7.0 or an older project without that file, use [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/). See the English quick start below.
 
-「全自動配置」は表示中の一覧を下から順に処理し、すでに使用中の素材や配置できない候補は飛ばします。静止画も含める場合は「静止画」をオンにしてください。音源が未設定なら一覧で最初に使える音源も設定します。まとめて取り消すにはUndoを1回押します。
+![本編4カットを配置した画面。左にプレビュー、右にテイク一覧、下に動画、境界、音声のタイムライン](docs/screens/workspace.ja.png)
 
-Python、Node.js、FFmpeg、サーバー、インターネット接続は利用時には不要です。アプリは素材を外部へ送信しません。上部の言語ボタンで日本語／英語を切り替えられます。「マニュアル」は現在の言語の同梱HTMLを開きます。
+## 最初のMP4を書き出す
+
+1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.1.0.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
+2. **素材を揃えます。** 手元のPrepフォルダに元の音源と `project.json` を残し、Driveから `renders`、`upscaled`、または使うMP4だけをコピーします。ZIPは展開し、生成時のファイル名を保ちます。
+3. **「フォルダを開く」** で企画と素材がすべて入る作品フォルダを選び、読み書きを許可します。例の構成なら `Afterglow` を選びます。開くと編集ファイルが自動保存されます。
+4. **「素材」で使う種類を選び、「全自動配置」** を押します。通常版は「動画」、アップスケール済みの素材は「UP動画」です。「音源」をオンにしておくと、未設定時にPrepの指定音源を使います。
+5. **「本編／未配置」** で不足と採用テイクを確認します。カットインは手動でドラッグします。再生して音が出ることを確認し、必要に応じて「タイトル」で「全編に表示」をオンにします。
+6. **「出力」** で解像度と範囲を確認し、「設定を検証」→「MP4を書き出す」と進みます。完成品は開いたフォルダの `exports/mv-clip-studio/` に入ります。「保存済み」を確認して閉じます。
+
+```text
+Afterglow/
+├─ MV/
+│  ├─ project.json
+│  └─ audio/Afterglow.wav
+├─ renders/C001_T01_LTX25_Intro.mp4
+└─ upscaled/C001_T02_UP_FHD_LTX25_Intro.mp4
+```
+
+この例で「動画」「UP動画」の両方をオンにすると、C001 は T02 を先に試します。**全自動配置は表示中のファイル名順を末尾から**たどり、置けるテイクを本編1カットにつき1本採用します。設定済みの音源や配置済みの本編は維持します。結果をやり直すときは「更新」の前にUndoしてください。「更新」は素材を再走査してUndo履歴を消去します。
+
+上部の「マニュアル」から[日本語版](docs/manual.ja.html)または[英語版](docs/manual.en.html)をオフラインで読めます。実行時にPython、Node.js、FFmpeg、サーバー、インターネット接続は不要です。素材を外部に送信しません。
 
 ## できること
 
 - 動画1トラックを上下2段で表示し、位置・トリム・重複時の優先表示を編集。音源は1トラック・1ファイル。
 - タイムスタンプ付き素材の「自動配置」と「全自動配置」。同名ダウンロードの番号付きファイル、静止画クリップにも対応。
 - 波形、低速再生、コマ送り、配置ごとに記憶する試聴区間でリップシンク調整。
+- メインプレビューの「拡大」または映像のダブルクリックで、ブラウザいっぱいに表示。再生・シーク・コマ送り・撮影ができ、Escで戻れます。
+- メインと「クリップの調整・設定」のカメラボタンで、表示中のフレームをPNGの静止画素材として保存。
+- 「タイトル」タブで「全編に表示」をオンにすると、作品名や任意の文字を1行で表示できます。文字サイズは画面の短辺の3％が初期値です。解像度を変えると縁取り・影も文字と一緒に拡大・縮小します。
 - フェード、4方向ワイプ、ボケ経由フェード。隙間の静止フレーム補完。A–B–A／A–B–C–Aの挿入編集。
-- 白黒・セピア・ソフト・色温度・周辺減光・明るさ・コントラスト・左右反転。
+- 彩度（−100で白黒）・セピア・ソフト・色温度・周辺減光・明るさ・ガンマ・コントラスト・左右反転。
 - 音源と素材の一括移動、音源だけの同期補正、Undo／Redo。
 - プロジェクト固定解像度、黒帯／中央切り取り、H.264 CQP／VBR／CBR、AAC音声のMP4出力。
 - MVの全長はクリップと位置補正後の音源の長い方。音源が長い場合は最終フレームで補完。出力タブで開始・終了を指定した部分書き出しも可能。
@@ -34,21 +57,25 @@ Python、Node.js、FFmpeg、サーバー、インターネット接続は利用�
 
 ## 保存と再開
 
+**別バージョンを試す前に、素材を含めて作品フォルダを複製してください。** 同じフォルダを複数の版やタブで同時に編集しないでください。
+
 編集は作品フォルダの`mv-clip-project.json`へ自動保存します。「保存済み」を確認してから閉じてください。再開時は同じ作品フォルダを選びます。アプリの配布フォルダと作品フォルダは分けて管理してください。
 
 | 場所 | 内容 |
 | --- | --- |
+| `project.json` | MV Clip Prep の企画。読み取り専用。MVフォルダ内でも検出 |
 | `mv-clip-project.json` | 編集の正本。素材ファイル自体は含まない |
 | `_mv-clip-studio/project.previous.json` | 直前の正常な保存。世代管理バックアップではない |
+| `snapshots/` | カメラで撮影したPNG素材 |
 | `exports/mv-clip-studio/` | 完成MP4。日時を付けて別名保存 |
 
-作品の移動・バックアップは**フォルダごと**行います。素材を削除・改名すると再指定が必要です。保存形式は8で、ブラウザアプリの形式1〜7も読み込めます。新しく保存した作品はv1.0.4以降で開いてください。MV Still Studioデスクトップ版のDB／`.mvproj`とは別形式です。
+編集の保存形式は8です。再開には対応するPrepの企画が必要です。旧版の白黒設定（`color.mono`）を含む編集は読み込めません。詳しくはマニュアルの第4章と第7章をご覧ください。MV Still Studioデスクトップ版のDB／`.mvproj`とは別形式です。
 
 ## 対応条件と制限
 
 主な検証環境はWindowsのデスクトップ版Chrome／Edgeです。フォルダの読み書きAPI、Canvas、WebCodecsを使用します。Safari／Firefox／モバイルは正式な動作確認対象ではありません。使える出力解像度・コーデック設定はブラウザと端末によります。
 
-編集用MP4はH.264を中心に検証しています。拡張子だけで全コーデックを保証しません。3本の全長ブロックが同時に重なる配置、マルチ音源ミックス、字幕／テキストの作成、トランジションの重複は対象外です。タイトルは外部でPNG／JPEGとして作って配置できます。
+編集用MP4はH.264を中心に検証しています。拡張子だけで全コーデックを保証しません。3本の全長ブロックが同時に重なる配置、マルチ音源ミックス、時間ごとに変わる字幕、トランジションの重複は対象外です。タイトルを表示すると映像を再エンコードします。指定したフォントが端末にない場合は代替フォントで描画します。
 
 **編集のMP4出力**は指定した音源をAAC化し、クリップ内の音声は使いません。音源なしでは音声なしになります。**アップスケール**は完成MP4の音声を既定でコピーします。両者の音声処理は異なります。
 
@@ -60,16 +87,14 @@ Python、Node.js、FFmpeg、サーバー、インターネット接続は利用�
 
 公開用の同一セットに、アプリZIP、チェックサム、リリースノート、`browser-media-io-sources-0.8.1.zip`を用意しています。対応ソースZIPは通常のアプリ利用には不要です。
 
-開発者向け：[構成と実装](ARCHITECTURE.md) · [公開手順と検証](RELEASING.md)。不具合報告にはアプリ版、OS／ブラウザ版、再現操作、表示されたエラー、入力の形式・解像度・fpsを添えてください。非公開の作品や音源を添付する必要はありません。
+開発者向けの資料は[構成と実装](ARCHITECTURE.md) · [公開手順と検証](RELEASING.md)です。不具合報告にはアプリ版、OS／ブラウザ版、再現操作、表示されたエラー、入力の形式・解像度・fpsを添えてください。非公開の作品や音源を添付する必要はありません。
 
 ## English quick start
 
-Extract the **entire ZIP**, then open `index.html` in desktop Chrome or Edge on Windows. No server, Python, Node.js, FFmpeg installation or internet connection is needed. Media stays local. The interface supports Japanese and English.
+1. [Open the editor](https://cityedge.github.io/mv-clip-studio-web/) in Chrome or Edge. For offline use, extract the **entire app ZIP** and open `index.html` in desktop Chrome or Edge on Windows. Switch to **English** at the top. Processing stays local and works offline.
+2. Keep the original Prep plan and audio together. Copy the extracted `renders` or `upscaled` folder, or just the MP4s, into the project. Keep their filenames. **Open folder** and grant read/write access to the folder containing one plan and all media. In the example above, choose `Afterglow`.
+3. Select **Video** for regular takes or **Upscaled** for processed takes. Leave **Audio** on and click **Auto-place all**. It tries visible files in reverse filename order, places one take per main cut and uses the designated soundtrack if unset. Check the main cut count, add cut-ins manually and listen before exporting.
+4. In **Output**, check the canvas and range. Click **Check settings**, then **Export MP4**. Look in `exports/mv-clip-studio/`. Export uses the selected soundtrack only. Without one the result is silent. **Upscale** can also process an existing MP4 without a project and copies its audio by default.
+5. Wait for **Saved**. Always reopen the same folder. The editor saves on open. Back up the whole folder before trying another version. **Refresh** clears Undo history. Older edits with `color.mono` cannot be loaded directly.
 
-1. Open a project folder and allow read/write access.
-2. Put MP4, PNG/JPEG and WAV/MP3 files into that folder; click **Refresh** in Assets.
-3. Use **Auto-place all** to place unused timestamped assets from the bottom of the list up, skipping conflicts. Enable Image to include stills. The first available listed soundtrack is selected if none is set. One Undo reverses the batch.
-4. New projects start at **Custom · 896×512** for Colab clips. In **Output**, you can change the canvas using a video, a preset or custom dimensions. Check encoding, range and filename before exporting. New projects default to AAC at 192 kbps. The filename prefix defaults to the soundtrack name without its extension, or MV if unavailable.
-5. Wait for **Saved** before closing. Reopen the same folder to resume.
-
-Use the [detailed English manual](docs/manual.en.html) for timing, trimming, transitions, color, export, upscaling and recovery. Editing export uses the selected soundtrack and ignores clip audio; upscaling copies the finished MP4's audio by default. Back up the entire project folder. The app is MIT licensed; bundled dependencies retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).
+See the [English manual](docs/USER_MANUAL.en.md) for detailed instructions, recovery and limitations. The app is MIT licensed. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies.

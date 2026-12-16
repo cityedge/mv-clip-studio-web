@@ -1,3 +1,9 @@
+:root figure{margin:24px 0;break-inside:avoid}
+figure img{display:block;width:auto;max-width:100%;height:auto;border:1px solid #48515e;border-radius:7px}
+figure a{display:block;width:fit-content;max-width:100%;cursor:zoom-in}
+figcaption{margin-top:8px;font-size:.88rem}
+pre{line-height:1.55}
+@media print{figure img{max-height:135mm;object-fit:contain}pre{white-space:pre-wrap}}
 :root{font:16px/1.8 system-ui,-apple-system,"Segoe UI","Yu Gothic UI",sans-serif;color:#e4e8ed;background:#14171c;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}a{color:#a3e7d1;text-underline-offset:3px}a:hover{color:#d4fff1}a:focus-visible{outline:2px solid #a3e7d1;outline-offset:4px}
 header{display:flex;align-items:center;gap:20px;border-bottom:1px solid #39414c;padding:18px 28px;background:#1c2128}header>a:first-child{font-size:1.1rem;font-weight:700;text-decoration:none}header>a:last-child{margin-left:auto}header span{color:#aeb8c7;font-size:.85rem}

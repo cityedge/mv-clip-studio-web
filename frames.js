@@ -1,5 +1,27 @@
 (function(root){
   'use strict';
+  // Anchor the ink (including italic overhangs) at a percentage of the output canvas.
+  function paintTitle(ctx,title){
+    const {size,outline,shadow}=MVModel.titlePixels(title,ctx.canvas);
+    const name=title.font.trim()||'sans-serif';
+    const family=/^(sans-serif|serif|monospace|system-ui|cursive|fantasy)$/i.test(name)
+      ?name:JSON.stringify(name)+', sans-serif';
+    ctx.save();
+    try{
+      ctx.font=(title.italic?'italic ':'')+(title.bold?'bold ':'')+size+'px '+family;
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
+      const bounds=ctx.measureText(title.text);
+      const x=ctx.canvas.width*title.x/100+bounds.actualBoundingBoxLeft;
+      const y=ctx.canvas.height*title.y/100+bounds.actualBoundingBoxAscent;
+      ctx.lineWidth=2*outline;
+      const draw=(left,top,fill,stroke)=>{
+        if(outline){ctx.strokeStyle=stroke;ctx.strokeText(title.text,left,top);}
+        ctx.fillStyle=fill;ctx.fillText(title.text,left,top);
+      };
+      if(shadow)draw(x+shadow,y+shadow,title.shadowColor,title.shadowColor);
+      draw(x,y,title.color,title.outlineColor);
+    }finally{ctx.restore();}
+  }
   // At most two independent readers: transition handles may run outside trims.
   class FrameReader {
     constructor(source){this.source=source;this.lastLocal=-1;}
@@ -44,8 +66,20 @@
   }
   class FramePainter {
     constructor(model,canvas){this.model=model;this.canvas=canvas;this.readers=new Map();this.frame=null;}
+    // The isolated clip preview can sample the decoded frame without changing the grade or reader position.
+    paintOriginal(ctx,width,height){
+      const p=this.model.placements[0],reader=this.readers.get(p?.id);
+      if(!reader?.frame||reader.frame!==this.frame)return false;
+      reader.paint(ctx,width,height,this.model.framingFor(p));
+      return true;
+    }
     async close(){const readers=[...this.readers.values()];this.readers.clear();this.frame=null;await Promise.all(readers.map(r=>r.close()));}
     async draw(time,signal,valid=()=>true){
+      await this.drawPicture(time,signal,valid);
+      // Composite once, after transitions and also over empty/black frames.
+      if(valid()&&this.model.hasTitle)paintTitle(this.canvas.getContext('2d'),this.model.title);
+    }
+    async drawPicture(time,signal,valid){
       const plan=this.model.renderAt(time),ctx=this.canvas.getContext('2d'),width=this.canvas.width,height=this.canvas.height,ids=new Set(plan.layers.map(l=>l.p.id));
       if(plan.layers.some(l=>Object.values(l.p.color||{}).some(Boolean)))await MVColorGrade.ready;
       for(const [id,reader]of this.readers)if(!ids.has(id)){await reader.close();this.readers.delete(id);}

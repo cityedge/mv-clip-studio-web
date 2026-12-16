@@ -5,7 +5,7 @@
       timelineScroll:'タイムラインを横にスクロール',
       addVideo:'動画を追加',addAudio:'音源を選択',export:'MP4を書き出す',emptyTitle:'クリップを追加して、MVをつくる',emptySubtitle:'動画を下のトラックへドロップ',
       loadingFrame:'フレームを読み込み中',toStart:'先頭へ',toEnd:'末尾へ',play:'再生（Space）',pause:'停止（Space）',timeline:'タイムライン',video:'動画',audio:'音声',
-      moveLeft:'選択クリップを前へ（Alt＋←）',moveRight:'選択クリップを後ろへ（Alt＋→）',deleteClip:'選択クリップを削除（Delete）',removeAudio:'音源を外す',
+      previousClip:'前に表示されたクリップの表示開始位置へ移動して選択（Alt＋←）',nextClip:'次に表示されるクリップの表示開始位置へ移動して選択（Alt＋→）',deleteClip:'選択クリップを削除（Delete）',removeAudio:'音源を外す',
       zoom:'タイムラインの拡大率',zoomIn:'拡大',zoomOut:'縮小',fit:'全体表示',seek:'再生位置',timelineHelp:'クリップをドラッグして並べ替え。時間目盛りをクリックして再生位置を移動。',
       videoDrop:'MP4をドロップ、または「動画を追加」',audioDrop:'WAV / MP3をドロップ（省略時は無音）',silence:'無音',outputEnd:'書き出し終端',
       summary:'{count}クリップ　｜　動画の長さ {duration}',noAudio:'音源なし · 無音で書き出し',audioEqual:'音源：{name}',
@@ -32,7 +32,7 @@
       timelineScroll:'Scroll timeline horizontally',
       addVideo:'Add clips',addAudio:'Choose audio',export:'Export MP4',emptyTitle:'Add clips. Make a music video.',emptySubtitle:'Drop your videos onto the track below',
       loadingFrame:'Loading frame',toStart:'Go to start',toEnd:'Go to end',play:'Play (Space)',pause:'Pause (Space)',timeline:'Timeline',video:'Video',audio:'Audio',
-      moveLeft:'Move selected clip earlier (Alt + Left)',moveRight:'Move selected clip later (Alt + Right)',deleteClip:'Delete selected clip (Delete)',removeAudio:'Remove audio',
+      previousClip:'Select the previous visible clip and jump to where it appeared (Alt + Left)',nextClip:'Select the next visible clip and jump to where it appears (Alt + Right)',deleteClip:'Delete selected clip (Delete)',removeAudio:'Remove audio',
       zoom:'Timeline zoom',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit all',seek:'Playhead',timelineHelp:'Drag clips to reorder. Click the ruler to seek.',
       videoDrop:'Drop MP4 clips or choose “Add clips”',audioDrop:'Drop WAV / MP3 (optional; silent if empty)',silence:'Silence',outputEnd:'Export end',
       summary:'{count} clips　|　Video duration {duration}',noAudio:'No soundtrack · Silent export',audioEqual:'Audio: {name}',
@@ -64,8 +64,6 @@
     timelinePreview:'タイムラインのプレビュー',sourcePreview:'素材プレビュー：{name}',returnTimeline:'タイムラインへ戻る',panelDivider:'プレビューと素材一覧の幅',
     clipPosition:'全長の配置位置（秒）',trimHead:'先頭カット（秒）',trimTail:'末尾カット（秒）',nudgeLeft:'−1フレーム',nudgeRight:'＋1フレーム',preferClip:'このクリップを優先',
     swapMode:'スワップ',undo:'元に戻す（Ctrl＋Z）',redo:'やり直す（Ctrl＋Shift＋Z）',
-    moveLeft:'前のクリップとスワップ（Alt＋←）',moveRight:'次のクリップとスワップ（Alt＋→）',
-    timelineHelp:'ドラッグで位置調整、縦のつまみでカット。Shift＋ドラッグでスワップ。Altでスナップ解除。',
     videoDrop:'素材一覧から動画をドラッグ',emptyTitle:'フォルダから、MVの続きを',emptySubtitle:'プロジェクトフォルダを開き、素材をトラックへ配置',
     legendCut:'斜線：手動カット',legendHidden:'点模様：重なりで不採用',blackGap:'空白 · 黒画面',copyMode:'書き出し：無再圧縮',renderMode:'書き出し：再エンコード · 未補完の隙間は黒画面',
     moveHint:'仮配置 · 離すと確定（Altでスナップ解除）',swapHint:'入れ替え後の仮配置 · 離すと確定',
@@ -85,8 +83,7 @@
     missingMedia:'Missing · Placement retained',changedMedia:'File changed · Relink to use it',missingSoundtrack:'The soundtrack is missing. Relink it or remove it from the track.',
     timelinePreview:'Timeline preview',sourcePreview:'Source preview: {name}',returnTimeline:'Back to timeline',panelDivider:'Preview and media panel widths',
     clipPosition:'Full clip position (s)',trimHead:'Trim start (s)',trimTail:'Trim end (s)',nudgeLeft:'−1 frame',nudgeRight:'+1 frame',preferClip:'Prefer this clip',
-    swapMode:'Swap',undo:'Undo (Ctrl + Z)',redo:'Redo (Ctrl + Shift + Z)',moveLeft:'Swap with previous clip (Alt + Left)',moveRight:'Swap with next clip (Alt + Right)',
-    timelineHelp:'Drag to move, use handles to trim. Shift + drag swaps clips. Alt disables snapping.',
+    swapMode:'Swap',undo:'Undo (Ctrl + Z)',redo:'Redo (Ctrl + Shift + Z)',
     videoDrop:'Drag a video from project media',emptyTitle:'Resume your music video',emptySubtitle:'Open a project folder and place media on the timeline',
     legendCut:'Hatching: trimmed',legendHidden:'Dots: covered by another clip',blackGap:'Gap · Black video',copyMode:'Export: no video re-encoding',renderMode:'Export: re-encoded · Unfilled gaps are black',
     moveHint:'Provisional placement · Release to commit (Alt disables snapping)',swapHint:'Provisional swap · Release to commit',
@@ -107,7 +104,10 @@
     detailPlay:'再生',detailPause:'停止',detailRestart:'区間の先頭へ',detailSpeed:'再生速度',detailLoop:'区間をループ',detailCancel:'キャンセル',
     detailDelta:'変更量 {value} 秒',detailReset:'元の位置へ',detailEarlier:'← 1フレーム',detailLater:'1フレーム →',detailEarlier5:'← 5フレーム',detailLater5:'5フレーム →',
     detailKeys:'左へ動かすと映像が早く、右へ動かすと遅くなります。←／→で1フレーム、Shift併用で5フレーム移動。速度は試聴だけに適用されます。',detailApply:'適用',
-    timelineHelp:'ドラッグで移動、つまみでカット。ダブルクリックで位置の詳細調整。Shift＋ドラッグでスワップ。Altでスナップ解除。'
+    applyPrevious:'適用して前へ',applyNext:'適用して次へ',
+    applyPreviousHelp:'変更を確定し、現在のカーソル位置から見て直前に表示されたクリップを開きます。',
+    applyNextHelp:'変更を確定し、現在のカーソル位置から見て次に表示されるクリップを開きます。',
+    timelineHelp:'目盛りで表示クリップを選択。Alt＋←／→で前後へ。ドラッグで移動、Altでスナップ解除。ダブルクリックで調整・設定。'
   });
   Object.assign(messages.en,{
     dropAt:'Start {time}',dropAtApprox:'Approx. start {time}',dropInvalid:'Cannot place · {time}',dropLeftEdge:'This line marks the full clip’s left edge.',
@@ -118,7 +118,10 @@
     detailPlay:'Play',detailPause:'Pause',detailRestart:'Back to range start',detailSpeed:'Speed',detailLoop:'Loop range',detailCancel:'Cancel',
     detailDelta:'Change {value} s',detailReset:'Reset position',detailEarlier:'← 1 frame',detailLater:'1 frame →',detailEarlier5:'← 5 frames',detailLater5:'5 frames →',
     detailKeys:'Move left for earlier video, right for later video. Left / Right moves one frame; hold Shift for five. Speed affects audition only.',detailApply:'Apply',
-    timelineHelp:'Drag to move, handles to trim. Double-click for timing details. Shift + drag swaps. Alt disables snapping.'
+    applyPrevious:'Apply & previous',applyNext:'Apply & next',
+    applyPreviousHelp:'Apply edits and open the previous visible clip relative to the current playhead.',
+    applyNextHelp:'Apply edits and open the next visible clip relative to the current playhead.',
+    timelineHelp:'Seek on the ruler to select a visible clip. Alt + Left/Right jumps between clips. Drag to move, Alt disables snapping. Double-click to adjust.'
   });
   Object.assign(messages.ja,{
     detailTimeline:'波形とクリップ',detailPanLeft:'時間軸を前へ',detailPanRight:'時間軸を後ろへ',detailFitClip:'クリップ全体',detailFitRange:'区間を拡大',detailRange:'区間',
@@ -135,11 +138,11 @@
     loopFixed:'Audition range stays fixed to soundtrack time',loopFollowsClip:'Audition the full clip with 0.5 s on each side',loopRemembered:'Ranges are saved per clip, even when you cancel position changes.'
   });
   Object.assign(messages.ja,{
-    placingTimed:'ファイル名の時刻に配置',timedPlaced:'{count}本をファイル名の時刻に配置しました。',timedPlacedMismatch:'{count}本を配置しました。名前の区間と実尺が違うため、実尺を使用しています：{names}',
+    placingTimed:'ファイル名の時刻に配置',timedPlaced:'{count}本をファイル名の時刻に配置しました。',timedPlacedMismatch:'{count}本を配置しました。指定区間と実尺が違うため、実尺を使用しています。{names}',
     TIMED_NAME:'末尾が「_SSS_mmm-SSS_mmm.mp4」の動画を指定してください。終了は開始より後にしてください。',TIMED_OVERLAP:'{time}で3本が重なるため、今回の配置は追加していません。残すクリップを選んでください：{names}'
   });
   Object.assign(messages.en,{
-    placingTimed:'Placing clips at filename times',timedPlaced:'Placed {count} clips at their filename times.',timedPlacedMismatch:'Placed {count} clips using actual media duration. Filename range differs: {names}',
+    placingTimed:'Placing clips at filename times',timedPlaced:'Placed {count} clips at their filename times.',timedPlacedMismatch:'Placed {count} clips using actual media duration. The specified range differs for {names}',
     TIMED_NAME:'Choose videos ending in “_SSS_mmm-SSS_mmm.mp4”, with the end after the start.',TIMED_OVERLAP:'Three clips overlap at {time}. No placements were added. Choose which clips to keep: {names}'
   });
   Object.assign(messages.ja,{
@@ -162,13 +165,13 @@
   });
   Object.assign(messages.ja,{
     exportQuality:'出力画質',qualityStandard:'標準',qualityHigh:'高画質',editAudio:'音源位置',
-    image:'静止画',imageDuration:'表示時間（秒）',imageStart:'開始位置（秒）',imageEnd:'終了位置（秒）',addVideo:'動画・静止画を追加',videoDrop:'素材一覧から動画・静止画をドラッグ',invalidFile:'MP4・PNG・JPEG・WAV・MP3を選択してください。',wrongTrack:'映像トラックには動画・静止画、音声トラックには音源を配置してください。',
+    image:'静止画',imageDuration:'表示時間（秒）',imageStart:'開始位置（秒）',imageEnd:'終了位置（秒）',addVideo:'動画・静止画を追加',videoDrop:'素材一覧から動画・静止画をドラッグ',invalidFile:'MP4・PNG・JPEG・WebP・BMP・WAV・MP3を選択してください。',wrongTrack:'映像トラックには動画・静止画、音声トラックには音源を配置してください。',
     copyMode:'映像：無再圧縮',renderMode:'映像：再エンコード',audioEditTitle:'音源と全体の位置調整',audioGlobalStart:'全体の開始位置（秒）',audioSync:'音源だけの同期補正（秒）',resetZero:'0秒に戻す',audioGlobalHelp:'音源と配置済みの全素材を移動します。0秒より前の部分はカットし、完全に外れる配置は削除します。元ファイルは残ります。',audioSyncHelp:'映像は動かさず音源だけを調整します。負の開始位置では、音源の途中から再生します。',audioActualStart:'実際の音源開始位置：{seconds} 秒',audioShiftEffect:'今回の変更：カット {cut} 件・配置削除 {removed} 件・範囲外の遷移解除 {transitions} 件',audioDragMode:'波形ドラッグ',audioMoveAll:'素材も一緒に移動',audioMoveOnly:'音源だけを同期補正',audioOverview:'全体の映像配置と音源波形',audioOverviewHelp:'波形をドラッグして位置を調整。目盛り・映像の行をクリックすると、その時刻をプレビューします。再生・ループは表示範囲です。',BEFORE_ZERO:'この素材は音源開始位置を反映すると全体が0秒以前になります。',
     TIMED_NAME:'音源名_SSS_mmm-SSS_mmm 形式のMP4・PNG・JPEGを選んでください。',boundaryBefore:'前側のクリップ',boundaryAfter:'後側のクリップ',boundaryUseBefore:'前側を表示',boundaryUseAfter:'後側を表示'
   });
   Object.assign(messages.en,{
     exportQuality:'Export quality',qualityStandard:'Standard',qualityHigh:'High',editAudio:'Audio timing',
-    image:'Image',imageDuration:'Duration (s)',imageStart:'Start (s)',imageEnd:'End (s)',addVideo:'Add video / images',videoDrop:'Drag video or images from Assets',invalidFile:'Choose MP4, PNG, JPEG, WAV or MP3 files.',wrongTrack:'Place video / images on the visual track and music on the audio track.',
+    image:'Image',imageDuration:'Duration (s)',imageStart:'Start (s)',imageEnd:'End (s)',addVideo:'Add video / images',videoDrop:'Drag video or images from Assets',invalidFile:'Choose MP4, PNG, JPEG, WebP, BMP, WAV or MP3 files.',wrongTrack:'Place video / images on the visual track and music on the audio track.',
     copyMode:'Video: stream copy',renderMode:'Video: re-encode',audioEditTitle:'Soundtrack and project timing',audioGlobalStart:'Project start (s)',audioSync:'Audio-only sync offset (s)',resetZero:'Reset to zero',audioGlobalHelp:'Move music and all placed clips together. Portions before zero are trimmed; placements entirely before zero are removed. Source files are kept.',audioSyncHelp:'Move only the music. A negative start plays the song from partway through at project zero.',audioActualStart:'Actual music start: {seconds} s',audioShiftEffect:'This change: {cut} trimmed, {removed} placements removed, {transitions} out-of-range transitions removed',audioDragMode:'Drag waveform',audioMoveAll:'Move all clips with music',audioMoveOnly:'Adjust audio sync only',audioOverview:'Visual placements and soundtrack waveform',audioOverviewHelp:'Drag the waveform to adjust timing. Click the ruler or video rows to preview any time. Playback and looping use the visible range.',BEFORE_ZERO:'This clip falls entirely before zero after applying the music start.',
     TIMED_NAME:'Choose MP4, PNG or JPEG files named song_SSS_mmm-SSS_mmm.',boundaryBefore:'Outgoing clip',boundaryAfter:'Incoming clip',boundaryUseBefore:'Show outgoing clip',boundaryUseAfter:'Show incoming clip'
   });
@@ -191,8 +194,8 @@
   let language = 'ja';
   Object.assign(messages.ja,{upscaleTab:'アップスケール',upscaleHelp:'完成したMP4をCPU Video 2×で拡大します。元の動画・音声は変更しません。',upscaleChoose:'動画を選ぶ',upscaleLatest:'直前に出力したMVを使う',upscaleNoFile:'動画が未選択です',upscaleResolution:'仕上がりの解像度',upscale2x:'元動画の縦横2倍',upscaleSharpness:'シャープネス（0〜4）',upscaleSettingsHelp:'0：オフ、1：弱、2：中、4：強。2倍処理後、指定解像度に縦横比を保って収めます（黒帯あり）。H.264 VBR 40 Mbps／音源がある場合AAC 256 kbps。プロジェクト内に別ファイルで保存します。プロジェクト未選択時は保存先フォルダを選びます。',upscaleRun:'アップスケール実行',upscaleRunning:'アップスケール中',stage_upscaling:'フレームを拡大中',UPSCALE_SETTINGS:'解像度とシャープネス（0〜4）を確認してください。',UPSCALE_CFR:'固定フレームレートのSDR動画（映像1トラック・音声は最大1トラック）を指定してください。',UPSCALE_FAILED:'アップスケール処理に失敗しました。',loading:'読み込み中…',color_brightness:'明るさ',color_contrast:'コントラスト',color_flip_horizontal:'左右反転',colorHelp_brightness:'−100〜100。0が元の明るさです。',colorHelp_contrast:'−100〜100。0が元のコントラストです。',colorHelp_flip_horizontal:'この配置の映像を左右に反転します。',transitionWipeLeft:'ワイプ（右→左）',transitionWipeUp:'ワイプ（下→上）',transitionWipeDown:'ワイプ（上→下）',transitionBlur:'ボケ経由フェード'});
   Object.assign(messages.en,{upscaleTab:'Upscale',upscaleHelp:'Enlarge a finished MP4 with CPU Video 2×. Original media stays unchanged.',upscaleChoose:'Choose video',upscaleLatest:'Use last exported MV',upscaleNoFile:'No video selected',upscaleResolution:'Output resolution',upscale2x:'Double source width and height',upscaleSharpness:'Sharpness (0–4)',upscaleSettingsHelp:'0: off, 1: low, 2: medium, 4: high. Upscale 2×, then fit the chosen resolution with black bars. H.264 VBR 40 Mbps; AAC 256 kbps when audio exists. Save a new file inside the project. Without a project, choose a destination folder.',upscaleRun:'Run upscale',upscaleRunning:'Upscaling',stage_upscaling:'Upscaling frames',UPSCALE_SETTINGS:'Check output resolution and sharpness (0–4).',UPSCALE_CFR:'Choose constant-frame-rate SDR video with one video track and at most one audio track.',UPSCALE_FAILED:'Upscaling failed.',loading:'Loading…',color_brightness:'Brightness',color_contrast:'Contrast',color_flip_horizontal:'Flip horizontally',colorHelp_brightness:'−100 to 100; zero keeps the original brightness.',colorHelp_contrast:'−100 to 100; zero keeps the original contrast.',colorHelp_flip_horizontal:'Mirror this placement horizontally.',transitionWipeLeft:'Wipe (right → left)',transitionWipeUp:'Wipe (bottom → top)',transitionWipeDown:'Wipe (top → bottom)',transitionBlur:'Blur crossfade'});
-  Object.assign(messages.ja,{colorTitle:'カラー',colorReset:'カラーをリセット',colorResetHelp:'この配置のカラー設定をすべて0に戻します。適用するまで元の編集は変わりません。',color_mono:'白黒',color_sepia:'セピア',color_soft:'ソフト',color_temperature:'色温度',color_vignette:'周辺減光',colorHelp_mono:'白黒の強度。0〜100%。',colorHelp_sepia:'セピアの強度。0〜100%。',colorHelp_soft:'ソフトフォーカスの強度。0〜100%。',colorHelp_temperature:'−100（寒色）〜0（元の色）〜100（暖色）。',colorHelp_vignette:'画像の周辺を暗くする強度。0〜100%。',reasonColor:'クリップのカラーを反映',INVALID_COLOR:'カラー設定は指定範囲内の整数にしてください。'});
-  Object.assign(messages.en,{colorTitle:'Color',colorReset:'Reset color',colorResetHelp:'Reset all color settings for this placement to zero. Original edits stay unchanged until Apply.',color_mono:'Monochrome',color_sepia:'Sepia',color_soft:'Soft focus',color_temperature:'Temperature',color_vignette:'Vignette',colorHelp_mono:'Monochrome strength, 0–100%.',colorHelp_sepia:'Sepia strength, 0–100%.',colorHelp_soft:'Soft focus strength, 0–100%.',colorHelp_temperature:'−100 (cool), 0 (original), +100 (warm).',colorHelp_vignette:'Darken picture edges, 0–100%.',reasonColor:'Apply clip color',INVALID_COLOR:'Color settings must be integers within the allowed range.'});
+  Object.assign(messages.ja,{colorTitle:'カラー',colorReset:'カラーをリセット',colorResetHelp:'この配置のカラー設定をすべて0に戻します。適用するまで元の編集は変わりません。',color_saturation:'彩度',color_gamma:'ガンマ',color_sepia:'セピア',color_soft:'ソフト',color_temperature:'色温度',color_vignette:'周辺減光',colorHelp_saturation:'−100で白黒、0で元の色、＋100で彩度を2倍にします。',colorHelp_gamma:'中間調を調整します。−100で暗く、0で補正なし、＋100で明るくなります。',colorHelp_sepia:'セピアの強度。0〜100%。',colorHelp_soft:'ソフトフォーカスの強度。0〜100%。',colorHelp_temperature:'−150（寒色）〜0（元の色）〜+150（暖色）。',colorHelp_vignette:'画像の周辺を暗くする強度。0〜100%。',reasonColor:'クリップのカラーを反映',INVALID_COLOR:'カラー設定は指定範囲内の整数にしてください。'});
+  Object.assign(messages.en,{colorTitle:'Color',colorReset:'Reset color',colorResetHelp:'Reset all color settings for this placement to zero. Original edits stay unchanged until Apply.',color_saturation:'Saturation',color_gamma:'Gamma',color_sepia:'Sepia',color_soft:'Soft focus',color_temperature:'Temperature',color_vignette:'Vignette',colorHelp_saturation:'−100 for black and white, 0 for original color, +100 for double saturation.',colorHelp_gamma:'Adjust midtones from −100 (darker) through 0 (unchanged) to +100 (lighter).',colorHelp_sepia:'Sepia strength, 0–100%.',colorHelp_soft:'Soft focus strength, 0–100%.',colorHelp_temperature:'−150 (cool), 0 (original), +150 (warm).',colorHelp_vignette:'Darken picture edges, 0–100%.',reasonColor:'Apply clip color',INVALID_COLOR:'Color settings must be integers within the allowed range.'});
   Object.assign(messages.ja,{upscaleAudio:'音声の扱い',upscaleAudioCopy:'元の音声をコピー（無再圧縮）',upscaleAudioAac:'AACへ再エンコード',upscaleMuxing:'元の音声を結合中',upscaleQpHelp:'CQPは0〜51。小さいほど高画質・大容量になる傾向です。既定20。',upscaleBitrateHelp:'VBR／CBRの目標映像ビットレート（0.1〜200 Mbps）。',upscaleAudioHelp:'既定は元音声の圧縮データとタイミングを保持します。AACを選んだ場合のみ音声ビットレートを指定します。',upscaleSettingsHelp:'シャープネス0：オフ、1：弱、2：中、4：強。音声は既定で無再圧縮コピー。完成品は別名で保存し、元動画は変更しません。',UPSCALE_AUDIO_COPY:'このMP4の音声はそのままコピーできません。音声を「AACへ再エンコード」に切り替えるか、通常形式のMP4を指定してください。自動では再圧縮しません。',UPSCALE_SETTINGS:'解像度・シャープネス（0〜4）、CQP（整数0〜51）、映像ビットレート（0.1〜200 Mbps）と音声設定を確認してください。'});
   Object.assign(messages.en,{upscaleAudio:'Audio handling',upscaleAudioCopy:'Copy original audio (lossless)',upscaleAudioAac:'Re-encode to AAC',upscaleMuxing:'Joining original audio',upscaleQpHelp:'CQP 0–51. Lower usually means higher quality and larger files. Default: 20.',upscaleBitrateHelp:'Target video bitrate for VBR/CBR (0.1–200 Mbps).',upscaleAudioHelp:'By default, preserve original encoded audio and timing. Audio bitrate applies only when re-encoding to AAC.',upscaleSettingsHelp:'Sharpness 0: off, 1: low, 2: medium, 4: high. Audio is copied without re-encoding by default. Save a separate file; original media stays unchanged.',UPSCALE_AUDIO_COPY:'This MP4 audio cannot be copied directly. Choose Re-encode to AAC or a regular MP4. Audio is never silently re-encoded.',UPSCALE_SETTINGS:'Check resolution, sharpness (0–4), integer CQP (0–51), video bitrate (0.1–200 Mbps), and audio settings.'});
   try { language = localStorage.getItem('mv-clip-studio-language') === 'en' ? 'en' : 'ja'; } catch {}
@@ -203,15 +206,107 @@
   Object.assign(messages.en,{alignTimestamp:'Align to timestamp',alignTimestampHelp:'Move the full clip start to the filename time plus the current soundtrack start. Keep trims and color; crop portions before zero. Undo is available.',clipTrimInHelp:'Drag the start anchor to trim. Arrow keys adjust one frame, or five with Shift. Preview auditions the full untrimmed source.',clipTrimOutHelp:'Drag the end anchor to trim. Arrow keys adjust one frame, or five with Shift. For still images, this changes the displayed duration.'});
   Object.assign(messages.ja,{boundarySwitchAt:'切替・遷移中心：{time}',boundaryNoSwitch:'現在の優先設定では映像の切替なし',boundaryTimingUpdated:'実際の映像切替に境界を合わせました。切替がなくなった、または新しい位置で範囲が成立しないトランジション {count} 件を解除しました。境界設定を確認してください。前回保存の控えは _mv-clip-studio/project.previous.json にあります。',transitionResult:'実際に映像が切り替わる時刻（隙間は中央）を中心に、前側から後側へ遷移します。'});
   Object.assign(messages.en,{boundarySwitchAt:'Switch / transition center: {time}',boundaryNoSwitch:'No visible switch with the current priority',boundaryTimingUpdated:'Boundaries now follow visible switches. Removed {count} transitions with no switch or an invalid span at the new position. Review boundary settings. The previous save is in _mv-clip-studio/project.previous.json.',transitionResult:'Transition from the outgoing to the incoming clip centered on the visible switch, or the midpoint of a gap.'});
-  Object.assign(messages.ja,{filterImages:'静止画素材を表示／非表示にします。',filterVideos:'動画素材を表示／非表示にします。',filterAudio:'音源素材を表示／非表示にします。',autoPlaceAsset:'自動配置',TIMED_OCCUPIED:'同じ全長開始位置にクリップがあるため、自動配置できません。手動で配置するにはタイムラインへドラッグしてください。',forgetMissing:'登録を削除',forgetMissingHint:'見つからない素材の登録と、この素材を使うすべての配置を削除します。音源として選択中なら選択も解除します。ファイルは削除しません。Undoで戻せます。'});
-  Object.assign(messages.en,{filterImages:'Show or hide still image assets.',filterVideos:'Show or hide video assets.',filterAudio:'Show or hide audio assets.',autoPlaceAsset:'Auto-place',TIMED_OCCUPIED:'A clip already has the same full start position. Auto-placement is unavailable; drag onto the timeline to place manually.',forgetMissing:'Remove entry',forgetMissingHint:'Remove this missing asset and all its placements; clear it if selected as the soundtrack. No files are deleted. Undo restores the entry.'});
+  Object.assign(messages.ja,{filterImages:'静止画素材を表示／非表示にします。',filterVideos:'UP動画を除く通常の動画を表示します。',filterUpscaled:'ファイル名に UP_FHD または UP_WQHD を含むアップスケール動画を表示します。',upscaledVideos:'UP動画',filterAudio:'音源素材を表示／非表示にします。',autoPlaceAsset:'自動配置',TIMED_OCCUPIED:'同じ全長開始位置にクリップがあるため、自動配置できません。手動で配置するにはタイムラインへドラッグしてください。',forgetMissing:'登録を削除',forgetMissingHint:'見つからない素材の登録と、この素材を使うすべての配置を削除します。音源として選択中なら選択も解除します。ファイルは削除しません。Undoで戻せます。'});
+  Object.assign(messages.en,{filterImages:'Show or hide still image assets.',filterVideos:'Show regular videos, excluding upscaled copies.',filterUpscaled:'Show upscaled videos with UP_FHD or UP_WQHD in the filename.',upscaledVideos:'Upscaled',filterAudio:'Show or hide audio assets.',autoPlaceAsset:'Auto-place',TIMED_OCCUPIED:'A clip already has the same full start position. Auto-placement is unavailable; drag onto the timeline to place manually.',forgetMissing:'Remove entry',forgetMissingHint:'Remove this missing asset and all its placements; clear it if selected as the soundtrack. No files are deleted. Undo restores the entry.'});
   Object.assign(messages.ja,{audioAssets:'音源'});Object.assign(messages.en,{audioAssets:'Audio'});
   Object.assign(messages.ja,{saveProject:'プロジェクトを保存',exportRange:'出力範囲',exportRangeMode:'範囲',exportRangeFull:'全体（クリップと音源の長い方）',exportRangeCustom:'指定区間',exportRangeStart:'開始（秒）',exportRangeEnd:'終了（秒）',applyExportRange:'範囲を適用',exportRangeHelp:'タイムライン上の開始・終了時刻を指定します。終了時刻は区間に含めません。端数は出力1フレーム単位で切り上げます。',exportTotal:'MV全体：{time}',INVALID_EXPORT_RANGE:'出力範囲は0秒以上、開始＜終了、終了はMV全体の長さ以内にしてください。',reasonRange:'指定区間を書き出し',reasonTail:'音源末尾まで静止フレームで補完',tailHold:'最終クリップの最終フレームで補完',outputStart:'書き出し開始',summary:'{count}クリップ ｜ MV全体 {duration}',audioLong:'末尾 {duration} は最終フレームで補完'});
   Object.assign(messages.en,{saveProject:'Save project',exportRange:'Export range',exportRangeMode:'Range',exportRangeFull:'Full (longer of clips and soundtrack)',exportRangeCustom:'Custom interval',exportRangeStart:'Start (seconds)',exportRangeEnd:'End (seconds)',applyExportRange:'Apply range',exportRangeHelp:'Use timeline start/end times. The end is exclusive. Fractional durations round up to one output frame.',exportTotal:'Full MV: {time}',INVALID_EXPORT_RANGE:'Use 0 ≤ start < end, with end within the full MV duration.',reasonRange:'Export a selected interval',reasonTail:'Hold the final frame through the soundtrack tail',tailHold:'Hold the final visible clip frame',outputStart:'Export start',summary:'{count} clips | Full MV {duration}',audioLong:'Hold the final frame for {duration} at the end'});
-  const placedJa='配置 {count}本・スキップ {skipped}本（配置のうち実尺とファイル名の差あり {mismatch}本）';
+  Object.assign(messages.ja,{
+    PREP_MISSING:'MV Clip Prep の project.json が見つかりません。MVフォルダまたはその親を選んでください。旧形式は固定版 v1.0.6 で開けます。',
+    PREP_INVALID:'Prep の project.json を読み込めません。形式・カットの時刻・素材パスを確認してください。',
+    PREP_MULTIPLE:'複数の Prep プロジェクトがあります。対象の MVフォルダを直接選んでください。',
+    PREP_CHANGED:'保存した編集と project.json のプロジェクトIDが異なります。元の project.json を確認してください。',
+    cutSummary:'本編 {placed}/{total}　未配置 {left}',cutSummaryHint:'Prep のカット一覧で未配置の本編とテイクを確認します。',
+    cutTitle:'カット一覧',onlyUnplaced:'未配置の本編のみ',notPlaced:'未配置',noTake:'動画なし',allPlaced:'すべての本編カットを配置済みです。',
+    prepInsert:'カットイン・手動',prepManual:'手動配置',prepPlanned:'予定時刻',showTake:'素材一覧で表示',prepPlaced:'配置済み',
+    TIMED_NAME:'本編カットまたは時刻付きの素材を選んでください。カットインは手動で配置します。',
+    prepTrack:'Prep 指定音源',prepAudioMissing:'Prep 指定音源を利用できません（{path}）。別の音源は手動で設定できます。',
+    shape_landscape:'横長',shape_portrait:'縦長',shape_square:'正方形',
+    alignTimestampHelp:'ファイル名の時刻、または本編の予定時刻に音源開始位置を加え、クリップ全長の先頭を合わせます。'
+  });
+  Object.assign(messages.en,{
+    PREP_MISSING:'No MV Clip Prep project.json found. Select the MV folder or its parent. Use v1.0.6 for legacy projects.',
+    PREP_INVALID:'Cannot read the Prep project.json. Check its format, cut times and media paths.',
+    PREP_MULTIPLE:'Multiple Prep projects found. Select one MV folder directly.',
+    PREP_CHANGED:'The saved edit and project.json have different project IDs. Check the original project.json.',
+    cutSummary:'Main {placed}/{total} · {left} unplaced',cutSummaryHint:'Review unplaced main cuts and available takes from Prep.',
+    cutTitle:'Cut list',onlyUnplaced:'Unplaced main cuts only',notPlaced:'Unplaced',noTake:'No video',allPlaced:'All main cuts are placed.',
+    prepInsert:'Cut-in · manual',prepManual:'Manual',prepPlanned:'Planned time',showTake:'Show in media',prepPlaced:'Placed',
+    TIMED_NAME:'Choose a main cut or timestamped asset. Place cut-ins manually.',
+    prepTrack:'Prep soundtrack',prepAudioMissing:'Prep soundtrack unavailable ({path}). You can choose another track manually.',
+    shape_landscape:'Landscape',shape_portrait:'Portrait',shape_square:'Square',
+    alignTimestampHelp:'Align the full clip to the filename time or planned main cut time plus the soundtrack start.'
+  });
+  const placedJa='配置 {count}本・スキップ {skipped}本（指定区間と実尺の差あり {mismatch}本）';
   const placedEn='Placed {count} · Skipped {skipped} · Duration mismatches {mismatch}';
   Object.assign(messages.ja,{autoPlaceAll:'全自動配置',autoPlaceResult:placedJa,autoPlaceWithAudio:placedJa+'　音源に設定しました　{track}',autoPlaceAudioFailed:placedJa+'　音源を読み込めませんでした　{track}'});
   Object.assign(messages.en,{autoPlaceAll:'Auto-place all',autoPlaceResult:placedEn,autoPlaceWithAudio:placedEn+' · Soundtrack set to {track}',autoPlaceAudioFailed:placedEn+' · Could not load {track}'});
+  Object.assign(messages.ja,{
+    expandedPreview:'拡大プレビュー',expandPreview:'拡大',expandPreviewHelp:'プレビューを拡大（映像のダブルクリックでも切り替え）',
+    collapsePreview:'戻る',collapsePreviewHelp:'通常のプレビューに戻る（Esc）',
+    expandedSeek:'再生位置を変更して一時停止。←／→で1コマずつ移動します。',
+    captureFrame:'表示中の映像をPNGで保存し、静止画素材に追加します。',
+    clipCaptureFrame:'調整中のカラーを含む表示フレームをPNG素材として保存します。キャンセル後も残ります。',
+    detailEnd:'クリップの末尾へ移動します。試聴区間を指定した場合はその区間の最終フレームへ移動します。',
+    clipRangeTimes:'試聴区間の開始時刻と終了時刻（プロジェクト時間）',
+    frameSaved:'静止画素材に追加しました　{path}',
+    frameSaveFailed:'静止画を保存できませんでした。フォルダの書き込み権限と空き容量を確認してください。'
+  });
+  Object.assign(messages.en,{
+    expandedPreview:'Expanded preview',expandPreview:'Expand',expandPreviewHelp:'Expand preview (double-click the picture to toggle)',
+    collapsePreview:'Back',collapsePreviewHelp:'Return to normal preview (Esc)',
+    expandedSeek:'Seek and pause. Use Left or Right to step one frame.',
+    captureFrame:'Save the displayed frame as a PNG and add it to still images.',
+    clipCaptureFrame:'Save the displayed frame with pending color adjustments as a PNG asset. Cancel keeps the PNG.',
+    detailEnd:'Go to the last frame of the clip or of the custom audition range, if set.',
+    clipRangeTimes:'Audition start and end in project time',
+    frameSaved:'Added a still image · {path}',
+    frameSaveFailed:'Could not save the still image. Check folder permissions and available disk space.'
+  });
+  Object.assign(messages.ja,{
+    estimatedTemperature:'推定色温度',estimateHelp:'元のコマの赤と青の偏りに、色温度バーの値を足した目安です。負は寒色、正は暖色、0は中立。— は測定できない場合です。',
+    temperaturePrompt:'映像の白やグレーの部分をクリックしてください。',temperatureAuto:'自動',temperatureAutoHelp:'白やグレーに近い領域をコマごとに自動で探します。',
+    temperaturePick:'スポイト',temperaturePickHelp:'一時停止して、プレビューの白やグレーの部分をクリックします。再生やシークで自動測定に戻ります。'
+  });
+  Object.assign(messages.en,{
+    estimatedTemperature:'Est. temp.',estimateHelp:'Red–blue balance of the source frame plus the Temperature setting. Negative is cool, positive is warm, 0 is neutral. A dash means unavailable.',
+    temperaturePrompt:'Click a white or gray area in the image.',temperatureAuto:'Auto',temperatureAutoHelp:'Find likely white and gray areas in each frame automatically.',
+    temperaturePick:'Eyedropper',temperaturePickHelp:'Pause and click a white or gray area in the preview. Playback or seeking restores Auto.'
+  });
+  Object.assign(messages.ja,{
+    workspaceTabs:'素材、タイトル、出力、アップスケール',titleTab:'タイトル',titleEnabled:'全編に表示',
+    titleEnabledHelp:'文字や装飾を残したまま、タイトルの表示を切り替えます。',
+    titleTextHelp:'MVの最初から最後まで表示する1行の文字列です。空欄にすると表示されません。',titlePlaceholder:'曲名やアーティスト名を入力',
+    titleX:'左から X (%)',titleY:'上から Y (%)',titleSize:'サイズ (短辺の%)',
+    titleXHelp:'画面の左端から文字の左端までの距離を画面幅の割合で指定します。',
+    titleYHelp:'画面の上端から文字の上端までの距離を画面の高さの割合で指定します。',
+    titleSizeHelp:'画面の短辺に対する文字サイズの割合。初期値は3％です。',
+    titlePixels:'文字 {size} px　縁取り {outline} px　影 {shadow} px',
+    titleFont:'フォント名',titleDefaultFont:'標準ゴシック',titleColor:'文字色',titleBold:'太字',titleItalic:'斜体',
+    titleSerif:'標準明朝',titleMonospace:'等幅',titleCustomFont:'フォント名を直接入力',
+    titleYuGothic:'游ゴシック',titleYuMincho:'游明朝',titleMeiryo:'メイリオ',titleMsGothic:'ＭＳ ゴシック',titleMsMincho:'ＭＳ 明朝',
+    titleFontHelp:'端末にないフォントは代替フォントで表示します。一覧にない名前は直接入力できます。',
+    titleOutline:'縁取り (%)',titleShadow:'影 (%)',titleOutlineColor:'縁取りの色',titleShadowColor:'影の色',
+    titleOutlineHelp:'文字サイズに対する外側の縁取り幅の割合。0で縁取りなし。',titleShadowHelp:'文字サイズに対する右下へのずらし量の割合。0で影なし。',
+    reasonTitle:'タイトルを合成',INVALID_TITLE:'タイトルの文字列・位置・フォント・装飾の設定を確認してください。'
+  });
+  Object.assign(messages.en,{
+    workspaceTabs:'Assets, title, output and upscale',titleTab:'Title',titleEnabled:'Show throughout',
+    titleEnabledHelp:'Show or hide the title while keeping its text and style.',
+    titleTextHelp:'One line shown throughout the MV. Leave it blank to hide it.',titlePlaceholder:'Song title or artist name',
+    titleX:'From left X (%)',titleY:'From top Y (%)',titleSize:'Size (% of short side)',
+    titleXHelp:'Left edge of the text as a percentage of the canvas width.',
+    titleYHelp:'Top edge of the text as a percentage of the canvas height.',
+    titleSizeHelp:'Font size as a percentage of the shorter canvas edge. Default 3%.',
+    titlePixels:'Text {size} px · Outline {outline} px · Shadow {shadow} px',
+    titleFont:'Font name',titleDefaultFont:'Default sans serif',titleColor:'Color',titleBold:'Bold',titleItalic:'Italic',
+    titleSerif:'Default serif',titleMonospace:'Monospace',titleCustomFont:'Enter a font name',
+    titleYuGothic:'Yu Gothic',titleYuMincho:'Yu Mincho',titleMeiryo:'Meiryo',titleMsGothic:'MS Gothic',titleMsMincho:'MS Mincho',
+    titleFontHelp:'Unavailable fonts use a fallback. Choose “Enter a font name” for other local fonts.',
+    titleOutline:'Outline (%)',titleShadow:'Shadow (%)',titleOutlineColor:'Outline color',titleShadowColor:'Shadow color',
+    titleOutlineHelp:'Outer stroke width as a percentage of font size. Zero disables it.',titleShadowHelp:'Offset down and right as a percentage of font size. Zero disables it.',
+    reasonTitle:'Render title',INVALID_TITLE:'Check the title text, position, font and effects.'
+  });
   function apply() {
     document.documentElement.lang = language;
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));

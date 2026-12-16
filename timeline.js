@@ -10,7 +10,7 @@
       this.scroll.addEventListener('scroll',()=>this.syncScrollFrom(this.scroll));
       this.scrollbar.addEventListener('scroll',()=>this.syncScrollFrom(this.scrollbar));
       this.scrollbar.addEventListener('keydown',e=>{
-        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+        if(e.altKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
         e.preventDefault();e.stopPropagation();
         // Native key scrolling animates past the key-up and can fight the next
         // zoom/seek. Keep timeline navigation immediate, like clip nudging.
@@ -19,7 +19,11 @@
       new ResizeObserver(()=>this.render()).observe(this.scroll);
       new ResizeObserver(()=>this.syncScrollbar()).observe(this.content);
       $('ruler').addEventListener('pointerdown',e=>this.startSeek(e));
-      $('ruler').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();callbacks.seek(e.key==='Home'?0:e.key==='End'?model.duration:this.time+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:1/model.fps));}});
+      $('ruler').addEventListener('keydown',e=>{
+        if(this.busy||this.drag||e.altKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+        e.preventDefault();
+        callbacks.seek(e.key==='Home'?0:e.key==='End'?model.duration:this.time+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:1/model.fps),{selectVisible:true,follow:true});
+      });
       $('clips').addEventListener('pointerdown',e=>this.startDrag(e));
       $('clips').addEventListener('dblclick',e=>{const el=e.target.closest('.clip');if(el&&!this.busy&&!e.target.closest('.trim-handle')){e.preventDefault();this.select(el.dataset.id);callbacks.detail(el.dataset.id);}});
       $('clips').addEventListener('keydown',e=>{const el=e.target.closest('.clip');if(el&&e.key==='Enter'){e.preventDefault();this.select(el.dataset.id);const p=model.placements.find(p=>p.id===el.dataset.id);callbacks.seek(p.startTick/model.timeScale);}});
@@ -148,15 +152,18 @@
       if(follow){const x=value*this.zoom;if(x>this.scroll.scrollLeft+this.scroll.clientWidth-40||x<this.scroll.scrollLeft)this.scroll.scrollLeft=Math.max(0,x-60);}
     }
     startSeek(e){
-      if(this.busy||e.button!==0)return;e.preventDefault();const ruler=$('ruler');ruler.setPointerCapture(e.pointerId);this.callbacks.pause();this.callbacks.seek(this.position(e));
-      const move=x=>this.callbacks.seek(this.position(x));const up=()=>{ruler.removeEventListener('pointermove',move);ruler.removeEventListener('pointerup',up);ruler.removeEventListener('pointercancel',up);};
+      if(this.busy||this.drag||e.button!==0)return;
+      e.preventDefault();const ruler=$('ruler');ruler.focus({preventScroll:true});ruler.setPointerCapture(e.pointerId);this.callbacks.pause();
+      const move=x=>this.callbacks.seek(this.position(x),{selectVisible:true});
+      move(e);
+      const up=()=>{ruler.removeEventListener('pointermove',move);ruler.removeEventListener('pointerup',up);ruler.removeEventListener('pointercancel',up);};
       ruler.addEventListener('pointermove',move);ruler.addEventListener('pointerup',up);ruler.addEventListener('pointercancel',up);
     }
     startDrag(e){
       const el=e.target.closest('.clip');if(!el||this.busy||e.button!==0)return;
       e.preventDefault();el.focus({preventScroll:true});this.callbacks.pause();this.select(el.dataset.id);
       const host=$('clips'),model=this.model,p=model.placements.find(p=>p.id===el.dataset.id),s=model.sources.get(p.sourceId);
-      const kind=e.target.dataset.handle||(e.shiftKey||this.swapMode?'swap':'move'),initial=this.position(e),origin=model.fullStart(p),rows=model.lanes(model.placements,this.lastMoved);
+      const kind=e.target.dataset.handle||(this.swapMode?'swap':'move'),initial=this.position(e),origin=model.fullStart(p),rows=model.lanes(model.placements,this.lastMoved);
       let moved=false,last=e;this.drag={id:p.id,kind,originalRow:rows.get(p.id),items:model.placements,error:null};el.setPointerCapture(e.pointerId);
       const update=()=>{
         if(!moved)return;

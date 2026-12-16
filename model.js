@@ -4,14 +4,45 @@
   const gcd = (a,b) => b ? gcd(b,a%b) : a;
   const integer = n => Number.isSafeInteger(n);
   const clone = items => items.map(p => ({...p,...(p.color?{color:{...p.color}}:{})}));
+  const colorLimits=Object.freeze({
+    saturation:[-100,100],sepia:[0,100],soft:[0,100],temperature:[-150,150],
+    vignette:[0,100],brightness:[-100,100],gamma:[-100,100],contrast:[-100,100],flip_horizontal:[0,1]
+  });
   function validateColor(color){
     if(color===undefined)return;
-    if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!['mono','sepia','soft','temperature','vignette','brightness','contrast','flip_horizontal'].includes(k)||!integer(v)||v>(k==='flip_horizontal'?1:100)||v<(['temperature','brightness','contrast'].includes(k)?-100:0)))throw Error('INVALID_COLOR');
+    if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!Object.hasOwn(colorLimits,k)||!integer(v)||v<colorLimits[k][0]||v>colorLimits[k][1]))throw Error('INVALID_COLOR');
   }
   const defaultOutput=()=>({width:896,height:512});
   const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:192000,fps:0,fileName:'MV'});
   const defaultRange=()=>({mode:'full',start:0,end:0});
+  const defaultTitle=()=>({
+    enabled:false,text:'',x:4,y:4,font:'',unit:'percent',size:3,color:'#ffffc0',bold:false,italic:false,
+    outline:6.25,outlineColor:'#000000',shadow:0,shadowColor:'#000000'
+  });
+  function titlePixels(title,{width,height}){
+    const size=Math.min(width,height)*title.size/100;
+    return {size,outline:size*title.outline/100,shadow:size*title.shadow/100};
+  }
+  function relativeTitle(title,{width,height}){
+    // Convert old projects only once, using their saved dimensions, before any resize.
+    if(title.unit==='percent')return title;
+    const percent=(value,base)=>Math.min(100,value*100/base);
+    return {...title,unit:'percent',size:Math.max(.01,percent(title.size,Math.min(width,height))),
+      outline:percent(title.outline,title.size),shadow:percent(title.shadow,title.size)};
+  }
+  function validateTitle(v){
+    const text=(s,max)=>typeof s==='string'&&s.length<=max&&!/[\x00-\x1f]/.test(s);
+    if(!v||typeof v!=='object'||Array.isArray(v)||!text(v.text,500)||!text(v.font,120)||
+      ![v.enabled,v.bold,v.italic].every(b=>typeof b==='boolean')||
+      ![v.x,v.y].every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
+      ![v.color,v.outlineColor,v.shadowColor].every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)))throw Error('INVALID_TITLE');
+    if(v.unit===undefined){
+      if(!integer(v.size)||v.size<1||v.size>1024||![v.outline,v.shadow].every(n=>integer(n)&&n>=0&&n<=64))throw Error('INVALID_TITLE');
+    }else if(v.unit!=='percent'||!Number.isFinite(v.size)||v.size<.01||v.size>100||
+      ![v.outline,v.shadow].every(n=>Number.isFinite(n)&&n>=0&&n<=100))throw Error('INVALID_TITLE');
+  }
   function validateSettings(data){
+    if(data.title!==undefined)validateTitle(data.title);
     const r=data.exportRange;
     if(r!==undefined&&(!r||!['full','custom'].includes(r.mode)||![r.start,r.end].every(n=>Number.isFinite(n)&&n>=0&&n<=172800)||r.mode==='custom'&&r.end<=r.start))throw Error('INVALID_EXPORT_RANGE');
     if(!data.output||!['width','height'].every(k=>integer(data.output[k])&&data.output[k]>=2&&data.output[k]<=16384&&data.output[k]%2===0)||!['contain','cover'].includes(data.framing))throw Error('INVALID_OUTPUT');
@@ -39,9 +70,16 @@
     }
   }
   class TimelineModel {
-    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output=defaultOutput();this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.musicDuration=0; }
+    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output=defaultOutput();this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.title=defaultTitle();this.musicDuration=0; }
     get musicStart(){return this.globalStart+this.audioSync;}
     get outputSize(){return this.output||defaultOutput();}
+    get hasTitle(){return this.title.enabled&&!!this.title.text.trim();}
+    setTitle(changes){
+      const next={...this.title,...changes};
+      if(next.unit!=='percent')throw Error('INVALID_TITLE');
+      validateTitle(next);
+      this.title=next;this.revision++;
+    }
     get outputFps(){return this.encoding.fps||this.fps;}
     exportFileName(music){
       const e=this.encoding;if(e.fileNameMode==='custom'||e.fileNameMode!=='auto'&&e.fileName!=='MV')return e.fileName;
@@ -197,7 +235,7 @@
       return this.boundaries(items).filter(b=>!b.hidden).flatMap(b=>{
         const effect=settings.find(r=>r.aId===b.aId&&r.bId===b.bId);if(!effect)return [];
         const center=(b.startTick+b.endTick)/2/this.timeScale,half=effect.frames/this.fps/2,start=center-half,end=center+half;
-        return[{...effect,key:b.key,start,end,from:Math.min(start,b.startTick/this.timeScale),to:Math.max(end,b.endTick/this.timeScale)}];
+        return[{...effect,key:b.key,center,start,end,from:Math.min(start,b.startTick/this.timeScale),to:Math.max(end,b.endTick/this.timeScale)}];
       });
     }
     checkTransitions(items=this.placements,settings=this.transitions){
@@ -213,10 +251,14 @@
       for(let i=1;i<sorted.length;i++)if(sorted[i].from<sorted[i-1].to-1e-9)throw Error('TRANSITION_CONFLICT');
       return regions;
     }
-    renderAt(time){
+    renderCache(){
       const cache=this.transitionCache;
-      if(!cache||cache.revision!==this.revision||cache.items!==this.placements||cache.transitions!==this.transitions)this.transitionCache={revision:this.revision,items:this.placements,transitions:this.transitions,regions:this.transitionRegions()};
-      const effect=this.transitionCache.regions.find(r=>time>=r.from&&time<r.to);
+      if(!cache||cache.revision!==this.revision||cache.items!==this.placements||cache.transitions!==this.transitions||cache.rules!==this.boundaryRules)
+        this.transitionCache={revision:this.revision,items:this.placements,transitions:this.transitions,rules:this.boundaryRules,regions:this.transitionRegions()};
+      return this.transitionCache;
+    }
+    renderAt(time){
+      const effect=this.renderCache().regions.find(r=>time>=r.from&&time<r.to);
       if(effect){
         const a=this.placements.find(p=>p.id===effect.aId),b=this.placements.find(p=>p.id===effect.bId);
         if(time<effect.start)return{layers:[{p:a,time:this.sourceTime(a,time)}]};
@@ -224,6 +266,36 @@
         return{type:effect.type,mix:Math.max(0,Math.min(1,(time-effect.start)/(effect.end-effect.start))),layers:[{p:a,time:this.fullSourceTime(a,time,'previous')},{p:b,time:this.fullSourceTime(b,time,'next')}]};
       }
       const p=this.at(time);return{layers:p?[{p,time:this.sourceTime(p,time)}]:[]};
+    }
+    // Navigation follows the painted image, including held frames. Split only
+    // where the dominant layer can change, then join adjacent runs of one ID.
+    navigationAt(time){
+      const cache=this.renderCache();
+      if(!cache.runs){
+        const points=new Set([0]);
+        for(const p of this.placements){
+          points.add(p.startTick/this.timeScale);
+          points.add((p.startTick+p.durationTick)/this.timeScale);
+        }
+        for(const effect of cache.regions){
+          points.add(effect.from);points.add(effect.center);points.add(effect.to);
+        }
+        const edges=[...points].sort((a,b)=>a-b),runs=[];
+        for(let i=0;i<edges.length-1;i++){
+          const start=edges[i],plan=this.renderAt((start+edges[i+1])/2);
+          const id=plan.layers[plan.mix>=.5?1:0]?.p.id??null;
+          if(runs.at(-1)?.id!==id)runs.push({id,start});
+        }
+        cache.runs=runs;
+      }
+      const runs=cache.runs;
+      const index=runs.findLastIndex(r=>r.start<=time+1e-10);
+      const id=runs[index]?.id??null;
+      const neighbor=step=>{
+        for(let i=index+step;runs[i];i+=step)if(runs[i].id&&runs[i].id!==id)return runs[i];
+        return null;
+      };
+      return {id,previous:neighbor(-1),next:neighbor(1)};
     }
     segments(items=this.placements) {
       const boundaries=[...new Set([0,...items.flatMap(p=>[p.startTick,p.startTick+p.durationTick])])].sort((a,b)=>a-b),segments=[];
@@ -315,7 +387,7 @@
       return rows;
     }
     exportClips() {
-      this.validate();if(this.transitions.length||this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))throw Error('UNSUPPORTED_TIMELINE');let expected=0;
+      this.validate();if(this.hasTitle||this.transitions.length||this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))throw Error('UNSUPPORTED_TIMELINE');let expected=0;
       return [...this.placements].sort((a,b)=>a.startTick-b.startTick).map(p=>{
         const s=this.sources.get(p.sourceId);
         if(!s.file||s.missing||s.error)throw Error('MISSING_MEDIA');
@@ -325,6 +397,7 @@
     }
     copyReason(){
       if(this.encoding.mode==='render')return 'reasonForced';
+      if(this.hasTitle)return 'reasonTitle';
       const range=this.exportWindow;if(range.start!==0||Math.abs(range.end-this.videoDuration)>1e-8)return this.exportRange.mode==='custom'?'reasonRange':'reasonTail';
       if(this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))return 'reasonColor';
       if(this.placements.some(p=>{const s=this.sources.get(p.sourceId);return s.kind==='image';}))return 'reasonImage';
@@ -333,7 +406,7 @@
       try{this.exportClips();return this.placements.length?'':'reasonEmpty';}catch{return 'reasonEdit';}
     }
     isCopy() { return !this.copyReason(); }
-    snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},exportRange:{...this.exportRange},placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
+    snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},exportRange:{...this.exportRange},title:{...this.title},placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
     restoreForOpen(data){
       // Old saves centered ordinary overlaps on their midpoint. Recenter them
       // on visible switches; report effects that no longer have a valid span.
@@ -362,7 +435,9 @@
         this.output??={width:1920,height:1080};this.framing=data.framing??'contain';
         // Older browser projects retain their bitrate-based export quality.
         this.encoding=data.encoding?{...data.encoding}:{...defaultEncoding(),rateControl:'variable',bitrate:this.videoBitrate,audioBitrate:192000};this.exportRange=data.exportRange===undefined?defaultRange():{...data.exportRange};
+        this.title=data.title===undefined?defaultTitle():{...data.title};
         validateSettings(this);
+        this.title=relativeTitle(this.title,this.outputSize);
         this.validate(data.placements);
         const rules=data.boundaryRules===undefined?[]:data.boundaryRules;
         validateBoundaryRules(rules,data.placements);this.boundaryRules=clone(rules);
@@ -377,5 +452,5 @@
   }
   const timeToPx = (time, pixelsPerSecond) => time * pixelsPerSecond;
   const pxToTime = (px, pixelsPerSecond) => px / pixelsPerSecond;
-  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor };
+  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor, colorLimits, titlePixels, temperatureGain:.003 };
 })(globalThis);

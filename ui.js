@@ -1,10 +1,10 @@
 /* Shared transport icons and localized native hover hints. */
 (() => {
   const hints = {
-    openProject:['作品フォルダを開き、素材と保存した編集を復元します。','Open a project folder and restore its media and edits.'],
+    openProject:['Prepのproject.jsonを含むMVフォルダまたは親フォルダを開き、素材と編集を復元します。','Open the MV folder containing the Prep project.json or its parent to restore media and edits.'],
     saveProject:['現在の編集をプロジェクトフォルダへ保存します（Ctrl+S）。','Save edits to the project folder (Ctrl+S).'],
     refreshAssets:['フォルダを再走査し、追加・変更された素材を確認します。','Rescan the folder for added or changed media.'],
-    autoPlaceAll:['表示中の未使用の動画・静止画を一覧の下から順に自動配置します。置けないものは飛ばし、音源が未設定なら先頭の音源を使います。1回のUndoで戻せます。','Auto-place unused videos and stills from the bottom of the filtered list up, skipping conflicts. Use the first listed soundtrack if none is set. Undo restores everything in one step.'],
+    autoPlaceAll:['表示中の未使用素材を下から順に、本編は1カット1本まで配置します。カットインは手動です。音源は未設定時にPrepの指定を優先します。1回のUndoで戻せます。','Place unused visible media from the bottom up, one take per main cut. Place cut-ins manually. Prefer the Prep soundtrack when no audio is set. Undo reverses the batch.'],
     language:['表示言語を日本語／英語で切り替えます。','Switch between Japanese and English.'],
     sizePreset:['プロジェクト全体の固定解像度を選びます。','Choose the fixed resolution for the entire project.'],
     projectWidth:['幅を偶数のピクセル数で指定し、「適用」で確定します。','Enter an even pixel width, then Apply.'],
@@ -26,6 +26,7 @@
     trimHead:['先頭から使わない長さ（秒）。全長ブロックの原点は変えません。','Seconds trimmed from the start; the full clip origin stays fixed.'],
     trimTail:['末尾から使わない長さ（秒）。他のクリップは前詰めしません。','Seconds trimmed from the end; other clips do not move.'],
     imageDuration:['この静止画クリップの表示時間（秒）です。','Display duration of this image placement, in seconds.'],
+    ruler:['クリックやドラッグで再生位置を移動し、その位置に映るクリップを選択します。','Click or drag to seek and select the clip shown at the playhead.'],
     swapMode:['有効にしてクリップを相手へドラッグすると、全長の開始位置を交換します。','Enable and drag a clip onto another to swap their full start positions.'],
     zoom:['現在のタイムラインカーソルを中心に拡大・縮小します。','Zoom around the current timeline playhead.'],
     boundaryTransition:['境界中央でフェード、4方向のワイプ、ボケ経由フェードを行います。','Fade, wipe in four directions, or blur crossfade around the boundary center.'],
@@ -72,6 +73,9 @@
       button.onclick=()=>{if(enabled())preview.stepFrame(direction);};
       playButton.insertAdjacentElement(direction<0?'beforebegin':'afterend',button);hint(button);
     }
+  }
+  for(const [id,original] of [['clipEditEnd','toEnd'],['clipCaptureFrame','captureFrame']]){
+    document.getElementById(id).append(document.querySelector('#'+original+' svg').cloneNode(true));
   }
   for(const id of ['clipEditPlay','boundaryPlay','audioEditPlay'])play(document.getElementById(id));
   for(const id of ['clipEditRestart','boundaryRestart','audioEditRestart']){const el=document.getElementById(id);el.removeAttribute('data-i18n');el.dataset.title='detailRestart';el.classList.add('icon-button');el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.start+'</svg>';el.setAttribute('aria-label',MVI18n.t('detailRestart'));}

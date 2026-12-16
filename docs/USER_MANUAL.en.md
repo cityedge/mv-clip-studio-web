@@ -1,22 +1,29 @@
 # MV Clip Studio Web User Manual
 
-For **version 1.0.6** · Updated December 13, 2026
+For **1.1.0**
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
 ## 1. What this app does
 
+**Before you start**, keep the original MV Clip Prep `project.json` and soundtrack together. Add your generated MP4s. For your first edit go to chapter 3, for recovery see chapter 4, and for upscaling an existing MP4 go straight to chapter 11.
+
+For MV Clip Workflow v0.7.0 or an older edit without a Prep plan, use [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/). Copy the entire project folder before trying a different version.
+
 Build a music video from short videos, still images and one soundtrack. Save edits in a project folder, then export an MP4 with H.264 video and AAC audio. You can upscale the finished MP4 in a separate operation.
 
 There is one visual track displayed in two rows to reveal overlapping clips. These are not independent compositing layers. At most two full clip blocks may overlap at any instant. There is one soundtrack file. Editing ignores audio embedded in video clips; exporting without a soundtrack produces a silent video with no audio track.
 
-The app does not modify source media, mix multiple songs, or create text/subtitles. To add a title, make a PNG/JPEG in another application and place it as a still-image clip.
+The **Title** tab adds a single line of text throughout the video. The editor leaves source files intact. Timed captions and multi-song mixing are outside its scope.
 
 ## 2. Installation and requirements
 
-1. Extract the entire distribution ZIP. Do not extract only `index.html`.
-2. Open `index.html` in desktop Chrome or Edge on Windows.
-3. Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
+Use desktop Chrome or Edge on Windows. Choose either option below.
+
+- [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.0/MV_Clip_Studio_Web_v1.1.0.zip) and open `index.html` in the extracted folder.
+
+Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
 No server, Python, Node.js or FFmpeg installation is needed for normal use. Media processing takes place in your browser; the app does not upload media. The app and bundled manuals work offline. Following links to external websites requires a connection.
 
@@ -25,18 +32,42 @@ The app uses folder read/write access, Canvas and WebCodecs. Windows desktop Chr
 | File | Use and limitations |
 | --- | --- |
 | MP4 | Video; primarily tested with H.264. The extension alone does not guarantee codec support |
-| PNG/JPEG | Still image; normally added as a three-second clip. Transparent areas appear against black in output |
+| PNG/JPEG/WebP/BMP | Stills default to three seconds. Transparent areas appear against black in output |
 | WAV/MP3 | One project soundtrack. Initial PCM decoding and waveform generation can take time |
 
 ## 3. Make your first music video
 
-1. Create a folder for the project and put videos, images and music inside it. Keep this separate from the extracted application folder.
-2. Click **Open folder**, select the project folder and grant read/write access. The initial empty preview also opens the folder picker.
-3. Click **Auto-place all** to place timestamped clips in one pass. Select a specific soundtrack first if desired. You can also place clips individually or drag them onto the visual track.
-4. Play the preview, check timing, trim clip edges and double-click a clip for detailed adjustment.
+### Which folder to open
+
+In this example the local `MV` folder and downloaded `renders` folder sit next to each other. Include `upscaled` only if needed. Extract downloaded ZIPs first.
+
+```text
+Afterglow/
+├─ MV/
+│  ├─ project.json
+│  ├─ audio/Afterglow.wav
+│  └─ upscaled/C002_T03_UP_WQHD_LTX25_Sunset.mp4
+└─ renders/
+   ├─ C001_T01_LTX25_Ridges.mp4
+   ├─ C002_T01_LTX25_Sunset.mp4
+   └─ C002_T02_LTX25_FIX_Sunset.mp4
+```
+
+**Open `Afterglow`** here. Opening `MV` would leave `renders` outside the selected folder. If everything is inside `MV`, you can open `MV` directly. **Reopen the same folder each time.**
+
+### From placement to export
+
+1. Start with the local MV folder created by MV Clip Prep. Copy in `renders`, `upscaled` or individual MP4 files from Drive.
+2. Open the MV folder or the parent containing both the MV folder and your downloads. Grant read/write access.
+3. In **Assets**, choose **Video** for regular takes or **Upscaled** for processed takes. Keep **Audio** enabled and click **Auto-place all**. For C002 above, Video alone tries T02 first. Enabling both tries T03 first.
+4. Click the main cut count to check for gaps in the list. Drag cut-ins onto the visual track. Play the preview and check that you hear the song and that it starts at the right moment. Double-click a clip for detailed adjustments.
 5. Open boundary blocks between the video and audio tracks to set gap filling and transitions.
-6. In **Output**, check the project canvas and encoding settings, validate them and export MP4.
+6. In **Output**, review the canvas and quality. Click **Check settings**, then **Export MP4**. Play the result in `exports/mv-clip-studio/`.
 7. Wait for **Saved** before closing. Reopen the same project folder to resume.
+
+![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
+
+Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -44,16 +75,26 @@ The full MV ends at the later of the visual end and the positioned soundtrack en
 
 ### Folder contents
 
-You may keep notes and unrelated working files in the project folder. Only supported media is used as assets. Media may be in the root or subfolders. App metadata/output directories, `.git` and `node_modules` are excluded from asset scanning.
+The selected folder and its subfolders must contain one Prep `project.json`. Supported formats are `mv-colab-project/1` and `mv-colab-project/2`. Keep separate projects in separate folders. Store backups outside the folder you open.
+
+**Opening a project saves the edit immediately.** The editor looks for `mv-clip-project.json` directly inside the selected folder. Opening a different level can create a new edit. If the timeline looks empty, reopen the folder containing your original `mv-clip-project.json` before making changes.
+
+Files immediately inside `thumbnails`, `progress` and `stems` are ignored, regardless of case. For example, `stems/vocals.wav` is skipped and `stems/images/a.png` is included. Enable Image to use stills in `images`, `references`, `snapshot`, `snapshots` and `replacements`. App metadata and output directories, `.git` and `node_modules` are excluded.
 
 | Path | Contents |
 | --- | --- |
-| `mv-clip-project.json` | Current placements, trims, colors, boundaries, audio offsets and output settings |
+| `project.json` | Read-only Prep plan, including when stored in a subfolder |
+| `mv-clip-project.json` | Current edit at the selected root, including placements, trims, colors, boundaries, audio offsets and output settings |
 | `_mv-clip-studio/project.previous.json` | One previous valid save, replaced as saving continues |
+| `snapshots/` | PNGs captured with the camera, available under Image |
 | `exports/mv-clip-studio/` | Exported and upscaled MP4 files |
 | Other locations | Original media and your working files |
 
 The JSON does not contain your actual video or audio. Copy the **entire project folder, including media**, when backing up or moving to another PC. The app does not process or overwrite source media in place.
+
+### Before switching versions
+
+Two versions using edit format 8 can support different settings. You can finish a legacy project in its original app. To try a new build, work on a copy. Check the original plan, music, placements, color and transitions. Continue using the newer build for edits saved with it. For older Monochrome settings see chapter 7.
 
 ### Save and reopen
 
@@ -61,11 +102,11 @@ Edits autosave after a short delay. **Save project** or Ctrl/Cmd+S also saves. C
 
 Choose the same folder to restore media and edits. The app supplies the last opened folder as the picker starting location, but browser settings or permissions may change that behavior.
 
-Undo/Redo history lasts only for the current session. Reopening restores the saved state, not the action history. Clearing browser storage does not remove files from disk, but may remove the language preference and remembered folder.
+Undo and Redo history resets when you reopen the folder or **successfully refresh the media list**. Undo a batch placement before using Refresh. Clearing browser data can remove your language and recent folder preferences. The project files stay on disk.
 
 ### Refreshing and relinking media
 
-After adding files, click **Refresh**: the app does not continuously watch the folder. The Image, Video and Audio checkboxes only change the asset list, not files. Importing externally dropped media copies it into the project and uses a new name if necessary.
+After adding files, click **Refresh**: the app does not continuously watch the folder. Changing the filters leaves files and timeline placements intact. Importing externally dropped media copies it into the project and uses a new name if necessary.
 
 Moving, renaming or replacing a source file can make it missing or changed on reopening. Use the asset relink operation to select the corresponding file. Incompatible types or media properties may be rejected. For a new take, use a distinct filename and choose its placement explicitly.
 
@@ -79,19 +120,72 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This is a single previous save, not versioned backup storage. Recent edits may be lost. Version 1.0.6 writes project format 8 and reads this browser app's formats 1–7, defaulting their export range to Full. Use v1.0.4 or later to reopen newly saved projects. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This restores one previous edit only. It cannot recover lost media or the Prep plan. The editor saves format 8. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
-The preview is at the upper left. Assets, Output and Upscale share the upper-right pane; drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
+The preview is at the upper left. Assets, Title, Output and Upscale share the upper-right pane. Drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
 
-The asset title, Image/Video/Audio checkboxes and Refresh share one row. Video and Audio are on by default; enable Image to see stills. Assets currently used in the timeline have desaturated, dimmer thumbnails and gray names. They remain reusable. Removing their last placement or clearing the selected soundtrack restores normal styling. The selected soundtrack's selection button is disabled until you clear it or select a different soundtrack.
+Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. Video and Audio are on by default. Opening a project with only upscaled main takes also enables Upscaled.
+
+### Checking cuts and takes
+
+Click the main cut count at the top to review the ID, section, label, planned timing, placed takes and available takes in Prep order. Click a take to reveal it in the media list. FIX marks face repair. FHD and WQHD identify upscaled versions.
+
+![Cut list with T02 FIX placed for C002. The T01 button reveals an alternate take. KI01 is a manual cut-in.](screens/takes.en.png)
+
+Select **Unplaced main cuts only** to see cuts without a usable placement. **No video** means no usable file was found. **Unplaced** means a take is available. Cut-ins do not count toward the main total. Click Refresh after adding videos or changing the Prep plan. Existing positions are preserved.
+
+**Upscaled** shows MP4 files whose names contain `UP_FHD` or `UP_WQHD`, regardless of case. Folder names and resolution do not affect this filter. **Video** shows all other MP4 files.
+
+To auto-place only upscaled clips, turn off **Video** and turn on **Upscaled**. Enabling both includes both versions in the list. Existing placements stay in place.
+
+Assets currently used in the timeline have desaturated, dimmer thumbnails and gray names. They remain reusable. Removing their last placement or clearing the selected soundtrack restores normal styling. The selected soundtrack's selection button is disabled until you clear it or select a different soundtrack.
 
 Missing assets offer Relink and Remove entry. Remove entry removes the registration, all placements using that asset, and their related boundary settings. It also clears the soundtrack if that asset is selected. It does not delete files. Undo/Redo restores/removes the entry together with its placements; the removal survives saving and reopening. If the file later returns to the folder, Refresh discovers it as a new asset.
 
-Preview controls beside the image provide playback, start/end and previous/next frame. Stepping pauses playback and moves the playhead by one editing frame; it does not move a clip. Asset audition shows the original asset. Use **Return to timeline** to view the edited composition again.
+### Playback and clip selection
 
-Click the ruler to seek. Plus/minus and zoom controls zoom around the current playhead time. The horizontal scrollbar is above the ruler. Fit the whole timeline to review the overall structure.
+The preview buttons control playback, start, end and frame stepping. Stepping pauses playback and moves the playhead by one editing frame. Asset audition shows the original media. Use **Back to timeline** to see the edited composition.
+
+**Expand the preview**
+
+Click **Expand** or double-click the picture to fill the browser viewport. Both timeline and source previews support this mode. The six controls below the picture move to the start, step back, play or pause, step forward, move to the end and save a PNG.
+
+Drag the seek bar to pause at a new position. Use Left or Right to find the exact frame and click the camera. Enlarging the preview leaves the PNG resolution unchanged. Press Escape, click **Back** or double-click the picture to return. A paused frame stays in place and active playback continues.
+
+Click or drag on the ruler to select the clip shown at that time. The start, end and frame buttons also select the visible clip. Playback keeps your selection. Click a block directly to edit a clip hidden under another.
+
+Use **◀◀ / ▶▶** (Alt + Left/Right) on the timeline to select the previous or next distinct visible clip and pause where that appearance begins. For an insert B inside a long clip A, the order is A → B → A. The second visit to A starts where B ends. Navigation leaves placements unchanged.
+
+Selection switches to the incoming clip at the transition midpoint. Held frames belong to the clip supplying the still. Seeking into a black gap clears selection. Navigation skips black gaps and fully hidden clips.
+
+Plus/minus and zoom controls zoom around the current playhead time. The horizontal scrollbar is above the ruler. Fit the whole timeline to review the overall structure.
+
+### Display a title throughout the video
+
+Open **Title** and turn on **Show throughout** to see the title in the main preview. This option starts off. The text defaults to the `title` in `project.json`. Editing it leaves the original project name unchanged. An empty title hides the text.
+
+| Setting | How to use it |
+| --- | --- |
+| From left X, From top Y | Place the top left of the lettering using percentages of the canvas width and height. The default is 4% from the left and 4% from the top. |
+| Size and color | Set font size as a percentage of the shorter canvas edge. This is the height for landscape and the width for portrait. Click the swatch to choose a color. |
+| Font name | Choose from the dropdown. The first three options are default sans serif, default serif and monospace. To use another local font, choose **Enter a font name** at the bottom and type in the field that appears below. Bold and italic can be used together. |
+| Outline and shadow | Set the outer stroke width and the down-right shadow offset as percentages of the font size. Choose their colors independently. Zero turns either effect off. |
+
+The default font size is **3% of the shorter edge**. This gives 15.36 px at 896 × 512, 32.4 px at Full HD and 43.2 px at WQHD. The default text is pale yellow (RGB 255, 255, 192) with a black outline at 6.25% of the font size and no shadow. The panel shows pixel equivalents for the current resolution.
+
+Changing the resolution preserves these proportions. Older pixel settings are converted using the saved resolution. Text stays on one line and clips at the edges. Adjust its size and position using the preview.
+
+The same 15 presets appear on every device. The editor works offline without requesting access to your installed font list. If the selected font or a character is unavailable, the browser substitutes a fallback. Projects save the font name only. Check the preview on the device that will export the video.
+
+The title stays visible over transitions and black frames, in main preview snapshots and in partial exports. The source preview and isolated clip adjustments omit it. For an opening title only, see the title image example in chapter 9.
+
+### Capture a still from the preview
+
+Click the camera below the playback controls to save the displayed frame as a PNG. Capture while playing or pause and step to the exact frame. Timeline snapshots include color adjustments and transitions at project resolution. A source preview uses the original media dimensions.
+
+The PNG goes into `snapshots/` in the folder you opened. Repeated captures at the same time get numbered filenames. The editor enables Image and shows the new still in the media list. Drag it onto the timeline when needed. Capturing leaves existing edits unchanged.
 
 Hover over controls for hints. A disabled control may require a project or clip selection, or completion of another operation.
 
@@ -101,17 +195,29 @@ Hover over controls for hints. A disabled control may require a project or clip 
 
 Click **Auto-place all** beside **Refresh** to scan the filtered list once, from bottom to top. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
 
-For takes with the same start, the one lower in the list gets priority. For example, the app tries T10 before T02 for the same cut. Conflicting starts and triple overlaps are skipped, and processing continues. If Audio is enabled and no soundtrack is set, the first available audio file in the list is selected. An existing soundtrack is kept. One Undo reverses the entire operation, including the soundtrack selection.
+The list sorts by filename in ascending order, comparing numbers numerically. Only identical filenames are sorted by their paths relative to the project folder.
+
+Names such as `C001_T02_LTX25_…mp4` identify cuts and takes. The batch uses at most one take per main cut even when their start times differ. T03 in FHD comes before T02 in WQHD. For the same take, WQHD comes before FHD. If a placement conflicts, the next candidate is tried.
+
+If Audio is enabled and no soundtrack is set, the app resolves `audio_id` to a path relative to the Prep file. Choose another track manually if the designated file is unavailable. Without a designation, the first usable track wins, with `vocals.wav` as a last resort. Selected music stays in place. One Undo reverses the batch including the soundtrack.
+
+### Switching to another take
+
+1. Click the main cut count, find C002 and click T01. This reveals the file in the asset list. The timeline stays as it was.
+2. Select T02 on the timeline. Note any timing, trim or color settings you want to reuse. Press Delete to remove the placement. The MP4 stays on disk.
+3. Click **Auto-place** for T01 or drag it to a different time. The new placement starts with its own settings. Review both boundaries and the timing against the soundtrack.
+
+The video filename must begin with the matching cut ID and take number, such as `C002_T01_`, for the editor to count it toward the plan. Renaming a file can break that link even if its timestamp still works. Zero unplaced cuts means every main cut has a usable placement. Check gaps, visibility and audio separately.
 
 ### Add, move and remove
 
-Assets with recognized filename timestamps show **Auto-place**; other visual assets show **Place**. Auto-place uses the filename time relative to the soundtrack, while Place appends to the end. Dragging onto the track places at the displayed candidate position. Clips snap to zero and other clip edges; hold Alt while dragging to disable snapping.
+**Auto-place** prefers the filename timestamp and falls back to the planned main cut time relative to the soundtrack. Video keeps its actual duration. **Align to timestamp** uses the same rule. Cut-ins are manual even with a timestamp. **Place** appends to the end. Dragging snaps to zero and other clip edges. Hold Alt to disable snapping.
 
 Auto-place is disabled if any clip already has the same full, untrimmed start on the editing frame grid, even if it is another asset or take with a different duration. Moving or deleting the existing clip frees that position. Manual drag placement remains available, subject to the usual limit of two overlapping full blocks.
 
 Drag a block to move it. A drop that would overlap three full clip blocks is rejected. Trimmed and obscured portions still count toward this full-block overlap rule. The two rows display overlapping positions automatically.
 
-Deleting removes the timeline placement, not its source file. Multiple placements of one asset have independent settings. The swap control or Shift-drag exchanges positions; swapping positions is different from selecting the visible clip in an overlap.
+Deleting a placement leaves its source file intact. Multiple placements of one asset have independent settings. To exchange positions, enable **Swap** and drag a clip onto another. Turn **Swap** off to resume moving clips normally.
 
 ### Full extent, trimming and visibility
 
@@ -121,13 +227,13 @@ Still images normally start at three seconds and have adjustable duration. A tim
 
 ### Colab timestamped names
 
-`song_029_000-058_000.mp4` places at 29.000 seconds relative to the soundtrack. Numbered duplicate downloads such as `song_029_000-058_000 (1).mp4` are supported. The same naming scheme works with PNG/JPEG.
+`song_029_000-058_000.mp4` starts at 29.000 seconds relative to the soundtrack. Numbered downloads such as `song_029_000-058_000 (1).mp4` and stills are supported.
 
 Each time uses at least three digits for seconds and exactly three for milliseconds: `SSS_mmm`. End must be after start. Videos use their actual media duration; they are not stretched to the filename's end time. Check the notice if name and duration differ.
 
 Placement is relative to the **current actual soundtrack start**, including its offset correction. A normal manual drop is not forced to the filename time. When several takes cover the same interval, choose which ones to place yourself.
 
-Select an existing clip with a recognized name to show **Align to timestamp**. This moves its full start to the same soundtrack-relative time as Place, preserving trims, color and an image's edited duration. Portions before zero are cropped. Placements entirely before zero, or creating three overlapping blocks, are rejected. You can Undo the change.
+Select a clip with a filename timestamp or a planned main cut time to show **Align to timestamp**. This moves its full start to the same soundtrack-relative time as Auto-place, preserving trims, color and an image's edited duration. Portions before zero are cropped. Placements entirely before zero, or creating three overlapping blocks, are rejected. You can Undo the change.
 
 ## 7. Clip adjustments and settings
 
@@ -135,13 +241,25 @@ Select an existing clip with a recognized name to show **Align to timestamp**. T
 
 Double-click a clip to open the dialog. The selected clip preview is on the left, color controls on the right, and the soundtrack waveform and placement below. Neighboring clips appear faintly with trimmed and hidden portions.
 
+![Clip adjustments. The yellow I and O marks set the audition range. The handles on the video block control trimming. Color controls are at the upper right.](screens/adjust.en.png)
+
 The timeline toolbar groups **Prefer this clip**, **Clip adjustments & settings**, and **Align to timestamp** to the right of Swap. The adjustments button opens the same dialog.
 
 This dialog auditions the **selected full clip**, regardless of trims or occlusion by other clips. Use the main or boundary preview to check the final composition.
 
+The audition start and end appear beside **Waveform and clip**. Click or drag on the ruler to seek. The end button pauses on the last frame of the full clip. If you set a custom audition range, it pauses on the last frame of that range.
+
+The **camera** saves the displayed frame with pending color adjustments as a project-resolution PNG in `snapshots/`. The still remains in the media list even if you cancel the edits. Use the main preview to capture transitions.
+
+The dialog and main timeline share a playhead. Seeking, stepping and playback move both. Closing with **Apply**, **Cancel** or **Escape** keeps the last position, up to the end of the MV. Crossing into another clip’s visible interval keeps the current clip open for editing.
+
 Drag the clip over the waveform, edit its start time or use the one/five-frame placement adjustments. These move the full pre-trim start position. The frame buttons beside the preview move the playhead instead.
 
 Drag the [ ] anchors in the video row to trim the head or tail. With an anchor focused, Left/Right adjusts that trim edge by one frame, or five with Shift. The full video origin stays fixed; stripes show removed portions. For still images, the anchors change the displayed interval and duration. Escape during dragging cancels just that drag. Apply commits position, trims and color together as one undoable edit.
+
+**Apply & previous** and **Apply & next** commit position, trims and color. They use the playhead position at the moment you press the button and follow the same order as the main timeline. In A → B → A, seek from the second appearance of A back to the first and press **Apply & next** to open B. Playback stops where the destination clip becomes visible. A button is disabled when there is no destination or an edit is invalid, such as a three-way overlap.
+
+**Cancel** discards only the current clip’s pending edits. After closing the dialog, use Undo to reverse earlier changes one at a time. Moving without making changes adds no undo step.
 
 If the mouth opens later than the vocal, move the clip slightly earlier and compare. Repeat a short phrase, then confirm at normal speed. If every clip has the same mismatch, consider soundtrack-only correction instead.
 
@@ -149,20 +267,30 @@ If the mouth opens later than the vocal, move the clip slightly earlier and comp
 
 Drag the waveform/range handles to select a short interval. You can also enter times or use I/O to set its start/end. Enable looping to repeat it. Speeds are 1, 0.8, 0.7, 0.6 and 0.5×.
 
-The range and loop preference are remembered per placement, including after reopening the dialog or saving and reopening the project. These audition preferences remain even when you cancel. **Apply** commits position/color changes; **Cancel** discards those edits.
+The range and loop preference are remembered per placement, including after reopening the dialog or saving and reopening the project. If the playhead is outside the saved range, opening the dialog keeps the current position. Pressing Play from there starts playback at the beginning of the range. Audition preferences remain even when you cancel.
 
 ### Color and flip
 
 | Control | Effect |
 | --- | --- |
-| Monochrome | Removes color toward black and white |
+| Saturation | −100 gives black and white, 0 retains the original color and +100 doubles saturation |
 | Sepia | Adds a sepia tone |
 | Soft | Softens the image |
-| Temperature | Shifts toward cool or warm tones |
+| Temperature | −150 (cool) to 0 (original) to +150 (warm). Beyond ±100, reducing other channels can slightly darken the image. |
 | Vignette | Darkens the edges |
 | Brightness | Adjusts overall lightness |
+| Gamma | Adjusts midtones while preserving black and white. −100 darkens, 0 leaves them unchanged and +100 brightens. |
 | Contrast | Adjusts the difference between light and dark |
 | Horizontal flip | Mirrors the image horizontally |
+
+**Est. temp.** uses the same units as the Temperature slider. Negative values are cool, positive values are warm, and 0 means balanced red and blue. To match a reading of −80 to −50, increase the current setting by 30. Readings can exceed ±150.
+
+- **Auto** looks for bright, evenly colored regions in each frame. When one color dominates the scene, use the eyedropper to choose a comparable area.
+- **Eyedropper** pauses playback. Click an area that should be white or gray to sample an 11×11 pixel patch around the ring. Click again to move the sample. If you see `—`, avoid deep shadows and clipped highlights. Select **Auto**, play, seek, or step a frame to return to automatic measurement.
+
+The reading adds the current Temperature setting to the source frame’s red–blue balance. It excludes other effects such as saturation, gamma and brightness. Sampling leaves color settings unchanged. The sample position is temporary.
+
+This version cannot open edits containing the old Monochrome setting (`color.mono`). Open a copy in the original version. Note each Monochrome value, reset it to zero and save. If the copy has a matching Prep plan and opens in this version, use the negative value for Saturation. For example, use −40 for a former value of 40. If the old setting remains and prevents loading, continue in the original version.
 
 Settings belong to a placement, not the source file. Reset returns them to neutral. They affect timeline preview, boundaries, held frames, transitions and exported MP4. Original-asset audition remains unprocessed.
 
@@ -190,7 +318,7 @@ For a gap longer than its transition, the region before the effect holds the pre
 
 Apply commits trims and boundary settings. They are included in save/restore, Undo/Redo, preview and MP4 export.
 
-Projects saved in v1.0.1 or earlier also use visible switches when reopened. Effects previously centered on an overlap's midpoint move to the new center. Effects with no visible switch, a conflicting span, or a span outside the video duration are removed with a notification showing the count. Placements, trims and colors are preserved. Review boundary settings if notified. The save before this update is retained in `_mv-clip-studio/project.previous.json`; this single backup is replaced by subsequent saves.
+The editor may remove a transition on open if there is no visible switch, the span conflicts with another effect or it extends beyond the video. Review the affected boundaries if the app reports removed transitions. Placements, trims and colors remain intact.
 
 ## 9. Soundtrack position and synchronization
 
@@ -221,7 +349,7 @@ Start must be nonnegative, and end must be later than start and within the full 
 
 ### Set the canvas
 
-Resolution in **Output** belongs to the project. New projects start at **Custom · 896×512** for Colab clips, with an editing frame rate of 24 fps. Reopening a project restores its saved resolution. Mixing asset dimensions does not automatically change the canvas. Use a preset or enter width and height.
+New projects follow the Prep shape at 896×512 for landscape, 512×896 for portrait or 640×640 for square. Editing starts at 24 fps. Saved projects retain their resolution. Use a preset or enter width and height to change it.
 
 **Use asset size** at the top of **Project canvas** lists videos only. If no reference video is selected when opening Output, the first available video is selected. Selection alone does not resize the canvas: use **Use asset size**. Without a video, use a preset or enter width and height. Dimensions must be even. Review framing after changing them.
 
@@ -238,13 +366,15 @@ Contain fits the entire source with black bars. Cover fills the canvas and crops
 | VBR/CBR | Specify a target in Mbps; availability depends on the encoder |
 | Audio | AAC 128/192/256/320 kbps; default 192 kbps |
 
-Color, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video rather than producing a byte-identical MP4 container.
+Visible titles, color, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video data.
 
 The selected soundtrack is positioned, cut to the export interval and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the output duration; frame and AAC packet boundaries can cause a small difference at the end.
 
 The default filename prefix is the soundtrack filename without its extension, falling back to MV without a usable name. Unsupported characters are replaced and long names are shortened. Manually edited prefixes are kept when changing the soundtrack. An MV prefix from older versions switches to the soundtrack name. To keep MV fixed, enter it again after selecting a soundtrack. Previously saved audio bitrate settings are preserved.
 
 ### Export and review
+
+**Test a few seconds first.** Export a custom interval around a transition to check the rendered motion if playback stutters. The interval is saved with your edit. Return to **Full** and verify the duration before the final export.
 
 1. Check export range, filename, canvas, fps, quality and audio.
 2. Validate settings to check support on this device.
@@ -255,7 +385,7 @@ Results use a new timestamped name and do not overwrite input media. Cancel remo
 
 ## 11. Upscaling a finished video
 
-**Upscale** is a separate operation on a finished MP4. Choose a file or use the last video exported in the current app session. The last-output reference is not retained after closing.
+The **Upscaled** filter in Assets shows processed source clips. **Upscale** enlarges a finished MP4. Click **Choose video** or **Use last exported MV** in the same session. This tool also works without opening a project.
 
 | Option | Meaning |
 | --- | --- |
@@ -285,12 +415,14 @@ Focused text/number fields and other input controls take priority.
 | Main editor | Ctrl/Cmd+Z | Undo |
 | Main editor | Ctrl/Cmd+Shift+Z | Redo |
 | Playback | Space | Play/pause |
+| Expanded preview | Left/Right | Pause and step one frame backward/forward |
+| Expanded preview | Escape | Return to normal size and keep playback state and position |
 | Selected clip | Left/Right | Move placement one editing frame |
-| Selected clip | Alt+Left/Right | Swap with adjacent clip |
+| Main editor | Alt+Left/Right | Jump to and select the previous/next visible clip |
 | Selected clip | Delete | Remove placement |
 | Focused ruler | Left/Right; Shift+Left/Right | Seek one frame; one second |
 | Focused ruler | Home/End | Timeline start/end |
-| Dragging | Alt; Shift; Escape | Disable snap; swap; cancel drag |
+| Dragging | Alt, Escape | Disable snap, cancel drag |
 | Clip dialog | Left/Right; Shift+Left/Right | Move placement one/five frames |
 | Clip dialog | I/O | Set audition start/end |
 | Dialog | Escape | Cancel and close |
@@ -302,7 +434,14 @@ While editing a dialog draft, use Cancel instead of main-editor Undo. After Appl
 | Problem | What to check |
 | --- | --- |
 | Cannot open a folder | Desktop Windows Chrome/Edge, read/write permission and extraction of the entire ZIP |
-| New assets missing | Refresh, Image/Video/Audio checkboxes, extensions and excluded directories; images are hidden by default |
+| Missing or multiple Prep plans | Extract the ZIP and select a folder containing exactly one Prep plan. For older projects use v1.0.6 |
+| Cannot read the plan | Check the original Prep file, supported format, cut times, relative media paths and file size (up to 2 MiB) |
+| Project ID mismatch | Restore the original matching plan and edit files. Avoid manually changing the ID |
+| Timeline appears empty | Reopen the folder directly containing your `mv-clip-project.json`. See chapter 4 for recovery |
+| New assets missing | Check the extracted files and filters, then click Refresh. Files directly inside `stems` are ignored. Upscaled takes are identified by filename |
+| Auto-place all disabled | Check filters and the cut list. Used assets, occupied starts, placed main cuts and cut-ins are skipped. Relink missing placements or remove their entries first |
+| No soundtrack or silent export | Enable Audio, check the designated path in the cut list and click Use audio on the correct file if needed. Clip audio is ignored |
+| Exported MP4 too short | Switch the test interval back to Full in Output |
 | Missing thumbnails/waveform | Wait for decoding; check missing/changed media and decoder errors |
 | Placement rejected | Three full blocks overlap; trimmed portions still count |
 | Lip-sync mismatch | Compare a short range at 1×; adjust one clip or the common audio offset |

@@ -1,4 +1,4 @@
-# v1.0.6 公開準備・保守手順
+# MV Clip Studio Web 公開準備・保守手順
 
 この文書は開発者・配布担当者向けです。利用者は[ユーザーマニュアル](docs/manual.ja.html)を参照してください。公開先へのアップロード・タグ作成・リモートpushは、パッケージ生成では行いません。
 
@@ -19,17 +19,25 @@ v1.0.6を永久保持する。[Release](https://github.com/cityedge/mv-clip-stud
 
 ## ソースとバージョン
 
-アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。版番号は`index.html`、`README.md`、リリースノート、日英マニュアル、`tools/package.ps1`を揃えて変更します。プロジェクト保存形式はアプリ版と別で、v1.0.6は形式8です。
+アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。公開版の番号が確定したら `index.html`、`README.md`、`RELEASE_NOTES.md`、`ARCHITECTURE.md`、日英マニュアル、`tools/package.ps1` を揃え、READMEとリリースノートのZIP名も更新します。版を確定するまで公開タグを作成しません。保存形式8はv1.0.6と共通ですが、Prepの企画、カラー、タイトルの扱いが違います。
 
-マニュアルの正本は`docs/USER_MANUAL.ja.md`と`docs/USER_MANUAL.en.md`です。`node tools/build-docs.cjs`でHTMLを再生成します。HTMLはネットワーク・外部フォント・JavaScriptに依存しません。配布から開けるよう生成結果も追跡します。
+マニュアルの正本は`docs/USER_MANUAL.ja.md`と`docs/USER_MANUAL.en.md`です。`node tools/build-docs.cjs`でHTMLを再生成します。HTMLはネットワーク・外部フォント・JavaScriptに依存しません。HTMLヘッダーは `index.html` の版番号を参照します。生成したHTMLも追跡します。
+
+画面例は `docs/screens/` の日英各3枚です。配布向けの画面を撮り直すときは、作品名や音源名を公開できるテスト素材だけを使います。編集全体、カット一覧、クリップ調整を同じ作例で表示し、画面内の版番号も確認します。READMEには日本語の編集全体を掲載します。
 
 ## ローカル検証
 
-ワークスペース直下から、Node.jsとPowerShell 7を使います。エンドユーザーにはこれらの導入は不要です。
+開発ワークスペース直下から、Node.jsとPowerShell 7を使います。映像テストにはFFmpegと既存のPlaywright環境も使います。利用者向けのZIPにはテストや開発ツールを含めません。
 
 ```text
 node --test MV_Studio_Next/browser_editor/tests/*.test.cjs
+node MV_Studio_Next/browser_editor/tools/build-docs.cjs
+node MV_Studio_Next/browser_editor/tests/workflow.cjs
+node MV_Studio_Next/browser_editor/tests/navigation.cjs
+node MV_Studio_Next/browser_editor/tests/snapshot.cjs
 node MV_Studio_Next/browser_editor/tests/ui-hints.cjs
+node MV_Studio_Next/browser_editor/tests/expanded-preview.cjs
+node MV_Studio_Next/browser_editor/tests/title-ui.cjs
 node MV_Studio_Next/browser_editor/tests/auto-place-all.cjs
 node MV_Studio_Next/browser_editor/tests/output-settings.cjs
 node MV_Studio_Next/browser_editor/tests/export-range.cjs
@@ -45,18 +53,45 @@ v1.0.4の出力範囲と末尾補完は`tests/export-range.test.cjs`と`tests/ex
 
 v1.0.5の全自動配置は auto-place-all.cjs で、素材一覧の順序、同位置や3本重複のスキップ、音源の優先、Undo／Redo、再開を確認します。出力の初期値、動画のみの解像度候補、音源名を使った実出力を output-settings.cjs と export-range.cjs で確認します。各テストの --app-root には展開先の index.html があるディレクトリを指定します。
 
-## 配布セット生成
-
 v1.0.3の素材操作は`node MV_Studio_Next/browser_editor/tests/asset-panel.cjs`で、種類フィルター、自動配置の同位置拒否と手動配置、使用済み表示、欠落登録削除とUndo／Redo・保存再開を検証します。画像素材を操作するブラウザテストでは、初期状態で非表示の「静止画」をオンにしてください。
+
+## 配布セット生成
 
 `tools/package.ps1`は日英HTMLを再生成し、実行に必要なコード、ドキュメント、ライセンス、vendorをステージングしてZIP化します。テスト用素材や個人の作品は含めません。
 
-`output/mv-clip-studio/v1.0.6/` は公開済み配布物の保管専用です。版番号が1.0.6の間、試作は `output/mv-clip-studio/development/MV_Clip_Studio_Web_development.zip` に出力します。次の版番号に更新すると、その版の専用フォルダに出力します。アプリZIPに加え、事前取得済み`output/mv-clip-studio/browser-media-io-sources-0.8.1.zip`をチェックサム照合してコピーします。対応ソースがない場合は生成を停止します。ソースZIPをアプリZIPの中へ重複格納しません。
+`output/mv-clip-studio/v1.0.6/` は公開済み配布物の保管専用です。現行の配布先は `output/mv-clip-studio/v<版番号>/` です。アプリZIPに加え、事前取得済み`output/mv-clip-studio/browser-media-io-sources-0.8.1.zip`をチェックサム照合してコピーします。対応ソースがない場合は生成を停止します。ソースZIPをアプリZIPの中へ重複格納しません。
+
+## 展開して確認する
+
+PowerShell 7で出力先の4ファイルを確認します。対象の版はアプリから取得します。既存の展開先を再利用すると収録漏れを見落とすため、空の検証先を使います。
+
+```powershell
+$editor = 'MV_Studio_Next/browser_editor'
+$version = [regex]::Match((Get-Content -Raw -Encoding utf8 "$editor/index.html"), '<span class="version">(v[\w.-]+)</span>').Groups[1].Value
+if (!$version -or $version -eq 'v1.0.6') { throw 'Check version' }
+$dir = "output/mv-clip-studio/$version"
+$zipName = "MV_Clip_Studio_Web_$version.zip"
+$expected = @($zipName, 'browser-media-io-sources-0.8.1.zip')
+$lines = (Get-Content -Raw -Encoding utf8 "$dir/SHA256SUMS.txt").Trim() -split '\r?\n'
+if ($lines.Count -ne 2) { throw 'Expected two ZIP hashes' }
+foreach ($name in $expected) {
+    $sha = (Get-FileHash -LiteralPath "$dir/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ("$sha  $name" -cnotin $lines) { throw "Checksum mismatch $name" }
+}
+if ((Get-FileHash "$dir/RELEASE_NOTES.md").Hash -ne (Get-FileHash "$editor/RELEASE_NOTES.md").Hash) { throw 'Release notes differ' }
+$test = "MV_Studio_Next/tests/tmp/browser-editor/package-$([guid]::NewGuid())"
+Expand-Archive -LiteralPath "$dir/$zipName" -DestinationPath $test
+$root = "$test/MV Clip Studio Web"
+node "$editor/tests/release-docs.cjs" --app-root $root
+if ($LASTEXITCODE) { throw 'Chrome check failed' }
+node "$editor/tests/release-docs.cjs" --app-root $root --edge
+if ($LASTEXITCODE) { throw 'Edge check failed' }
+```
 
 ## 公開前チェック
 
-1. READMEと日英マニュアルが実装に一致し、アプリから両言語で開けることを確認する。
-2. 展開したZIPから`file://`で起動し、同梱ドキュメント、リンク、ライセンス、版番号を確認する。
+1. READMEと日英マニュアルの画面例、版、互換条件を照合する。Prepの企画あり／なし、親フォルダからの読み込み、UP動画のみ、指定音源欠落、別テイク、全自動配置と保存再開を確認する。
+2. 展開したZIPを `file://` で起動し、日英マニュアル、画面例、リンク、ライセンス、版番号を確認する。タイトル付きの短い区間と全体のMP4を確認し、別添ソースやレガシー版、制作データがZIP内に混入していないことを確認する。
 3. 配布セットのZIPと`SHA256SUMS.txt`を照合する。
 4. 独自コードのMITと依存物の別ライセンスを混同せず、`vendor/`の通知・ライセンス・対応ソース案内を保持する。
 5. アプリZIPと対応ソースZIPを同じ公開場所へ置く。ダウンロードページからマニュアル・リリースノート・チェックサムにも到達できるようにする。

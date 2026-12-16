@@ -3,11 +3,16 @@
   function parse(name){
     // Download/collision counters belong to the filename, not its time range.
     // Accept counters with or without a space, including Japanese parentheses.
-    const match=/^(.+)_([0-9]{3,})_([0-9]{3})-([0-9]{3,})_([0-9]{3})(?:\s*(?:\([0-9]+\)|（[0-9]+）))*\.(?:mp4|png|jpe?g)$/i.exec(name);
+    const match=/^(.+)_([0-9]{3,})_([0-9]{3})-([0-9]{3,})_([0-9]{3})(?:\s*(?:\([0-9]+\)|（[0-9]+）))*\.(?:mp4|png|jpe?g|webp|bmp)$/i.exec(name);
     if(!match)return null;
     const startMs=Number(match[2])*1000+Number(match[3]),endMs=Number(match[4])*1000+Number(match[5]);
     if(!Number.isSafeInteger(startMs)||!Number.isSafeInteger(endMs)||endMs<=startMs)return null;
     return{label:match[1],start:startMs/1000,end:endMs/1000};
+  }
+  function timingFor(source){
+    if(!source||source.kind==='audio'||source.cut?.kind==='cutin')return null;
+    const cut=source.cut;
+    return parse(source.name)??(cut?{label:cut.id,start:cut.start,end:cut.end,planned:true}:null);
   }
   function overlapError(model,source,start){
     const spans=model.placements.map(p=>({name:model.sources.get(p.sourceId).name,start:model.fullStart(p)/model.timeScale,end:model.fullEnd(p)/model.timeScale}));
@@ -18,19 +23,21 @@
   }
   // Plan every placement before touching the live model or copying external files.
   function occupied(model,source){
-    const timing=parse(source.name);if(!timing)return false;
+    const timing=timingFor(source);if(!timing)return false;
     // Match full clip origins on the editing frame grid, independent of trims,
     // source identity, duration, or media clock. Images cropped at zero start at 0.
     const frame=Math.round((source.kind==='image'?Math.max(0,timing.start+model.musicStart):timing.start+model.musicStart)*model.fps);
     return model.placements.some(p=>Math.round(model.fullStart(p)/model.timeScale*model.fps)===frame);
   }
   function plan(model,sources,{fromList=false}={}){
-    const entries=sources.map(source=>{const timing=parse(source.name);if(!timing||!['video','image'].includes(source.kind))throw Object.assign(Error('TIMED_NAME'),{fileName:source.name});return{source,timing};});
+    const entries=sources.map(source=>{const timing=timingFor(source);if(!timing||!['video','image'].includes(source.kind))throw Object.assign(Error('TIMED_NAME'),{fileName:source.name});return{source,timing};});
     // List order determines which take wins. File imports keep chronological, all-or-nothing placement.
     if(!fromList)entries.sort((a,b)=>a.timing.start-b.timing.start||a.source.name.localeCompare(b.source.name,'en',{numeric:true}));
     const draft=new MVModel.TimelineModel();draft.sources=new Map(model.sources);draft.register(sources);draft.restore(model.snapshot());
     const ids=[],mismatches=[];
+    const placedCuts=new Set(model.placements.map(p=>model.sources.get(p.sourceId)?.cut?.id));
     for(const {source,timing}of entries){
+      if(fromList&&source.cut&&placedCuts.has(source.cut.id))continue;
       if(occupied(draft,source)){
         if(fromList)continue;
         throw Object.assign(Error('TIMED_OCCUPIED'),{fileName:source.name});
@@ -42,6 +49,7 @@
         if(e.message==='THREE_OVERLAP')throw overlapError(draft,source,draft.frameTick(timing.start+model.musicStart)/draft.timeScale);
         throw e;
       }
+      if(source.cut)placedCuts.add(source.cut.id);
       const duration=(source.outTick-source.inTick)/source.timeScale;
       if(source.kind==='video'&&Math.abs(duration-(timing.end-timing.start))>1/(source.fps||draft.fps)+1e-7)mismatches.push(source.name);
     }
@@ -49,7 +57,7 @@
   }
   // Move an existing placement without adding a take or resetting its edits.
   function align(model,id){
-    const p=model.placements.find(p=>p.id===id),s=model.sources.get(p?.sourceId),timing=s&&parse(s.name);
+    const p=model.placements.find(p=>p.id===id),s=model.sources.get(p?.sourceId),timing=timingFor(s);
     if(!p||!timing||!['video','image'].includes(s.kind))throw Error('TIMED_NAME');
     const draft=new MVModel.TimelineModel();draft.sources=model.sources;draft.restore(model.snapshot());
     const items=draft.snapshot().placements,q=items.find(p=>p.id===id);
@@ -58,5 +66,5 @@
     draft.cropZero(q);draft.commit(items);
     return draft;
   }
-  root.MVTimedPlacement={parse,plan,align,occupied};
+  root.MVTimedPlacement={parse,timingFor,plan,align,occupied};
 })(globalThis);
