@@ -2,6 +2,21 @@
 
 この文書は開発者・配布担当者向けです。利用者は[ユーザーマニュアル](docs/manual.ja.html)を参照してください。公開先へのアップロード・タグ作成・リモートpushは、パッケージ生成では行いません。
 
+## MV Clip Workflow v0.7.0 対応のレガシー最終版
+
+v1.0.6を永久保持する。[Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6)（ID `480058329`）、タグ、添付4点を移動・削除・差し替えの対象から除外する。修正は新しい版で公開する。
+
+- タグ `v1.0.6` のコミットは `8962b143bbf0127574143650dcfb589e45a22121`。
+- [固定版](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) は公開リポジトリの `main` の `docs/v1.0.6/`。通常版の更新時に `docs/` を丸ごと置換しない。固定版を通常版の配布ZIPに混ぜない。
+- 公開前後に、公開リポジトリで `git rev-parse HEAD:docs/v1.0.6` がタグのツリー `5a854fd789c3d1916552c852a244a2ef980369ac` と一致すること、タグの参照先、Releaseと添付のID・SHA-256、固定URLの起動を確認する。
+
+| 添付ファイル | ID | SHA-256 |
+| --- | --- | --- |
+| MV_Clip_Studio_Web_v1.0.6.zip | 872873900 | `a693760743265465165b406b4403bd390b4afb12e201aa5d36672b47907da346` |
+| browser-media-io-sources-0.8.1.zip | 872873941 | `35dc34394997d2baedec7848c916cb3f93e10da98c02c1b7afe8a80770c21d16` |
+| SHA256SUMS.txt | 872874237 | `feb90c4c8d0cbe0257766f3c4713dc9abc6dc9eab33b209f96524938709b811c` |
+| RELEASE_NOTES.md | 872874277 | `9925b5634d40047a3152abed768b6c39862112229a8d1fc2dc146c0cf9f6b459` |
+
 ## ソースとバージョン
 
 アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。版番号は`index.html`、`README.md`、リリースノート、日英マニュアル、`tools/package.ps1`を揃えて変更します。プロジェクト保存形式はアプリ版と別で、v1.0.6は形式8です。
@@ -36,7 +51,7 @@ v1.0.3の素材操作は`node MV_Studio_Next/browser_editor/tests/asset-panel.cj
 
 `tools/package.ps1`は日英HTMLを再生成し、実行に必要なコード、ドキュメント、ライセンス、vendorをステージングしてZIP化します。テスト用素材や個人の作品は含めません。
 
-生成先はワークスペースの`output/mv-clip-studio/v1.0.6/`です。アプリZIPに加え、事前取得済み`output/mv-clip-studio/browser-media-io-sources-0.8.1.zip`をチェックサム照合してコピーします。対応ソースがない場合は生成を停止します。ソースZIPをアプリZIPの中へ重複格納しません。
+`output/mv-clip-studio/v1.0.6/` は公開済み配布物の保管専用です。版番号が1.0.6の間、試作は `output/mv-clip-studio/development/MV_Clip_Studio_Web_development.zip` に出力します。次の版番号に更新すると、その版の専用フォルダに出力します。アプリZIPに加え、事前取得済み`output/mv-clip-studio/browser-media-io-sources-0.8.1.zip`をチェックサム照合してコピーします。対応ソースがない場合は生成を停止します。ソースZIPをアプリZIPの中へ重複格納しません。
 
 ## 公開前チェック
 

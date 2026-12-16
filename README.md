@@ -1,5 +1,9 @@
 # MV Clip Studio Web v1.0.6
 
+**MV Clip Workflow v0.7.0 対応のレガシー最終版は v1.0.6 です。** [固定版を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) · [配布ZIPと対応ソース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6)
+
+For MV Clip Workflow v0.7.0, use [the final legacy editor v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) or [download the offline release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6).
+
 短い動画・静止画と1つの音源からMVを組み立てる、ローカルで動くブラウザ動画編集アプリです。Colabで生成したタイムスタンプ付きクリップの配置、リップシンク調整、境界のトランジション、MP4書き出し、完成動画の2倍アップスケールに対応します。
 
 **[日本語ユーザーマニュアル](docs/manual.ja.html)** · **[English user manual](docs/manual.en.html)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
