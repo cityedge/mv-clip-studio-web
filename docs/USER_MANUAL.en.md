@@ -1,6 +1,6 @@
 # MV Clip Studio Web User Manual
 
-For **1.1.0**
+For **1.1.1**
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
@@ -21,7 +21,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.0/MV_Clip_Studio_Web_v1.1.0.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.1/MV_Clip_Studio_Web_v1.1.1.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -67,7 +67,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.1.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -126,7 +126,7 @@ This restores one previous edit only. It cannot recover lost media or the Prep p
 
 The preview is at the upper left. Assets, Title, Output and Upscale share the upper-right pane. Drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
 
-Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. Video and Audio are on by default. Opening a project with only upscaled main takes also enables Upscaled.
+Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. Each time you open a folder, the editor enables **Upscaled** and disables **Video** if it finds any usable upscaled video. Otherwise it enables **Video** and disables **Upscaled**. **Refresh** keeps your filter choices. Image starts off and Audio starts on.
 
 ### Checking cuts and takes
 
@@ -138,7 +138,7 @@ Select **Unplaced main cuts only** to see cuts without a usable placement. **No 
 
 **Upscaled** shows MP4 files whose names contain `UP_FHD` or `UP_WQHD`, regardless of case. Folder names and resolution do not affect this filter. **Video** shows all other MP4 files.
 
-To auto-place only upscaled clips, turn off **Video** and turn on **Upscaled**. Enabling both includes both versions in the list. Existing placements stay in place.
+To prioritize upscaled takes, run **Auto-place all** with only **Upscaled** enabled for video. Then enable **Video** too and run **Auto-place all** again to fill missing main cuts with regular takes. Existing placements stay in place.
 
 Assets currently used in the timeline have desaturated, dimmer thumbnails and gray names. They remain reusable. Removing their last placement or clearing the selected soundtrack restores normal styling. The selected soundtrack's selection button is disabled until you clear it or select a different soundtrack.
 
@@ -349,9 +349,13 @@ Start must be nonnegative, and end must be later than start and within the full 
 
 ### Set the canvas
 
-New projects follow the Prep shape at 896×512 for landscape, 512×896 for portrait or 640×640 for square. Editing starts at 24 fps. Saved projects retain their resolution. Use a preset or enter width and height to change it.
+New projects use **Auto (largest timeline video)**. The canvas follows the timeline video with the most pixels (width × height) among those matching the Prep shape (landscape, portrait or square). Still images, unused assets and unavailable videos are excluded. Asset filters have no effect.
 
-**Use asset size** at the top of **Project canvas** lists videos only. If no reference video is selected when opening Output, the first available video is selected. Selection alone does not resize the canvas: use **Use asset size**. Without a video, use a preset or enter width and height. Dimensions must be even. Review framing after changing them.
+For example, placing both 1440×1440 and 1920×1920 videos in a square project sets the canvas to 1920×1920. Removing the larger video returns it to 1440×1440. With no matching video, the canvas defaults to 896×512 for landscape, 512×896 for portrait or 640×640 for square. Editing starts at 24 fps.
+
+To lock the resolution, choose a preset or enter a width and height and click **Apply**. The base video generation presets are 896×512 (landscape), 512×896 (portrait) and 640×640 (square). Other options include square 1440×1440 and 1920×1920, landscape WQHD (2560×1440) and portrait WQHD (1440×2560). Choose **Auto** to recalculate from the current timeline. Projects remember this choice. Projects saved before Auto was available keep their saved resolution as a fixed size.
+
+For sizes outside the list, such as 4K (3840×2160), select **Custom**. Clear **Keep aspect ratio** to change the canvas proportions. Enter even dimensions, click **Apply** and check the framing in the preview.
 
 Contain fits the entire source with black bars. Cover fills the canvas and crops the excess around the center. A placement-specific framing override takes precedence if set.
 

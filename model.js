@@ -13,6 +13,20 @@
     if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!Object.hasOwn(colorLimits,k)||!integer(v)||v<colorLimits[k][0]||v>colorLimits[k][1]))throw Error('INVALID_COLOR');
   }
   const defaultOutput=()=>({width:896,height:512});
+  const validSize=size=>size&&[size.width,size.height].every(n=>integer(n)&&n>=2&&n<=16384&&n%2===0);
+  function automaticSize(placements,sources,base){
+    const shape=Math.sign(base.width-base.height);
+    let best=null;
+    for(const p of placements){
+      const s=sources.get(p.sourceId);
+      if(s?.kind!=='video'||s.missing||s.error||Math.sign(s.width-s.height)!==shape)continue;
+      if(![s.width,s.height].every(n=>integer(n)&&n>0&&n<=16384))continue;
+      // Keep both dimensions from one video. Break pixel-count ties independently of track order.
+      const pixels=s.width*s.height;
+      if(!best||pixels>best.width*best.height||(pixels===best.width*best.height&&s.width>best.width))best=s;
+    }
+    return best?{width:best.width+best.width%2,height:best.height+best.height%2}:{...base};
+  }
   const defaultEncoding=()=>({mode:'auto',rateControl:'quantizer',quantizer:20,bitrate:12000000,audioBitrate:192000,fps:0,fileName:'MV'});
   const defaultRange=()=>({mode:'full',start:0,end:0});
   const defaultTitle=()=>({
@@ -45,7 +59,9 @@
     if(data.title!==undefined)validateTitle(data.title);
     const r=data.exportRange;
     if(r!==undefined&&(!r||!['full','custom'].includes(r.mode)||![r.start,r.end].every(n=>Number.isFinite(n)&&n>=0&&n<=172800)||r.mode==='custom'&&r.end<=r.start))throw Error('INVALID_EXPORT_RANGE');
-    if(!data.output||!['width','height'].every(k=>integer(data.output[k])&&data.output[k]>=2&&data.output[k]<=16384&&data.output[k]%2===0)||!['contain','cover'].includes(data.framing))throw Error('INVALID_OUTPUT');
+    if(!validSize(data.output)||!['contain','cover'].includes(data.framing))throw Error('INVALID_OUTPUT');
+    if(data.outputMode!==undefined&&!['auto','fixed'].includes(data.outputMode))throw Error('INVALID_OUTPUT');
+    if(data.prepOutput!==undefined&&!validSize(data.prepOutput))throw Error('INVALID_OUTPUT');
     const e=data.encoding;
     if(e?.fileNameMode!==undefined&&!['auto','custom'].includes(e.fileNameMode))throw Error('INVALID_OUTPUT');
     if(!e||!['auto','render'].includes(e.mode)||!['quantizer','variable','constant'].includes(e.rateControl)||!integer(e.quantizer)||e.quantizer<0||e.quantizer>51||!integer(e.bitrate)||e.bitrate<100000||e.bitrate>200000000||![128000,192000,256000,320000].includes(e.audioBitrate)||![0,24,25,30,50,60,24000/1001,30000/1001,60000/1001].includes(e.fps)||typeof e.fileName!=='string'||!e.fileName.trim()||e.fileName.length>120||/[<>:"/\\|?*\x00-\x1f]/.test(e.fileName)||/[. ]$/.test(e.fileName))throw Error('INVALID_OUTPUT');
@@ -70,7 +86,10 @@
     }
   }
   class TimelineModel {
-    constructor() { this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.output=defaultOutput();this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.title=defaultTitle();this.musicDuration=0; }
+    constructor(prepOutput=defaultOutput()) {
+      this.prepOutput={...prepOutput};this.outputMode='auto';this.output={...prepOutput};
+      this.sources=new Map();this.placements=[];this.boundaryRules=[];this.transitions=[];this.timeScale=1;this.fps=24;this.revision=0;this.globalStart=0;this.audioSync=0;this.quality='standard';this.framing='contain';this.encoding=defaultEncoding();this.exportRange=defaultRange();this.title=defaultTitle();this.musicDuration=0;
+    }
     get musicStart(){return this.globalStart+this.audioSync;}
     get outputSize(){return this.output||defaultOutput();}
     get hasTitle(){return this.title.enabled&&!!this.title.text.trim();}
@@ -87,7 +106,11 @@
     }
     get encoderOptions(){return{...this.outputSize,fps:this.outputFps,videoBitrateMode:this.encoding.rateControl,...(this.encoding.rateControl==='quantizer'?{videoQuantizer:this.encoding.quantizer}:{videoBitrate:this.encoding.bitrate})};}
     framingFor(p){return p.framing||this.framing;}
-    configure(settings){this.restore({...this.snapshot(),...settings});}
+    configure(settings){
+      const state=this.snapshot();
+      if(settings.output)state.outputMode='fixed';
+      this.restore({...state,...settings});
+    }
     setFraming(id,framing){const items=clone(this.placements),p=items.find(p=>p.id===id);if(!p)throw Error('INVALID_PROJECT');if(framing==='project')delete p.framing;else p.framing=framing;this.commit(items);}
     get videoBitrate(){const {width,height}=this.outputSize;return Math.round(Math.min(60000000,Math.max(12000000,12000000*width*height*this.fps/(1280*720*30)))*(this.quality==='high'?1.5:1));}
     get durationTicks() { return this.placements.reduce((n,p)=>Math.max(n,p.startTick+p.durationTick),0); }
@@ -136,6 +159,7 @@
       this.checkTransitions(next,transitions);
       this.boundaryRules=this.boundaryRules.filter(r=>r.kind==='overlap'?boundaries.some(b=>b.kind==='overlap'&&[b.aId,b.bId].includes(r.aId)&&[b.aId,b.bId].includes(r.bId)):keys.has(boundaryKey(r.kind,r.aId,r.bId)));
       this.transitions=transitions;
+      if(this.outputMode==='auto')this.output=automaticSize(next,this.sources,this.prepOutput);
       this.placements=next;this.revision++;
     }
     place(sourceId,seconds,length) {
@@ -406,7 +430,7 @@
       try{this.exportClips();return this.placements.length?'':'reasonEmpty';}catch{return 'reasonEdit';}
     }
     isCopy() { return !this.copyReason(); }
-    snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},exportRange:{...this.exportRange},title:{...this.title},placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
+    snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,outputMode:this.outputMode,prepOutput:{...this.prepOutput},output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},exportRange:{...this.exportRange},title:{...this.title},placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
     restoreForOpen(data){
       // Old saves centered ordinary overlaps on their midpoint. Recenter them
       // on visible switches; report effects that no longer have a valid span.
@@ -428,6 +452,9 @@
     restore(data) {
       const previous=this.snapshot();
       try{
+        // Projects saved before automatic resolution keep their exact canvas.
+        this.outputMode=data.outputMode===undefined?'fixed':data.outputMode;
+        if(data.prepOutput!==undefined)this.prepOutput={...data.prepOutput};
         this.timeScale=data.timeScale;this.fps=data.fps;this.globalStart=data.globalStart??0;this.audioSync=data.audioSync??0;this.output=data.output?{...data.output}:null;this.quality=data.quality??'standard';if(!['standard','high'].includes(this.quality))throw Error('INVALID_PROJECT');
         if(!Number.isFinite(this.globalStart)||this.globalStart<0||this.globalStart>86400||!Number.isFinite(this.audioSync)||Math.abs(this.audioSync)>86400||this.output&&!['width','height'].every(k=>integer(this.output[k])&&this.output[k]>0&&this.output[k]<=16384))throw Error('INVALID_PROJECT');
         if(!this.output){const s=this.sources.get(data.placements.find(p=>this.sources.get(p.sourceId)?.kind==='video')?.sourceId);if(s?.width&&s?.height)this.output={width:s.width,height:s.height};}

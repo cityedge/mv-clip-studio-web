@@ -142,7 +142,7 @@
   async function auditionAsset(s){
     if(busy||!s.file||s.missing||s.error)return;
     if(s.kind==='audio'){await chooseAudio(s.id);return;}
-    await preview.suspend();const sample=new MVModel.TimelineModel();sample.output={width:s.width,height:s.height};sample.fps=s.fps||24;sample.add([s]);audition=s;preview.model=sample;preview.setAudio(null);preview.seek(0);controls();
+    await preview.suspend();const sample=new MVModel.TimelineModel();sample.outputMode='fixed';sample.output={width:s.width,height:s.height};sample.fps=s.fps||24;sample.add([s]);audition=s;preview.model=sample;preview.setAudio(null);preview.seek(0);controls();
   }
   async function openDetail(id){
     if(busy||openingDetail||clipEditor.open||boundaryEditor.open||audioEditor.open)return;openingDetail=true;
@@ -226,12 +226,12 @@
       sources.set(source.id,source);
     }
     for(const source of sources.values())MVWorkflow.bind(source,workflow);
-    const next=new MVModel.TimelineModel();next.sources=sources;next.output=workflow.output;
+    const next=new MVModel.TimelineModel(workflow.output);next.sources=sources;
     // Earlier builds auto-saved pixel defaults even when the title tab was never opened.
     const saved=data?.timeline.title,defaults=next.title,text=workflow.title.replace(/[\x00-\x1f]+/g,' ');
     const oldDefault={...defaults,text,unit:undefined,size:32,outline:2};
     const oldBlank={...oldDefault,text:'',enabled:true,x:5,y:5,color:'#ffffff'};
-    const removedTransitions=data?next.restoreForOpen(data.timeline):[];
+    const removedTransitions=data?next.restoreForOpen({...data.timeline,prepOutput:workflow.output}):[];
     if(!saved||[oldBlank,oldDefault].some(preset=>Object.keys(preset).every(key=>saved[key]===preset[key]))){
       next.setTitle({...defaults,text});
     }
@@ -243,8 +243,9 @@
     const opening=active!==store;
     prep=result.workflow;assetSignature='';
     if(opening){
-      const takes=[...result.sources.values()].filter(s=>s.cut?.kind==='main'&&!s.missing&&!s.error);
-      if(takes.length&&takes.every(s=>assetFilterType(s)==='upscaled'))$('filterUpscaled').checked=true;
+      const hasUpscaled=[...result.sources.values()].some(s=>!s.missing&&!s.error&&assetFilterType(s)==='upscaled');
+      $('filterUpscaled').checked=hasUpscaled;
+      $('filterVideos').checked=!hasUpscaled;
       $('onlyUnplaced').checked=false;
     }
     thumbGeneration++;thumbQueue=[];releaseSources(model.sources);model.sources=result.sources;model.restore(result.next.snapshot());
@@ -352,6 +353,7 @@
       if(old.kind==='video'&&model.placements.some(p=>p.sourceId===old.id)&&['timeScale','inTick','outTick','width','height'].some(k=>old[k]!==next[k]))throw Error('RELINK_MISMATCH');
       const entry=await store.importFile(file,signal),source={...next,id:old.id,path:entry.path,file:entry.file,name:entry.file.name,size:entry.file.size,lastModified:entry.file.lastModified};
       model.sources.set(old.id,MVWorkflow.bind(source,prep));releaseSources(new Map([[old.id,old]]));
+      if(old.kind==='video'&&model.outputMode==='auto')model.commit(model.placements);
       sourceArchive.delete(old.id);removedSourceIds.delete(old.id);
       if(musicId===old.id){music=await loadMusic(model.sources,old.id,signal);preview.setAudio(music);}
       undo=[];redo=[];changed();

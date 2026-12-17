@@ -1,4 +1,4 @@
-# MV Clip Studio Web　編集・保存の契約（v1.1.0）
+# MV Clip Studio Web　編集・保存の契約（v1.1.1）
 
 ## Prepとの連携
 
@@ -6,7 +6,7 @@
 
 本編の時刻は動画名、次いで企画の順で採用する。全自動配置で同じ本編を重複させない。カットインは手動で使う。予定尺は参照用とし、動画の実尺や保存済みのトリム、解像度、選択音源を上書きしない。
 
-## v1.1.0 の編集と保存
+## v1.1.1 の編集と保存
 
 新規画面は横長896×512、縦長512×896、正方形640×640。編集基準は24 fps。読み込み時に既存の編集を優先する。企画の素材パスは `project.json` の親から解決し、保存済みの素材は選択ルートから解決する。企画の読み込み上限は2 MiB、編集JSONは8 MiB、素材は10,000件、探索はルートから24階層まで。
 
@@ -42,7 +42,7 @@ MVFramePainter はトランジションを含む画面合成の後で一度だ�
 
 ## v1.0.3：素材一覧・自動配置・欠落素材の登録削除
 
-素材リストはimage/video/upscaled/audioの独立チェックで絞り込み、初期表示はvideo/audio。利用可能な本編がUP動画だけなら、開くときにupscaledもオンにする。使用件数とmusicIdから使用中スタイルを導出し、配置削除・音源解除・Undoで即時更新する。フィルターは表示だけの状態で、起動時に既定へ戻す。
+素材リストはimage/video/upscaled/audioの独立チェックで絞り込む。フォルダを開くたびに、カット種別や企画との対応を問わず、欠落とエラーを除いたUP動画が1件でもあればupscaledのみ、なければvideoのみを動画フィルターの初期値とする。image/audioは変更しない。素材更新時には選択を維持する。使用件数とmusicIdから使用中スタイルを導出し、配置削除・音源解除・Undoで即時更新する。
 
 MVTimedPlacement.occupiedは全長開始を編集フレームに丸めて比較し、素材ID・尺・手動トリムに依存しない。planの草案内でも検証して一括の途中重複を拒否する。UIは同じ判定で自動配置ボタンを無効化し、モデルrevisionで候補位置の変化を追従。通常のplace・ドラッグ・既存配置のalignは制限を加えない。3本重複の検証は引き続き共通モデルが行う。
 
@@ -76,7 +76,9 @@ v1.0.0では編集処理を変更せず、日英マニュアルと公開配布�
 
 ## プロジェクト解像度・構図・エンコード
 
-TimelineModel.outputは固定のプロジェクト寸法。新規はカスタム896×512。再開時は保存済みの寸法を維持する。寸法のない旧作品では最初の動画の寸法を使い、取得できなければ従来どおり1920×1080とする。素材からの取得もconfigureによる明示変更で、配置の座標・時刻は変えない。framingはcontain／cover、placement.framingは配置別の任意上書き。FrameReader.paintが同じ比率計算を全プレビュー／遷移2層／MP4へ適用する。
+TimelineModel.outputはプロジェクトの実効寸法。新規のoutputModeはauto。配置の確定時に、prepOutputと同じ形（横長・縦長・正方形）の配置済み動画から画素数最大の1本を選ぶ。同数なら幅が大きい方を採用し、奇数の辺は偶数に切り上げる。静止画・欠落・エラーは除き、候補がなければprepOutputを使う。開くときは現在のPrepから基準寸法を取得する。
+
+プリセットの選択と寸法の手入力はconfigureでfixedに切り替える。モードと実効寸法を保存し、モードのない旧作品は固定で復元する。寸法のない旧作品では最初の動画の寸法を使い、取得できなければ従来どおり1920×1080とする。寸法変更で配置の座標・時刻は変えない。framingはcontain／cover、placement.framingは配置別の任意上書き。FrameReader.paintが同じ比率計算を全プレビュー／遷移2層／MP4へ適用する。
 
 encodingはmode(auto/render)、rateControl(quantizer/variable/constant)、quantizer、bitrate、audioBitrate、fps(0=編集fps)、fileNameを保存する。CQPはvideoBitrateを渡さずvideoQuantizer、VBR/CBRは逆。outputFpsはフレーム出力にのみ使い、時間軸とtransition.framesの基準はmodel.fpsのまま。設定と構図変更はsnapshot/restoreで一括Undoする。設定の異常値は原子的に拒否する。
 

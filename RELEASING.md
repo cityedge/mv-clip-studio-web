@@ -51,7 +51,7 @@ pwsh -File MV_Studio_Next/browser_editor/tools/package.ps1
 
 v1.0.4の出力範囲と末尾補完は`tests/export-range.test.cjs`と`tests/export-range.cjs`で検証します。後者は実MP4の全画素とAAC音声を独立参照と比較し、音源補正・指定区間・保存再開・Undo／Redo・素材ヘッダーの狭幅表示も確認します。`tests/output-settings.cjs`は長い音源の全体出力と、映像全長だけを指定した無再圧縮出力を検証します。
 
-v1.0.5の全自動配置は auto-place-all.cjs で、素材一覧の順序、同位置や3本重複のスキップ、音源の優先、Undo／Redo、再開を確認します。出力の初期値、動画のみの解像度候補、音源名を使った実出力を output-settings.cjs と export-range.cjs で確認します。各テストの --app-root には展開先の index.html があるディレクトリを指定します。
+v1.0.5の全自動配置は auto-place-all.cjs で、素材一覧の順序、同位置や3本重複のスキップ、音源の優先、Undo／Redo、再開を確認します。出力の初期値、v1.1.1の自動解像度・生成サイズのプリセット・カスタム4K、音源名を使った実出力を output-settings.cjs と export-range.cjs で確認します。各テストの --app-root には展開先の index.html があるディレクトリを指定します。
 
 v1.0.3の素材操作は`node MV_Studio_Next/browser_editor/tests/asset-panel.cjs`で、種類フィルター、自動配置の同位置拒否と手動配置、使用済み表示、欠落登録削除とUndo／Redo・保存再開を検証します。画像素材を操作するブラウザテストでは、初期状態で非表示の「静止画」をオンにしてください。
 

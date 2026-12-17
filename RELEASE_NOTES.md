@@ -1,40 +1,25 @@
-# MV Clip Studio Web v1.1.0
+# MV Clip Studio Web v1.1.1
 
-## v1.1.0の主な変更点
+## v1.1.1の主な変更点
 
-MV Clip Prep で用意した企画を開き、生成したテイクを選び、1曲のMVを書き出せるようになりました。**編集にはPrepの `project.json` が必要です。** MV Clip Workflow v0.7.0 の作品と、企画のない従来の編集には [固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) または [固定版ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) をお使いください。
+- **UP動画を優先表示**　フォルダを開くと、読み込めるUP動画が1件でもあれば「UP動画」をオン、「動画」をオフにします。UP動画がない場合は通常の動画を表示します。「更新」では選択したフィルターを維持します。
+- **不足分だけ通常動画で補う**　まず「UP動画」で「全自動配置」を押し、次に「動画」もオンにしてもう一度実行します。配置済みの本編は維持されます。
+- **新規作品の解像度は「自動」**　Prepの横長・縦長・正方形に合う配置済み動画から、画素数が最も多い動画の寸法を採用します。静止画や未配置の動画は除きます。該当する動画がないときはPrepの基本解像度を使います。v1.1.0で保存した作品は保存時のサイズで固定され、出力タブから「自動」に変更できます。
+- **出力タブを整理**　「素材から取得」と素材選択欄を削除しました。横長896×512、縦長512×896、正方形640×640と1440×1440、1920×1920、横・縦のWQHD（2560×1440、1440×2560）を追加しました。4K（3840×2160）は「カスタム」で設定できます。
 
 ### 最初に確認すること
 
-- アプリZIPをすべて展開し、WindowsのChrome／Edgeで `index.html` を開きます。詳細はアプリの「マニュアル」からオフラインで読めます。
-- 手元のPrepフォルダに `renders`、`upscaled` または必要なMP4を追加します。Drive全体のダウンロードは不要です。企画、元の音源、生成動画がすべて入る作品フォルダを開きます。
-- **別の版で開く前に、作品フォルダを丸ごと複製してください。** 開いた時点で編集を自動保存します。企画は読み取り専用です。再開時は同じ階層を選びます。
-- 編集の保存形式は8です。PrepのプロジェクトIDを記録し、別作品の企画と組み合わせた場合は読み込みを止めます。旧版の白黒設定（`color.mono`）が残る作品は開けません。マニュアル第7章をご覧ください。
+**編集にはMV Clip Prepの `project.json` が必要です。** 保存形式は8のままです。作品を開くと自動保存されるため、切り替え前にフォルダ全体をバックアップしてください。MV Clip Workflow v0.7.0の作品には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
 
-### 生成したテイクの選択
+オフラインで使う場合は `MV_Clip_Studio_Web_v1.1.1.zip` をすべて展開し、Windows版ChromeまたはEdgeで `index.html` を開きます。日英のマニュアルを同梱しています。
 
-- 「本編／未配置」からカット一覧を開き、未配置の本編、動画の不足、採用中のテイクを確認できます。「全自動配置」は表示中の素材をファイル名の逆順で試し、本編1カットにつき1テイクを配置します。カットインは手動で配置します。
-- 「UP動画」はファイル名に `UP_FHD` または `UP_WQHD` を含むMP4です。新しいテイクを追加して「更新」しても、配置済みの映像は維持します。「更新」でUndo履歴はリセットされます。
-- 音源が未設定で「音源」がオンならPrepの指定音源を使います。指定ファイルが見つからない場合は手動で選択できます。
-- `thumbnails`、`progress`、`stems` の直下を素材から除外します。参照画像や差し替え画像、WebP・BMPも利用できます。
+## English release notes for v1.1.1
 
-### 仕上げとプレビュー
+- Opening a project selects **Upscaled** when at least one usable upscaled video is available. Otherwise it selects **Video**. Refresh keeps your selection. Run **Auto-place all** with upscaled videos first, then enable regular videos and run it again to fill missing main cuts.
+- New projects use **Auto** resolution. The canvas follows the placed video with the most pixels matching the Prep shape (landscape, portrait or square). Still images and unplaced assets are excluded. With no matching video, the Prep base size applies. Existing projects keep their saved size until you choose Auto.
+- The Output tab replaces the asset size picker with more presets. Choose 896×512, 512×896, 640×640, 1440×1440, 1920×1920, 2560×1440 or 1440×2560. For 4K, enter 3840×2160 under **Custom**.
 
-- ダブルクリックまたは「拡大」で映像を大きく表示し、再生、シーク、コマ送り、PNG撮影ができます。Escで同じ位置から編集に戻れます。
-- タイムラインでシークすると、その位置で見えるクリップを選択します。Alt＋←／→や「適用して前へ」「適用して次へ」で、実際に映る順に移動できます。位置の交換には「スワップ」とドラッグを使います。
-- ガンマと彩度（−100で白黒）を追加しました。色温度は±150まで調整でき、自動測定とスポイトを使って別のカットと比較できます。
-- 「タイトル」で全編に1行の文字を表示できます。初期状態はオフ、文字は作品名、左と上から各4％、サイズは短辺の3％、文字色は #FFFFC0、縁取りは文字サイズの6.25％、影はなしです。ピクセル指定のタイトルは保存時の解像度から換算します。表示を有効にすると映像を再エンコードします。
-
-## English release notes for v1.1.0
-
-**Editing requires the original MV Clip Prep `project.json`.** Keep using [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) for Workflow v0.7.0 and legacy projects without a plan. Back up the entire project before switching versions. The editor saves on open. Format 8 now stores the Prep ID and rejects a mismatched plan. Edits containing the old Monochrome setting (`color.mono`) cannot open directly. See chapter 7 of the manual.
-
-1. Extract the whole app ZIP and open `index.html` in Windows desktop Chrome or Edge. Copy `renders`, `upscaled` or individual MP4s into your local Prep project. Open the folder containing one plan, the audio and the videos. Reopen the same folder to resume.
-2. Choose **Video** or **Upscaled**. With **Audio** enabled, **Auto-place all** uses the designated soundtrack if unset. It tries visible files in reverse filename order and takes one video per main cut. Check the cut list and add cut-ins manually. **Refresh** keeps existing placements and clears Undo history.
-3. Use the expanded preview and PNG snapshots, move between visible clips, and compare color temperature using Auto or the eyedropper. Gamma and Saturation are available. Set Saturation to −100 for monochrome.
-4. **Title** can show one line throughout the video. It starts off and uses 3% of the short edge by default. Visible titles require re-encoding. Check the soundtrack before exporting. The editor ignores clip audio. Standalone upscaling copies the input audio by default.
-
-Open **Manual** for the illustrated offline guide. See the distribution list below for the app ZIP, companion sources and checksums.
+Editing requires the original MV Clip Prep `project.json`. The editor still uses save format 8 and saves on open. Back up your project before upgrading. For Workflow v0.7.0, use [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/). Extract the entire app ZIP and open `index.html` in desktop Chrome or Edge on Windows.
 
 ## 対応範囲と制限
 
@@ -47,7 +32,7 @@ Open **Manual** for the illustrated offline guide. See the distribution list bel
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.1.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.1.1.zip`　正式版アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`：配布ZIPのSHA-256。
 - `RELEASE_NOTES.md`　このリリースノート。
@@ -57,6 +42,42 @@ Open **Manual** for the illustrated offline guide. See the distribution list bel
 ## 過去のリリース
 
 以下は各版の公開当時の仕様です。現行版での再開条件は冒頭の「最初に確認すること」を参照してください。
+
+### v1.1.0の主な変更点
+
+MV Clip Prep で用意した企画を開き、生成したテイクを選び、1曲のMVを書き出せるようになりました。**編集にはPrepの `project.json` が必要です。** MV Clip Workflow v0.7.0 の作品と、企画のない従来の編集には [固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) または [固定版ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) をお使いください。
+
+#### 最初に確認すること
+
+- アプリZIPをすべて展開し、WindowsのChrome／Edgeで `index.html` を開きます。詳細はアプリの「マニュアル」からオフラインで読めます。
+- 手元のPrepフォルダに `renders`、`upscaled` または必要なMP4を追加します。Drive全体のダウンロードは不要です。企画、元の音源、生成動画がすべて入る作品フォルダを開きます。
+- **別の版で開く前に、作品フォルダを丸ごと複製してください。** 開いた時点で編集を自動保存します。企画は読み取り専用です。再開時は同じ階層を選びます。
+- 編集の保存形式は8です。PrepのプロジェクトIDを記録し、別作品の企画と組み合わせた場合は読み込みを止めます。旧版の白黒設定（`color.mono`）が残る作品は開けません。マニュアル第7章をご覧ください。
+
+#### 生成したテイクの選択
+
+- 「本編／未配置」からカット一覧を開き、未配置の本編、動画の不足、採用中のテイクを確認できます。「全自動配置」は表示中の素材をファイル名の逆順で試し、本編1カットにつき1テイクを配置します。カットインは手動で配置します。
+- 「UP動画」はファイル名に `UP_FHD` または `UP_WQHD` を含むMP4です。新しいテイクを追加して「更新」しても、配置済みの映像は維持します。「更新」でUndo履歴はリセットされます。
+- 音源が未設定で「音源」がオンならPrepの指定音源を使います。指定ファイルが見つからない場合は手動で選択できます。
+- `thumbnails`、`progress`、`stems` の直下を素材から除外します。参照画像や差し替え画像、WebP・BMPも利用できます。
+
+#### 仕上げとプレビュー
+
+- ダブルクリックまたは「拡大」で映像を大きく表示し、再生、シーク、コマ送り、PNG撮影ができます。Escで同じ位置から編集に戻れます。
+- タイムラインでシークすると、その位置で見えるクリップを選択します。Alt＋←／→や「適用して前へ」「適用して次へ」で、実際に映る順に移動できます。位置の交換には「スワップ」とドラッグを使います。
+- ガンマと彩度（−100で白黒）を追加しました。色温度は±150まで調整でき、自動測定とスポイトを使って別のカットと比較できます。
+- 「タイトル」で全編に1行の文字を表示できます。初期状態はオフ、文字は作品名、左と上から各4％、サイズは短辺の3％、文字色は #FFFFC0、縁取りは文字サイズの6.25％、影はなしです。ピクセル指定のタイトルは保存時の解像度から換算します。表示を有効にすると映像を再エンコードします。
+
+### English release notes for v1.1.0
+
+**Editing requires the original MV Clip Prep `project.json`.** Keep using [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/) for Workflow v0.7.0 and legacy projects without a plan. Back up the entire project before switching versions. The editor saves on open. Format 8 now stores the Prep ID and rejects a mismatched plan. Edits containing the old Monochrome setting (`color.mono`) cannot open directly. See chapter 7 of the manual.
+
+1. Extract the whole app ZIP and open `index.html` in Windows desktop Chrome or Edge. Copy `renders`, `upscaled` or individual MP4s into your local Prep project. Open the folder containing one plan, the audio and the videos. Reopen the same folder to resume.
+2. Choose **Video** or **Upscaled**. With **Audio** enabled, **Auto-place all** uses the designated soundtrack if unset. It tries visible files in reverse filename order and takes one video per main cut. Check the cut list and add cut-ins manually. **Refresh** keeps existing placements and clears Undo history.
+3. Use the expanded preview and PNG snapshots, move between visible clips, and compare color temperature using Auto or the eyedropper. Gamma and Saturation are available. Set Saturation to −100 for monochrome.
+4. **Title** can show one line throughout the video. It starts off and uses 3% of the short edge by default. Visible titles require re-encoding. Check the soundtrack before exporting. The editor ignores clip audio. Standalone upscaling copies the input audio by default.
+
+Open **Manual** for the illustrated offline guide. See the distribution list below for the app ZIP, companion sources and checksums.
 
 ### v1.0.6　Colab向けの初期解像度
 

@@ -15,14 +15,20 @@
           $(this.tab+'Tab').focus();
         };
       }
-      $('sizePreset').onchange=()=>{const values=$('sizePreset').value.split('x').map(Number);if(values.length===2)this.resize(...values);};
+      $('sizePreset').onchange=()=>{
+        const preset=$('sizePreset').value;
+        if(preset==='auto')callbacks.edit(()=>model.configure({outputMode:'auto'}));
+        else if(preset==='custom'){
+          if(model.outputMode==='auto')callbacks.edit(()=>model.configure({outputMode:'fixed'}));
+          $('sizePreset').value='custom';
+          $('projectWidth').focus();
+        }else this.resize(...preset.split('x').map(Number));
+      };
       $('applySize').onclick=()=>this.resize(Number($('projectWidth').value),Number($('projectHeight').value));
       for(const [id,other]of [['projectWidth','projectHeight'],['projectHeight','projectWidth']])$(id).oninput=()=>{
         if(!$('sizeLock').checked)return;const ratio=model.outputSize.width/model.outputSize.height,value=Number($(id).value);
         if(value>0)$(other).value=Math.max(2,Math.round((id==='projectWidth'?value/ratio:value*ratio)/2)*2);
       };
-      $('useSourceSize').onclick=()=>{const s=model.sources.get($('sizeSource').value);if(s?.kind==='video')this.resize(s.width,s.height);};
-      $('sizeSource').onchange=()=>{$('useSourceSize').disabled=!$('sizeSource').value||this.disabled;};
       $('projectFraming').onchange=()=>callbacks.edit(()=>model.configure({framing:$('projectFraming').value}));
       const fields={encodeMode:['mode',String],outputFps:['fps',Number],rateControl:['rateControl',String],videoQp:['quantizer',value=>value.trim()===''?NaN:Number(value)],videoMbps:['bitrate',value=>Math.round(Number(value)*1000000)],audioKbps:['audioBitrate',Number]};
       for(const [id,[key,convert]]of Object.entries(fields))$(id).onchange=()=>callbacks.edit(()=>model.configure({encoding:{...model.encoding,[key]:convert($(id).value)}}));
@@ -33,11 +39,9 @@
     }
     selectTab(name){
       this.tab=name;
-      if(name==='output')this.selectReference();
       for(const key of tabs){const active=key===name;$(key+'Panel').hidden=!active;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;}
       if(name==='title')this.callbacks.showTimeline();
     }
-    selectReference(){if(!$('sizeSource').value&&$('sizeSource').options.length>1)$('sizeSource').selectedIndex=1;$('useSourceSize').disabled=this.disabled||!$('sizeSource').value;}
     resize(width,height){this.callbacks.edit(()=>this.model.configure({output:{width,height}}));}
     async check(){
       const revision=this.model.revision,music=this.callbacks.music();this.checking=true;this.failed=false;this.controller?.abort();this.controller=new AbortController();this.status='checkingOutput';this.renderState();
@@ -52,13 +56,8 @@
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;
       const values={projectWidth:size.width,projectHeight:size.height,projectFraming:m.framing,encodeMode:e.mode,outputFps:e.fps,rateControl:e.rateControl,videoQp:e.quantizer,videoMbps:e.bitrate/1000000,audioKbps:e.audioBitrate,exportName:m.exportFileName(music)};
       for(const [id,value]of Object.entries(values))$(id).value=value;
-      const preset=size.width+'x'+size.height;$('sizePreset').value=[...$('sizePreset').options].some(o=>o.value===preset)?preset:'custom';
-      const sources=[...m.sources.values()].filter(s=>s.kind==='video'&&s.width&&s.height&&!s.error&&!s.missing),selected=$('sizeSource').value;
-      $('sizeSource').replaceChildren(new Option(t('sizeSource'),''));
-      for(const s of sources)$('sizeSource').add(new Option(s.name+' — '+s.width+' × '+s.height,s.id));
-      if(sources.some(s=>s.id===selected))$('sizeSource').value=selected;
-      if(this.tab==='output')this.selectReference();
-      $('useSourceSize').disabled=disabled||!$('sizeSource').value;
+      const preset=size.width+'x'+size.height;
+      $('sizePreset').value=m.outputMode==='auto'?'auto':[...$('sizePreset').options].some(o=>o.value===preset)?preset:'custom';
       $('qpField').hidden=e.rateControl!=='quantizer';$('bitrateField').hidden=e.rateControl==='quantizer';
       $('projectResolution').textContent=t('projectResolution',{width:size.width,height:size.height});
       const range=m.exportWindow,custom=m.exportRange.mode==='custom';$('exportRangeMode').value=m.exportRange.mode;$('exportRangeMode').disabled=disabled||!m.duration;
