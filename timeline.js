@@ -28,7 +28,27 @@
       $('clips').addEventListener('dblclick',e=>{const el=e.target.closest('.clip');if(el&&!this.busy&&!e.target.closest('.trim-handle')){e.preventDefault();this.select(el.dataset.id);callbacks.detail(el.dataset.id);}});
       $('clips').addEventListener('keydown',e=>{const el=e.target.closest('.clip');if(el&&e.key==='Enter'){e.preventDefault();this.select(el.dataset.id);const p=model.placements.find(p=>p.id===el.dataset.id);callbacks.seek(p.startTick/model.timeScale);}});
       $('clips').addEventListener('focusin',e=>{const el=e.target.closest('.clip');if(el)this.select(el.dataset.id);});
-      $('boundaryLane').addEventListener('click',e=>{const button=e.target.closest('.boundary-block');if(button&&!this.busy&&!this.drag)callbacks.boundary(button.dataset.key);});
+      let cleared=null;
+      $('boundaryLane').addEventListener('click',e=>{
+        const previous=cleared;cleared=null;
+        if(this.busy||this.drag)return;
+        const button=e.target.closest('.boundary-block');
+        const toggle=e.ctrlKey||e.metaKey;
+        // A wide transition collapses to a tick on removal. Keep a second
+        // Ctrl-click at the same spot working even if it now hits empty space.
+        if(!button){
+          if(toggle&&previous?.tick?.isConnected&&e.timeStamp-previous.at<800&&
+             Math.abs(e.clientX-previous.x)<5&&Math.abs(e.clientY-previous.y)<5&&
+             this.scroll.scrollLeft===previous.scroll)callbacks.boundary(previous.tick.dataset.key,true);
+          return;
+        }
+        const key=button.dataset.key;
+        callbacks.boundary(key,toggle);
+        if(toggle&&button.classList.contains('transition')){
+          const tick=[...e.currentTarget.children].find(b=>b.dataset.key===key&&!b.classList.contains('transition'));
+          if(tick)cleared={tick,at:e.timeStamp,x:e.clientX,y:e.clientY,scroll:this.scroll.scrollLeft};
+        }
+      });
       $('zoom').oninput=e=>this.setZoom(4*Math.pow(100,Number(e.target.value)/100));
       $('zoomIn').onclick=()=>this.setZoom(this.zoom*1.4);$('zoomOut').onclick=()=>this.setZoom(this.zoom/1.4);
       $('fit').onclick=()=>{this.fitMode=true;this.render();this.setScrollLeft(0);};
@@ -122,10 +142,14 @@
         for(const [a,b]of regions.cut)range(a,b,'clip-cut');for(const [a,b]of regions.covered)range(a,b,'clip-hidden');
         const name=document.createElement('span');name.className='clip-name';name.textContent=s.name;
         const duration=document.createElement('span');duration.className='clip-duration';duration.textContent=time(length/model.timeScale);el.append(name,duration);
+        if(p.effects){
+          const badge=document.createElement('span');badge.className='clip-fx';badge.textContent='FX';el.append(badge);
+          el.setAttribute('aria-label',el.getAttribute('aria-label')+', '+t('effectsTitle'));
+        }
         for(const [kind,tick] of [['in',p.startTick],['out',p.startTick+p.durationTick]]){
           const handle=document.createElement('button');handle.className='trim-handle '+kind;handle.dataset.handle=kind;handle.setAttribute('aria-label',t(kind==='in'?'trimHead':'trimTail'));handle.style.left=(tick-origin)/length*100+'%';el.append(handle);
         }
-        el.title=s.name+' · '+t('clipPosition')+' '+time(origin/model.timeScale);$('clips').append(el);
+        el.title=s.name+' · '+t('clipPosition')+' '+time(origin/model.timeScale)+(p.effects?' · FX  '+Object.keys(p.effects).map(k=>t(k==='camera'?'fxCamera':'color_'+k)).join(' / '):'');$('clips').append(el);
       }
       if(this.drag){
         const original=model.placements.find(p=>p.id===this.drag.id),ghost=document.createElement('div');ghost.className='clip-origin';ghost.style.left=model.fullStart(original)/model.timeScale*this.zoom+'px';ghost.style.width=(model.fullEnd(original)-model.fullStart(original))/model.timeScale*this.zoom+'px';ghost.style.top=(7+(this.drag.originalRow||0)*58)+'px';$('clips').prepend(ghost);
@@ -144,6 +168,9 @@
         const half=(b.transition?.frames||0)/this.model.fps/2,center=(b.startTick+b.endTick)/2/this.model.timeScale,start=Math.max(0,Math.min(b.startTick/this.model.timeScale,center-half)),end=Math.max(b.endTick/this.model.timeScale,center+half);
         button.style.left=start*this.zoom+'px';button.style.width=Math.max(3,(end-start)*this.zoom)+'px';
         button.textContent=label;button.dataset.caption=label;button.title=label+' · '+t('boundarySwitchAt',{time:time(center)})+'\n'+name(a.id)+' / '+name(c.id)+(b.kind==='overlap'?'\n'+t('boundaryOverlap')+': '+time(b.overlapStartTick/this.model.timeScale)+' – '+time(b.overlapEndTick/this.model.timeScale):b.kind==='gap'?'\n'+time(b.startTick/this.model.timeScale)+' – '+time(b.endTick/this.model.timeScale):'')+(b.transition?'\n'+t('transitionFrames')+': '+b.transition.frames+' · '+time(center-half)+' – '+time(center+half):b.preferredId?'\n'+t('boundaryPreferResult',{name:name(b.preferredId)}):b.fill?'\n'+t(b.fill==='previous'?'boundaryHoldBefore':b.fill==='next'?'boundaryHoldAfter':'boundaryBlack'):'');button.setAttribute('aria-label',button.title);
+        const shortcut=t(b.transition?'boundaryRemoveShortcut':'boundaryFadeShortcut');
+        button.title+='\n'+shortcut;
+        button.setAttribute('aria-description',shortcut);
         lane.append(button);if(focused===b.key)button.focus({preventScroll:true});
       }
     }

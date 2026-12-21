@@ -1,16 +1,25 @@
-# MV Clip Studio Web v1.1.1
+# MV Clip Studio Web v1.2.0
 
-**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.1.1 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.1/MV_Clip_Studio_Web_v1.1.1.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.1.1)
+**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.2.0 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.2.0/MV_Clip_Studio_Web_v1.2.0.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.2.0)
 
 MV Clip Prep で計画したカットに生成動画を並べ、1曲のMVに仕上げるブラウザ編集アプリです。Windows版のChrome／Edgeで動作します。編集・保存・MP4書き出しは手元のPCで完結します。
 
 **[日本語マニュアル](docs/USER_MANUAL.ja.md)** · **[English manual](docs/USER_MANUAL.en.md)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
 
+### v1.1.1からの変更点
+
+- **クリップに動きを付ける**　動画・静止画をダブルクリックし、「エフェクト」で明るさ・ソフト・彩度を時間に沿って変化させ、パンやズームを組み合わせられます。適用したクリップには「FX」が付きます。
+- **境界をCtrl＋クリック**　未設定なら8フレームのフェードを追加し、設定済みなら種類を問わず解除します。トランジションのある境界は青色です。
+- **タイムラインをクリア**　元のファイルを残して映像と音源を配置し直せます。直後にUndoで戻せます。
+- **素材の絞り込み**　4つのチェック状態を作品ごとに保存します。「UP動画」は `UP_FHD2` と `UP_720P` にも対応しました。全自動配置の優先順は従来どおりです。
+
+**旧版でも作業を続ける場合は、開く前に作品フォルダを複製してください。** クリップエフェクトを使うと保存形式が9になり、v1.1.1以前では開けません。エフェクトがない場合は形式8のままです。
+
 ### 作品に合う版を選ぶ
 
 | 手元の作品 | 使用する版 |
 | --- | --- |
-| MV Clip Prep の `project.json` と生成した動画がある | v1.1.1。企画から本編・カットイン・指定音源を読み取ります |
+| MV Clip Prep の `project.json` と生成した動画がある | v1.2.0。企画から本編・カットイン・指定音源を読み取ります |
 | MV Clip Workflow v0.7.0 の作品、またはPrepの企画がない従来の編集 | **[固定版 v1.0.6 を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)** · [固定版の配布ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) |
 | 完成したMP4だけを拡大したい | この版の「アップスケール」をプロジェクトを開かずに使えます |
 
@@ -20,10 +29,10 @@ For a new project, start with the local MV Clip Prep folder containing `project.
 
 ## 最初のMP4を書き出す
 
-1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.1.1.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
+1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.2.0.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
 2. **素材を揃えます。** 手元のPrepフォルダに元の音源と `project.json` を残し、Driveから `renders`、`upscaled`、または使うMP4だけをコピーします。ZIPは展開し、生成時のファイル名を保ちます。
 3. **「フォルダを開く」** で企画と素材がすべて入る作品フォルダを選び、読み書きを許可します。例の構成なら `Afterglow` を選びます。開くと編集ファイルが自動保存されます。
-4. **「素材」で使う種類を確認し、「全自動配置」** を押します。動画の初期表示は、読み込める「UP動画」が1件でもあれば「UP動画」のみ、それ以外は「動画」のみです。「音源」をオンにしておくと、未設定時にPrepの指定音源を使います。
+4. **「素材」で使う種類を確認し、「全自動配置」** を押します。フィルターはプロジェクトごとに保存されます。設定がない場合の動画表示は、読み込める「UP動画」が1件でもあれば「UP動画」のみ、それ以外は「動画」のみです。「音源」をオンにしておくと、未設定時にPrepの指定音源を使います。
 5. **「本編／未配置」** で不足と採用テイクを確認します。カットインは手動でドラッグします。再生して音が出ることを確認し、必要に応じて「タイトル」で「全編に表示」をオンにします。
 6. **「出力」** で解像度と範囲を確認し、「設定を検証」→「MP4を書き出す」と進みます。完成品は開いたフォルダの `exports/mv-clip-studio/` に入ります。「保存済み」を確認して閉じます。
 
@@ -50,6 +59,7 @@ Afterglow/
 - 「タイトル」タブで「全編に表示」をオンにすると、作品名や任意の文字を1行で表示できます。文字サイズは画面の短辺の3％が初期値です。解像度を変えると縁取り・影も文字と一緒に拡大・縮小します。
 - フェード、4方向ワイプ、ボケ経由フェード。隙間の静止フレーム補完。A–B–A／A–B–C–Aの挿入編集。
 - 彩度（−100で白黒）・セピア・ソフト・色温度・周辺減光・明るさ・ガンマ・コントラスト・左右反転。
+- 「クリップの調整・設定」の **エフェクト** タブで、動画と静止画の明るさ・ソフト・彩度を時間に沿って変化させ、パンとズームを組み合わせられます。
 - 音源と素材の一括移動、音源だけの同期補正、Undo／Redo。
 - 「出力」の解像度は新規作品で「自動」です。Prepの画面の形に合う配置済み動画のうち、最も画素数の多い動画に合わせます。静止画は除きます。プリセットや手入力で解像度を固定できます。
 - 黒帯／中央切り取り、H.264 CQP／VBR／CBR、AAC音声のMP4出力。
@@ -70,7 +80,7 @@ Afterglow/
 | `snapshots/` | カメラで撮影したPNG素材 |
 | `exports/mv-clip-studio/` | 完成MP4。日時を付けて別名保存 |
 
-編集の保存形式は8です。再開には対応するPrepの企画が必要です。旧版の白黒設定（`color.mono`）を含む編集は読み込めません。詳しくはマニュアルの第4章と第7章をご覧ください。MV Still Studioデスクトップ版のDB／`.mvproj`とは別形式です。
+エフェクトがある編集は形式9、それ以外は形式8で保存します。形式9はv1.1.1以前では開けません。再開には対応するPrepの企画が必要です。旧版の白黒設定（`color.mono`）を含む編集は読み込めません。詳しくはマニュアルの第4章と第7章をご覧ください。MV Still Studioデスクトップ版のDB／`.mvproj`とは別形式です。
 
 ## 対応条件と制限
 
@@ -94,8 +104,10 @@ Afterglow/
 
 1. [Open the editor](https://cityedge.github.io/mv-clip-studio-web/) in Chrome or Edge. For offline use, extract the **entire app ZIP** and open `index.html` in desktop Chrome or Edge on Windows. Switch to **English** at the top. Processing stays local and works offline.
 2. Keep the original Prep plan and audio together. Copy the extracted `renders` or `upscaled` folder, or just the MP4s, into the project. Keep their filenames. **Open folder** and grant read/write access to the folder containing one plan and all media. In the example above, choose `Afterglow`.
-3. The video filter defaults to **Upscaled** if any upscaled video is usable, otherwise **Video**. Leave **Audio** on and click **Auto-place all**. It tries visible files in reverse filename order, places one take per main cut and uses the designated soundtrack if unset. Check the main cut count, add cut-ins manually and listen before exporting.
+3. The editor remembers all four asset filters per project. With no saved selection, the video filter defaults to **Upscaled** if any upscaled video is usable, otherwise **Video**. Leave **Audio** on and click **Auto-place all**. It tries visible files in reverse filename order, places one take per main cut and uses the designated soundtrack if unset. Check the main cut count, add cut-ins manually and listen before exporting.
 4. In **Output**, check the canvas and range. Click **Check settings**, then **Export MP4**. Look in `exports/mv-clip-studio/`. Export uses the selected soundtrack only. Without one the result is silent. **Upscale** can also process an existing MP4 without a project and copies its audio by default.
 5. Wait for **Saved**. Always reopen the same folder. The editor saves on open. Back up the whole folder before trying another version. **Refresh** clears Undo history. Older edits with `color.mono` cannot be loaded directly.
+
+Double-click a clip and open **Effects** to animate brightness, soft focus, saturation, pan and zoom. Projects with effects use format 9 and require an editor that supports it. Projects without effects still use format 8.
 
 See the [English manual](docs/USER_MANUAL.en.md) for detailed instructions, recovery and limitations. The app is MIT licensed. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies.

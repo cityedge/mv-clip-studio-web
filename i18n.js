@@ -206,8 +206,8 @@
   Object.assign(messages.en,{alignTimestamp:'Align to timestamp',alignTimestampHelp:'Move the full clip start to the filename time plus the current soundtrack start. Keep trims and color; crop portions before zero. Undo is available.',clipTrimInHelp:'Drag the start anchor to trim. Arrow keys adjust one frame, or five with Shift. Preview auditions the full untrimmed source.',clipTrimOutHelp:'Drag the end anchor to trim. Arrow keys adjust one frame, or five with Shift. For still images, this changes the displayed duration.'});
   Object.assign(messages.ja,{boundarySwitchAt:'切替・遷移中心：{time}',boundaryNoSwitch:'現在の優先設定では映像の切替なし',boundaryTimingUpdated:'実際の映像切替に境界を合わせました。切替がなくなった、または新しい位置で範囲が成立しないトランジション {count} 件を解除しました。境界設定を確認してください。前回保存の控えは _mv-clip-studio/project.previous.json にあります。',transitionResult:'実際に映像が切り替わる時刻（隙間は中央）を中心に、前側から後側へ遷移します。'});
   Object.assign(messages.en,{boundarySwitchAt:'Switch / transition center: {time}',boundaryNoSwitch:'No visible switch with the current priority',boundaryTimingUpdated:'Boundaries now follow visible switches. Removed {count} transitions with no switch or an invalid span at the new position. Review boundary settings. The previous save is in _mv-clip-studio/project.previous.json.',transitionResult:'Transition from the outgoing to the incoming clip centered on the visible switch, or the midpoint of a gap.'});
-  Object.assign(messages.ja,{filterImages:'静止画素材を表示／非表示にします。',filterVideos:'UP動画を除く通常の動画を表示します。',filterUpscaled:'ファイル名に UP_FHD または UP_WQHD を含むアップスケール動画を表示します。',upscaledVideos:'UP動画',filterAudio:'音源素材を表示／非表示にします。',autoPlaceAsset:'自動配置',TIMED_OCCUPIED:'同じ全長開始位置にクリップがあるため、自動配置できません。手動で配置するにはタイムラインへドラッグしてください。',forgetMissing:'登録を削除',forgetMissingHint:'見つからない素材の登録と、この素材を使うすべての配置を削除します。音源として選択中なら選択も解除します。ファイルは削除しません。Undoで戻せます。'});
-  Object.assign(messages.en,{filterImages:'Show or hide still image assets.',filterVideos:'Show regular videos, excluding upscaled copies.',filterUpscaled:'Show upscaled videos with UP_FHD or UP_WQHD in the filename.',upscaledVideos:'Upscaled',filterAudio:'Show or hide audio assets.',autoPlaceAsset:'Auto-place',TIMED_OCCUPIED:'A clip already has the same full start position. Auto-placement is unavailable; drag onto the timeline to place manually.',forgetMissing:'Remove entry',forgetMissingHint:'Remove this missing asset and all its placements; clear it if selected as the soundtrack. No files are deleted. Undo restores the entry.'});
+  Object.assign(messages.ja,{filterImages:'静止画素材を表示／非表示にします。',filterVideos:'UP動画を除く通常の動画を表示します。',filterUpscaled:'ファイル名に UP_FHD、UP_FHD2、UP_720P、UP_WQHD のいずれかを含むアップスケール動画を表示します。',upscaledVideos:'UP動画',filterAudio:'音源素材を表示／非表示にします。',autoPlaceAsset:'自動配置',TIMED_OCCUPIED:'同じ全長開始位置にクリップがあるため、自動配置できません。手動で配置するにはタイムラインへドラッグしてください。',forgetMissing:'登録を削除',forgetMissingHint:'見つからない素材の登録と、この素材を使うすべての配置を削除します。音源として選択中なら選択も解除します。ファイルは削除しません。Undoで戻せます。'});
+  Object.assign(messages.en,{filterImages:'Show or hide still image assets.',filterVideos:'Show regular videos, excluding upscaled copies.',filterUpscaled:'Show upscaled videos with UP_FHD, UP_FHD2, UP_720P or UP_WQHD in the filename.',upscaledVideos:'Upscaled',filterAudio:'Show or hide audio assets.',autoPlaceAsset:'Auto-place',TIMED_OCCUPIED:'A clip already has the same full start position. Auto-placement is unavailable; drag onto the timeline to place manually.',forgetMissing:'Remove entry',forgetMissingHint:'Remove this missing asset and all its placements; clear it if selected as the soundtrack. No files are deleted. Undo restores the entry.'});
   Object.assign(messages.ja,{audioAssets:'音源'});Object.assign(messages.en,{audioAssets:'Audio'});
   Object.assign(messages.ja,{saveProject:'プロジェクトを保存',exportRange:'出力範囲',exportRangeMode:'範囲',exportRangeFull:'全体（クリップと音源の長い方）',exportRangeCustom:'指定区間',exportRangeStart:'開始（秒）',exportRangeEnd:'終了（秒）',applyExportRange:'範囲を適用',exportRangeHelp:'タイムライン上の開始・終了時刻を指定します。終了時刻は区間に含めません。端数は出力1フレーム単位で切り上げます。',exportTotal:'MV全体：{time}',INVALID_EXPORT_RANGE:'出力範囲は0秒以上、開始＜終了、終了はMV全体の長さ以内にしてください。',reasonRange:'指定区間を書き出し',reasonTail:'音源末尾まで静止フレームで補完',tailHold:'最終クリップの最終フレームで補完',outputStart:'書き出し開始',summary:'{count}クリップ ｜ MV全体 {duration}',audioLong:'末尾 {duration} は最終フレームで補完'});
   Object.assign(messages.en,{saveProject:'Save project',exportRange:'Export range',exportRangeMode:'Range',exportRangeFull:'Full (longer of clips and soundtrack)',exportRangeCustom:'Custom interval',exportRangeStart:'Start (seconds)',exportRangeEnd:'End (seconds)',applyExportRange:'Apply range',exportRangeHelp:'Use timeline start/end times. The end is exclusive. Fractional durations round up to one output frame.',exportTotal:'Full MV: {time}',INVALID_EXPORT_RANGE:'Use 0 ≤ start < end, with end within the full MV duration.',reasonRange:'Export a selected interval',reasonTail:'Hold the final frame through the soundtrack tail',tailHold:'Hold the final visible clip frame',outputStart:'Export start',summary:'{count} clips | Full MV {duration}',audioLong:'Hold the final frame for {duration} at the end'});
@@ -306,6 +306,50 @@
     titleOutline:'Outline (%)',titleShadow:'Shadow (%)',titleOutlineColor:'Outline color',titleShadowColor:'Shadow color',
     titleOutlineHelp:'Outer stroke width as a percentage of font size. Zero disables it.',titleShadowHelp:'Offset down and right as a percentage of font size. Zero disables it.',
     reasonTitle:'Render title',INVALID_TITLE:'Check the title text, position, font and effects.'
+  });
+  Object.assign(messages.ja,{
+    clearTimeline:'タイムラインをクリア',clearTimelineHelp:'タイムラインをクリアします。確認後に実行し、Undoで戻せます。',
+    clearTitle:'タイムラインをクリアしますか？',clearApply:'クリアする',
+    clearDescription:'映像と音源の配置、クリップの調整、境界設定をすべて解除します。音源位置は0秒、出力範囲は全体に戻ります。素材ファイル、タイトル、解像度の設定、書き出し済みの動画は残ります。Undoで戻せます。',
+    boundaryFadeShortcut:'クリックで境界を編集。Ctrl＋クリックで8フレームのフェードを設定。',
+    boundaryRemoveShortcut:'クリックで境界を編集。Ctrl＋クリックでトランジションを解除。もう一度Ctrl＋クリックで8フレームのフェードを設定。'
+  });
+  Object.assign(messages.en,{
+    clearTimeline:'Clear timeline',clearTimelineHelp:'Clear the timeline after confirmation. You can undo this action.',
+    clearTitle:'Clear the timeline?',clearApply:'Clear timeline',
+    clearDescription:'This removes all clips, clip adjustments, boundaries and the soundtrack from the timeline. Audio timing returns to zero and the export range resets to Full. Source files, titles, resolution settings and exported videos stay intact. You can undo this action.',
+    boundaryFadeShortcut:'Click to edit the boundary. Ctrl+click to add an 8-frame fade.',
+    boundaryRemoveShortcut:'Click to edit the boundary. Ctrl+click to remove the transition. Ctrl+click again to add an 8-frame fade.'
+  });
+  Object.assign(messages.ja,{
+    clipLook:'クリップの見た目',effectsTitle:'エフェクト',fxReset:'エフェクトをリセット',
+    fx_none:'なし',fx_in:'先頭',fx_out:'末尾',fx_both:'先頭 ＋ 末尾',fx_full:'全体',
+    fxStart:'開始',fxEnd:'終了',fxStartHelp:'トリム後の先頭を表示します。',fxEndHelp:'トリム後の最終フレームを表示します。',
+    fxFrames:'変化に使うフレーム数（初期値12）',fxMode:'先頭・末尾は通常のカラー設定との間で変化します。全体は開始値から終了値まで変化します。',
+    fx_brightness:'−100で黒、0でカラー調整後の映像、＋100で白になります。',
+    fx_soft:'0でソフトなし、100で最大のぼかしになります。',fx_saturation:'−100で白黒、0で元の彩度、＋100で最大の彩度になります。',
+    fxCamera:'カメラ',fxCameraHelp:'映像の切り取り位置を動かします。パンの方向はカメラが向かう方向です。',
+    fx_zoomIn:'ズームイン',fx_zoomOut:'ズームアウト',fx_left:'左へパン',fx_right:'右へパン',fx_up:'上へパン',fx_down:'下へパン',fx_custom:'カスタム',
+    fx_zoom:'拡大率',fx_x:'X位置',fx_y:'Y位置',fx_zoomHelp:'100～400％。100％は現在のサイズ合わせを維持します。',
+    fx_xHelp:'切り取れる幅の左端が0％、中央が50％、右端が100％です。',fx_yHelp:'切り取れる高さの上端が0％、中央が50％、下端が100％です。',
+    fxEase:'動き',fx_smooth:'なめらか',fx_linear:'等速',fxEaseHelp:'なめらかを選ぶと最初と最後にゆっくり動きます。',
+    fxShort:'尺に合わせて短縮中',fxTimingHelp:'トリム後の範囲が基準です。尺が足りない場合は指定フレーム数を保ったまま変化の時間を短縮します。',
+    reasonEffects:'クリップのエフェクトを適用',INVALID_EFFECTS:'クリップのエフェクト設定が正しくありません。'
+  });
+  Object.assign(messages.en,{
+    clipLook:'Clip appearance',effectsTitle:'Effects',fxReset:'Reset effects',
+    fx_none:'None',fx_in:'Start',fx_out:'End',fx_both:'Start + end',fx_full:'Full clip',
+    fxStart:'Start',fxEnd:'End',fxStartHelp:'Show the first frame after trimming.',fxEndHelp:'Show the last frame after trimming.',
+    fxFrames:'Effect duration in frames (default 12)',fxMode:'Start and end blend with your Color settings. Full clip goes from the start value to the end value.',
+    fx_brightness:'−100 is black, 0 is the graded image and +100 is white.',
+    fx_soft:'0 disables soft focus. 100 gives maximum blur.',fx_saturation:'−100 is monochrome, 0 is original saturation and +100 is maximum saturation.',
+    fxCamera:'Camera',fxCameraHelp:'Move the crop across the image. Pan directions describe camera movement.',
+    fx_zoomIn:'Zoom in',fx_zoomOut:'Zoom out',fx_left:'Pan left',fx_right:'Pan right',fx_up:'Pan up',fx_down:'Pan down',fx_custom:'Custom',
+    fx_zoom:'Zoom',fx_x:'X position',fx_y:'Y position',fx_zoomHelp:'100–400%. At 100% the current framing is preserved.',
+    fx_xHelp:'0% is the leftmost crop, 50% the center and 100% the rightmost crop.',fx_yHelp:'0% is the topmost crop, 50% the center and 100% the bottommost crop.',
+    fxEase:'Motion',fx_smooth:'Smooth',fx_linear:'Linear',fxEaseHelp:'Smooth slows down at both ends.',
+    fxShort:'Shortened to fit',fxTimingHelp:'Timing follows the trimmed clip. Short clips compress the effect without changing the saved frame counts.',
+    reasonEffects:'Clip effects',INVALID_EFFECTS:'Invalid clip effect settings.'
   });
   function apply() {
     document.documentElement.lang = language;

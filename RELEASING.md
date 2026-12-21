@@ -19,11 +19,11 @@ v1.0.6を永久保持する。[Release](https://github.com/cityedge/mv-clip-stud
 
 ## ソースとバージョン
 
-アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。公開版の番号が確定したら `index.html`、`README.md`、`RELEASE_NOTES.md`、`ARCHITECTURE.md`、日英マニュアル、`tools/package.ps1` を揃え、READMEとリリースノートのZIP名も更新します。版を確定するまで公開タグを作成しません。保存形式8はv1.0.6と共通ですが、Prepの企画、カラー、タイトルの扱いが違います。
+アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。公開版の番号が確定したら `index.html`、`README.md`、`RELEASE_NOTES.md`、`ARCHITECTURE.md`、日英マニュアル、`tools/package.ps1` を揃え、READMEとリリースノートのZIP名も更新します。版を確定するまで公開タグを作成しません。v1.2.0ではエフェクト使用時に保存形式9を使用し、未使用時は形式8を維持します。形式8であってもv1.0.6とはPrepの企画、カラー、タイトルの扱いが異なります。
 
 マニュアルの正本は`docs/USER_MANUAL.ja.md`と`docs/USER_MANUAL.en.md`です。`node tools/build-docs.cjs`でHTMLを再生成します。HTMLはネットワーク・外部フォント・JavaScriptに依存しません。HTMLヘッダーは `index.html` の版番号を参照します。生成したHTMLも追跡します。
 
-画面例は `docs/screens/` の日英各3枚です。配布向けの画面を撮り直すときは、作品名や音源名を公開できるテスト素材だけを使います。編集全体、カット一覧、クリップ調整を同じ作例で表示し、画面内の版番号も確認します。READMEには日本語の編集全体を掲載します。
+画面例は `docs/screens/` の日英各4枚です。配布向けの画面を撮り直すときは、作品名や音源名を公開できるテスト素材だけを使います。編集全体、カット一覧、カラー、エフェクトを同じ作例で表示し、画面内の版番号も確認します。READMEには日本語の編集全体を掲載します。
 
 ## ローカル検証
 
@@ -33,6 +33,8 @@ v1.0.6を永久保持する。[Release](https://github.com/cityedge/mv-clip-stud
 node --test MV_Studio_Next/browser_editor/tests/*.test.cjs
 node MV_Studio_Next/browser_editor/tools/build-docs.cjs
 node MV_Studio_Next/browser_editor/tests/workflow.cjs
+node MV_Studio_Next/browser_editor/tests/timeline-actions.cjs
+node MV_Studio_Next/browser_editor/tests/clip-effects.cjs
 node MV_Studio_Next/browser_editor/tests/navigation.cjs
 node MV_Studio_Next/browser_editor/tests/snapshot.cjs
 node MV_Studio_Next/browser_editor/tests/ui-hints.cjs

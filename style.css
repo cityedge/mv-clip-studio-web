@@ -77,7 +77,11 @@ body{min-width:340px}.app-header{height:auto;min-height:68px;padding:14px 24px;f
 body.busy .asset-list,body.busy .clip-inspector{pointer-events:none}
 .workspace-top{grid-template-columns:minmax(0,var(--preview-ratio)) 8px minmax(0,1fr)}.asset-heading{flex-wrap:wrap}.asset{content-visibility:auto;contain-intrinsic-size:auto 61px}
 .timeline-content{height:400px}
-.boundary-trim-inputs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.boundary-trim-inputs label{display:flex;flex:1;flex-direction:column;gap:4px;min-width:110px;font-size:12px;color:var(--muted)}.boundary-trim-inputs input{width:100%}.boundary-dialog .boundary-transition input{width:100px}.boundary-transition output{font:12px Consolas,monospace;align-self:center;color:#d1bced}.boundary-view-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}.boundary-view-tools button{padding:4px 9px;font-size:12px;min-height:30px}.boundary-view-tools output{margin-left:auto;font:12px Consolas,monospace}.boundary-timeline{position:relative;margin-top:8px;touch-action:none;overflow:hidden;border:1px solid var(--line);border-radius:4px}.boundary-timeline #boundaryOverview{width:100%;height:128px;margin:0;border:0;border-radius:0;cursor:crosshair}.boundary-trim-handle{position:absolute;transform:translateX(-50%);width:16px;height:23px;min-width:0;padding:0;border:1px solid #b3efda;border-radius:2px;background:#243c33;color:#c8ffeb;font:700 16px Consolas,monospace;cursor:ew-resize;touch-action:none;z-index:2}.boundary-trim-handle:focus-visible{outline-offset:-2px}.boundary-dialog .clip-edit-stage{height:220px}.boundary-block.transition{border-color:#d2a9ff;background:#654285}.boundary-dialog fieldset:disabled{opacity:.5}.boundary-dialog fieldset label{min-width:0}.boundary-dialog select{max-width:100%}
+.boundary-trim-inputs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.boundary-trim-inputs label{display:flex;flex:1;flex-direction:column;gap:4px;min-width:110px;font-size:12px;color:var(--muted)}.boundary-trim-inputs input{width:100%}.boundary-dialog .boundary-transition input{width:100px}.boundary-transition output{font:12px Consolas,monospace;align-self:center;color:#d1bced}.boundary-view-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}.boundary-view-tools button{padding:4px 9px;font-size:12px;min-height:30px}.boundary-view-tools output{margin-left:auto;font:12px Consolas,monospace}.boundary-timeline{position:relative;margin-top:8px;touch-action:none;overflow:hidden;border:1px solid var(--line);border-radius:4px}.boundary-timeline #boundaryOverview{width:100%;height:128px;margin:0;border:0;border-radius:0;cursor:crosshair}.boundary-trim-handle{position:absolute;transform:translateX(-50%);width:16px;height:23px;min-width:0;padding:0;border:1px solid #b3efda;border-radius:2px;background:#243c33;color:#c8ffeb;font:700 16px Consolas,monospace;cursor:ew-resize;touch-action:none;z-index:2}.boundary-trim-handle:focus-visible{outline-offset:-2px}.boundary-dialog .clip-edit-stage{height:220px}.boundary-block.transition{border-color:#60ceff;background:#096397;color:#fff}
+#clearTimeline{margin-left:4px}
+#clearTimeline:enabled:hover,#clearApply{border-color:#fc998e;color:#ffbeb5;background:#482928}
+#clearApply:hover{background:#653432}
+#clearDescription{line-height:1.65}.boundary-dialog fieldset:disabled{opacity:.5}.boundary-dialog fieldset label{min-width:0}.boundary-dialog select{max-width:100%}
 @media(min-height:1000px){.preview-section{padding-top:16px;padding-bottom:16px}.preview-stage{height:340px}}
 @media(max-width:1000px){.workspace-top{grid-template-columns:minmax(0,var(--preview-ratio)) 8px minmax(0,1fr)}.asset-thumbnail{width:50px}.timecode{font-size:.875rem}.transport{gap:6px}.transport .icon-button{width:40px}.timeline-toolbar .zoom-tools input{width:80px}}
 @media(max-width:720px){.workspace-top{display:flex;flex-direction:column;padding:0 12px}.panel-divider{display:none}.preview-section{padding:12px 0}.preview-stage{height:240px}.asset-panel{height:275px;padding:4px 0 14px}.asset-thumbnail{width:70px}.asset-heading,.asset-actions,.asset-filters{margin-bottom:7px}.asset-panel .asset-heading h2{font-size:1rem}.project-bar{padding:9px 14px;flex-wrap:wrap;gap:5px 12px}.app-header nav{display:flex}.app-header nav button{flex:1}.clip-inspector{padding:10px 12px;gap:8px}.clip-inspector input{width:110px}.timeline-legend{padding:8px 12px}#exportMode{margin-left:0}.edit-tools{flex-wrap:wrap}.timeline-toolbar .zoom-tools{width:100%}.timeline-toolbar .zoom-tools input{flex:1}.preview-heading{font-size:12px}.timeline-content{margin-left:8px}}
@@ -113,6 +117,35 @@ button.preview-empty{border:0;border-radius:0;background:transparent;color:var(-
 #clipDialog{width:min(1280px,calc(100% - 32px))}.clip-color-workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:stretch}.clip-color-panel{border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px}.clip-color-panel h3{margin:0;font-size:14px}.clip-color-control{display:grid;grid-template-columns:88px minmax(0,1fr) 58px;gap:6px;align-items:center;min-height:30px;font-size:12px}.clip-color-control input{width:100%;min-width:0;padding:4px;font-size:12px;accent-color:var(--accent)}.clip-color-control input[type=range]{padding:0}.clip-color-control input[type=checkbox]{width:16px;height:16px;justify-self:start}
 .clip-color-footer{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:auto;flex-wrap:wrap;font-size:12px}
 .clip-color-footer button{font-size:12px;padding:5px 8px}
+.clip-look-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.clip-look-tabs button{border:0;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;font-size:12px;padding:5px 14px;color:var(--muted)}
+.clip-look-tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);background:#233630}
+#clipEffectsTab.has-effects::after{content:"";display:inline-block;background:#f4c979;width:6px;height:6px;border-radius:50%;margin-left:7px;vertical-align:middle}
+#clipColorPane,#clipEffectsPane{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+#clipEffectsPane{font-size:12px}
+#clipEffectControls{max-height:clamp(308px,42vh,440px);overflow:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:#596371 transparent}
+#clipEffectsPane :is(input,button,select){font-size:12px;padding:2px 5px;min-width:0;line-height:1.3;height:23px}
+#clipEffectsPane :is(input,select){width:100%;accent-color:var(--accent);font-variant-numeric:tabular-nums}
+#clipEffectsPane input[type=range]{padding:0;margin:0;cursor:pointer}
+.fx-heading{display:grid;align-items:center;grid-template-columns:90px 1fr;gap:6px;padding:3px 0}
+.fx-heading label,.fx-heading select{font-weight:600}
+.fx-track{border-bottom:1px solid var(--line)}
+.fx-edge{display:flex;align-items:center;gap:6px;margin:0 0 2px;color:var(--muted)}
+#clipEffectsPane .fx-edge button{flex:0 0 40px;color:var(--accent);padding:2px}
+#clipEffectsPane .fx-edge>input[type=number]{width:62px;flex-shrink:0}
+.fx-duration{display:flex;gap:4px;align-items:center;flex:0 0 76px}
+#fxCameraGrid{display:grid;grid-template-columns:90px 1fr 1fr;gap:2px 6px;align-items:center;color:var(--muted);margin-bottom:2px}
+#fxCameraGrid button{color:var(--accent)}
+#fx-ease{grid-column:2/-1}
+.fx-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:4px}
+#fxTiming.shortened{color:#ffce81}
+.clip-fx{position:absolute;z-index:3;bottom:3px;right:9px;pointer-events:none;background:#342913;color:#ffdb89;font:700 10px/1.3 system-ui;padding:1px 4px;border-radius:3px}
+.fx-band{position:absolute;pointer-events:none;height:3px;background:#f4c979;top:0}
+.fx-soft{background:#c3a3ff;top:3px}
+.fx-saturation{background:#69dded;top:auto;bottom:3px}
+.fx-camera{background:var(--accent);top:auto;bottom:0}
+.fx-track:nth-child(1) label{color:#f4c979}.fx-track:nth-child(2) label{color:#c3a3ff}.fx-track:nth-child(3) label{color:#69dded}
+#clipEffectControls>.fx-heading label{color:var(--accent)}
 .temperature-meter{display:flex;align-items:baseline;gap:7px;color:var(--muted);cursor:help}
 #estimatedTemperature{font-variant-numeric:tabular-nums;color:var(--accent);font-size:13px;font-weight:600}
 #estimatedTemperature{min-width:4ch;text-align:right}

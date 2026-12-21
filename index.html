@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MV Clip Studio Web</title>
-  <link rel="stylesheet" href="style.css?v=1.1.1">
+  <link rel="stylesheet" href="style.css?v=1.2.0">
 </head>
 <body>
   <header class="app-header">
@@ -18,7 +18,7 @@
     </nav>
   </header>
   <main>
-    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.1.1</span></div>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.2.0</span></div>
     <div class="workspace-top" id="workspaceTop">
     <section class="preview-section" id="previewSection" aria-label="Preview">
       <div id="previewStage" class="preview-stage">
@@ -167,6 +167,7 @@
           <button id="preferClip" data-i18n="preferClip" disabled></button>
           <button id="editClip" data-i18n="detailOpen" disabled></button>
           <button id="alignTimestamp" data-i18n="alignTimestamp" data-title="alignTimestampHelp" hidden></button>
+          <button id="clearTimeline" data-i18n="clearTimeline" data-title="clearTimelineHelp" aria-haspopup="dialog" disabled></button>
         </div>
         <div class="zoom-tools">
           <button id="zoomOut" class="icon-button" data-title="zoomOut">−</button>
@@ -214,6 +215,14 @@
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
   </main>
   <dialog id="expandedPreview" data-label="expandedPreview"></dialog>
+  <dialog id="clearDialog" aria-labelledby="clearTitle" aria-describedby="clearDescription">
+    <h2 id="clearTitle" data-i18n="clearTitle"></h2>
+    <p id="clearDescription" data-i18n="clearDescription"></p>
+    <div class="dialog-actions">
+      <button id="clearCancel" data-i18n="detailCancel" autofocus></button>
+      <button id="clearApply" data-i18n="clearApply"></button>
+    </div>
+  </dialog>
   <input id="relinkFile" type="file" accept=".mp4,.png,.jpg,.jpeg,.webp,.bmp,.wav,.mp3" hidden>
   <dialog id="cutDialog" aria-labelledby="cutTitle">
     <div class="cut-heading"><h2 id="cutTitle" data-i18n="cutTitle"></h2>
@@ -245,7 +254,12 @@
         <button id="clipCaptureFrame" type="button" class="icon-button" data-title="clipCaptureFrame" disabled></button>
       </div>
     </div>
-    <section class="clip-color-panel" aria-labelledby="clipColorTitle"><h3 id="clipColorTitle" data-i18n="colorTitle" hidden></h3><div id="clipColorControls"></div>
+    <section class="clip-color-panel" aria-labelledby="clipEditTitle">
+      <div class="clip-look-tabs" role="tablist" data-label="clipLook">
+        <button id="clipColorTab" role="tab" aria-controls="clipColorPane" aria-selected="true" data-i18n="colorTitle"></button>
+        <button id="clipEffectsTab" role="tab" aria-controls="clipEffectsPane" aria-selected="false" tabindex="-1" data-i18n="effectsTitle"></button>
+      </div>
+      <div id="clipColorPane" role="tabpanel" aria-labelledby="clipColorTab"><h3 id="clipColorTitle" data-i18n="colorTitle" hidden></h3><div id="clipColorControls"></div>
       <div class="clip-color-footer">
         <div class="temperature-meter" data-title="estimateHelp"><span data-i18n="estimatedTemperature"></span><span id="estimatedTemperature" aria-live="off">—</span></div>
         <div class="temperature-modes">
@@ -253,6 +267,11 @@
           <button id="temperaturePick" data-title="temperaturePickHelp" data-label="temperaturePick" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 3-3a3 3 0 0 1 4 4l-3 3m-7-6 9 9M12 6 4 14l-1 6 6-1 8-8"/></svg></button>
         </div>
         <button id="clipColorReset" data-i18n="colorReset" data-title="colorResetHelp"></button>
+      </div>
+      </div>
+      <div id="clipEffectsPane" role="tabpanel" aria-labelledby="clipEffectsTab" hidden>
+        <div id="clipEffectControls"></div>
+        <div class="fx-footer"><span id="fxTiming" class="muted"></span><button id="fxReset" data-i18n="fxReset"></button></div>
       </div>
     </section></div>
     <section class="clip-time-panel" aria-labelledby="clipTimeTitle">
@@ -276,7 +295,7 @@
           <div id="clipTimeWaveLane" class="clip-time-wave-lane" data-title="detailRangeHelp"><canvas id="clipTimeWave" data-label="detailWaveform"></canvas><div id="clipWaveSilence" class="clip-wave-silence" hidden></div><span id="clipTimeWaveMessage"></span></div>
           <div class="clip-time-video-lane"><div id="clipTimeContext" aria-hidden="true"></div><div id="clipTimeOriginal" class="clip-time-original" hidden></div>
             <div id="clipTimeBlock" class="clip-time-block" tabindex="0" role="slider" data-label="clipPosition" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-              <span id="clipTimeTrimIn" class="clip-time-trim head"></span><span id="clipTimeTrimOut" class="clip-time-trim tail"></span><span id="clipTimeCovered"></span><strong id="clipTimeName"></strong><small id="clipTimePosition"></small>
+              <span id="clipTimeTrimIn" class="clip-time-trim head"></span><span id="clipTimeTrimOut" class="clip-time-trim tail"></span><span id="clipTimeCovered"></span><span id="clipTimeEffects" aria-hidden="true"></span><strong id="clipTimeName"></strong><small id="clipTimePosition"></small>
             </div>
             <button id="clipTrimIn" class="boundary-trim-handle clip-trim-handle" data-clip-trim="in" data-title="clipTrimInHelp" aria-label="Trim start">[</button>
             <button id="clipTrimOut" class="boundary-trim-handle clip-trim-handle" data-clip-trim="out" data-title="clipTrimOutHelp" aria-label="Trim end">]</button>
@@ -364,7 +383,7 @@
     <div class="dialog-actions"><button id="cancel" data-i18n="cancel"></button><a id="download" class="button primary" hidden data-i18n="download"></a><button id="closeDialog" data-i18n="close" hidden></button></div>
   </dialog>
   <script src="vendor/browser-media-io.js"></script>
-  <script src="i18n.js?v=1.1.1"></script><script src="ui.js?v=1.1.1"></script><script src="model.js?v=1.1.1"></script><script src="project.js?v=1.1.1"></script><script src="workflow.js?v=1.1.1"></script><script src="recent-folder.js?v=1.1.1"></script><script src="timed-placement.js?v=1.1.1"></script><script src="frames.js?v=1.1.1"></script><script src="media.js?v=1.1.1"></script>
-  <script src="color-mask.js?v=1.1.1"></script><script src="color.js?v=1.1.1"></script><script src="temperature.js?v=1.1.1"></script><script src="preview.js?v=1.1.1"></script><script src="timeline.js?v=1.1.1"></script><script src="clip-timeline.js?v=1.1.1"></script><script src="clip-editor.js?v=1.1.1"></script><script src="boundary-timeline.js?v=1.1.1"></script><script src="boundary-editor.js?v=1.1.1"></script><script src="audio-editor.js?v=1.1.1"></script><script src="output-panel.js?v=1.1.1"></script><script src="title-panel.js?v=1.1.1"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.1.1"></script><script src="upscale.js?v=1.1.1"></script><script src="app.js?v=1.1.1"></script>
+  <script src="i18n.js?v=1.2.0"></script><script src="ui.js?v=1.2.0"></script><script src="model.js?v=1.2.0"></script><script src="project.js?v=1.2.0"></script><script src="workflow.js?v=1.2.0"></script><script src="recent-folder.js?v=1.2.0"></script><script src="timed-placement.js?v=1.2.0"></script><script src="frames.js?v=1.2.0"></script><script src="media.js?v=1.2.0"></script>
+  <script src="color-mask.js?v=1.2.0"></script><script src="color.js?v=1.2.0"></script><script src="temperature.js?v=1.2.0"></script><script src="preview.js?v=1.2.0"></script><script src="timeline.js?v=1.2.0"></script><script src="clip-timeline.js?v=1.2.0"></script><script src="clip-effects.js?v=1.2.0"></script><script src="clip-editor.js?v=1.2.0"></script><script src="boundary-timeline.js?v=1.2.0"></script><script src="boundary-editor.js?v=1.2.0"></script><script src="audio-editor.js?v=1.2.0"></script><script src="output-panel.js?v=1.2.0"></script><script src="title-panel.js?v=1.2.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.2.0"></script><script src="upscale.js?v=1.2.0"></script><script src="app.js?v=1.2.0"></script>
 </body>
 </html>

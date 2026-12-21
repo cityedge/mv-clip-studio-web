@@ -1,8 +1,10 @@
 # MV Clip Studio Web User Manual
 
-For **1.1.1**
+For **1.2.0**
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
+
+**Changes since v1.1.1** — Chapter 5 covers saved filters and new upscale flags. Chapter 6 explains how to clear the timeline. Chapter 7 introduces clip effects. Chapter 8 covers blue transition markers and Ctrl+click. Read the backup steps in chapter 4 before using effects, as earlier versions cannot open projects saved with them.
 
 ## 1. What this app does
 
@@ -21,7 +23,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.1.1/MV_Clip_Studio_Web_v1.1.1.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.2.0/MV_Clip_Studio_Web_v1.2.0.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -67,7 +69,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Screenshots show v1.1.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.2.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -84,7 +86,7 @@ Files immediately inside `thumbnails`, `progress` and `stems` are ignored, regar
 | Path | Contents |
 | --- | --- |
 | `project.json` | Read-only Prep plan, including when stored in a subfolder |
-| `mv-clip-project.json` | Current edit at the selected root, including placements, trims, colors, boundaries, audio offsets and output settings |
+| `mv-clip-project.json` | Current edit at the selected root, including placements, trims, colors, effects, boundaries, audio offsets and output settings |
 | `_mv-clip-studio/project.previous.json` | One previous valid save, replaced as saving continues |
 | `snapshots/` | PNGs captured with the camera, available under Image |
 | `exports/mv-clip-studio/` | Exported and upscaled MP4 files |
@@ -120,13 +122,15 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This restores one previous edit only. It cannot recover lost media or the Prep plan. The editor saves format 8. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This restores one previous edit only. It cannot recover lost media or the Prep plan. The editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
 The preview is at the upper left. Assets, Title, Output and Upscale share the upper-right pane. Drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
 
-Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. Each time you open a folder, the editor enables **Upscaled** and disables **Video** if it finds any usable upscaled video. Otherwise it enables **Video** and disables **Upscaled**. **Refresh** keeps your filter choices. Image starts off and Audio starts on.
+Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. The editor automatically saves all four choices per project. They survive **Refresh** and reopening the folder, even if you turn all four off.
+
+With no saved selection, **Image** starts off and **Audio** starts on. The editor selects **Upscaled** if it finds any usable upscaled video. Otherwise it selects **Video**. If you add upscaled clips later, turn on **Upscaled** to see them.
 
 ### Checking cuts and takes
 
@@ -136,7 +140,7 @@ Click the main cut count at the top to review the ID, section, label, planned ti
 
 Select **Unplaced main cuts only** to see cuts without a usable placement. **No video** means no usable file was found. **Unplaced** means a take is available. Cut-ins do not count toward the main total. Click Refresh after adding videos or changing the Prep plan. Existing positions are preserved.
 
-**Upscaled** shows MP4 files whose names contain `UP_FHD` or `UP_WQHD`, regardless of case. Folder names and resolution do not affect this filter. **Video** shows all other MP4 files.
+**Upscaled** shows MP4 files whose names contain `UP_FHD`, `UP_FHD2`, `UP_720P` or `UP_WQHD`, regardless of case. Folder names and resolution do not affect this filter. **Video** shows all other MP4 files.
 
 To prioritize upscaled takes, run **Auto-place all** with only **Upscaled** enabled for video. Then enable **Video** too and run **Auto-place all** again to fill missing main cuts with regular takes. Existing placements stay in place.
 
@@ -183,7 +187,7 @@ The title stays visible over transitions and black frames, in main preview snaps
 
 ### Capture a still from the preview
 
-Click the camera below the playback controls to save the displayed frame as a PNG. Capture while playing or pause and step to the exact frame. Timeline snapshots include color adjustments and transitions at project resolution. A source preview uses the original media dimensions.
+Click the camera below the playback controls to save the displayed frame as a PNG. Capture while playing or pause and step to the exact frame. Timeline snapshots include color adjustments, effects and transitions at project resolution. A source preview uses the original media dimensions.
 
 The PNG goes into `snapshots/` in the folder you opened. Repeated captures at the same time get numbered filenames. The editor enables Image and shows the new still in the media list. Drag it onto the timeline when needed. Capturing leaves existing edits unchanged.
 
@@ -219,6 +223,10 @@ Drag a block to move it. A drop that would overlap three full clip blocks is rej
 
 Deleting a placement leaves its source file intact. Multiple placements of one asset have independent settings. To exchange positions, enable **Swap** and drag a clip onto another. Turn **Swap** off to resume moving clips normally.
 
+**To start the timeline over**, click **Clear timeline** in the timeline toolbar and confirm. This removes all video, image and soundtrack placements, clip adjustments, audition ranges and boundary settings. Audio timing and sync return to zero and the export range resets to the full timeline. Your assets, source files, exported videos, title, resolution settings and quality settings are kept.
+
+Undo restores the previous edit in one step. Do this before refreshing assets or reopening the folder, as either clears the history. To place clips again, check the asset filters and click **Auto-place all**.
+
 ### Full extent, trimming and visibility
 
 A block represents the full source extent. Drag an edge handle to trim the head or tail while keeping that extent visible. Diagonal stripes mean manually trimmed; dots mean hidden by another clip. Moving or trimming does not ripple other clips automatically.
@@ -239,25 +247,25 @@ Select a clip with a filename timestamp or a planned main cut time to show **Ali
 
 ### Lip-sync adjustment
 
-Double-click a clip to open the dialog. The selected clip preview is on the left, color controls on the right, and the soundtrack waveform and placement below. Neighboring clips appear faintly with trimmed and hidden portions.
+Double-click a clip to open the dialog. The selected clip preview is on the left, Color and Effects tabs on the right, and the soundtrack waveform and placement below. Neighboring clips appear faintly with trimmed and hidden portions.
 
 ![Clip adjustments. The yellow I and O marks set the audition range. The handles on the video block control trimming. Color controls are at the upper right.](screens/adjust.en.png)
 
-The timeline toolbar groups **Prefer this clip**, **Clip adjustments & settings**, and **Align to timestamp** to the right of Swap. The adjustments button opens the same dialog.
+The timeline toolbar groups **Prefer this clip**, **Clip adjustments & settings**, **Align to timestamp**, and **Clear timeline** to the right of Swap. The adjustments button opens the same dialog.
 
 This dialog auditions the **selected full clip**, regardless of trims or occlusion by other clips. Use the main or boundary preview to check the final composition.
 
 The audition start and end appear beside **Waveform and clip**. Click or drag on the ruler to seek. The end button pauses on the last frame of the full clip. If you set a custom audition range, it pauses on the last frame of that range.
 
-The **camera** saves the displayed frame with pending color adjustments as a project-resolution PNG in `snapshots/`. The still remains in the media list even if you cancel the edits. Use the main preview to capture transitions.
+The **camera** saves the displayed frame with pending color adjustments and effects as a project-resolution PNG in `snapshots/`. The still remains in the media list even if you cancel the edits. Use the main preview to capture transitions.
 
 The dialog and main timeline share a playhead. Seeking, stepping and playback move both. Closing with **Apply**, **Cancel** or **Escape** keeps the last position, up to the end of the MV. Crossing into another clip’s visible interval keeps the current clip open for editing.
 
 Drag the clip over the waveform, edit its start time or use the one/five-frame placement adjustments. These move the full pre-trim start position. The frame buttons beside the preview move the playhead instead.
 
-Drag the [ ] anchors in the video row to trim the head or tail. With an anchor focused, Left/Right adjusts that trim edge by one frame, or five with Shift. The full video origin stays fixed; stripes show removed portions. For still images, the anchors change the displayed interval and duration. Escape during dragging cancels just that drag. Apply commits position, trims and color together as one undoable edit.
+Drag the [ ] anchors in the video row to trim the head or tail. With an anchor focused, Left/Right adjusts that trim edge by one frame, or five with Shift. The full video origin stays fixed; stripes show removed portions. For still images, the anchors change the displayed interval and duration. Escape during dragging cancels just that drag. Apply commits position, trims, color and effects together as one undoable edit.
 
-**Apply & previous** and **Apply & next** commit position, trims and color. They use the playhead position at the moment you press the button and follow the same order as the main timeline. In A → B → A, seek from the second appearance of A back to the first and press **Apply & next** to open B. Playback stops where the destination clip becomes visible. A button is disabled when there is no destination or an edit is invalid, such as a three-way overlap.
+**Apply & previous** and **Apply & next** commit position, trims, color and effects. They use the playhead position at the moment you press the button and follow the same order as the main timeline. In A → B → A, seek from the second appearance of A back to the first and press **Apply & next** to open B. Playback stops where the destination clip becomes visible. A button is disabled when there is no destination or an edit is invalid, such as a three-way overlap.
 
 **Cancel** discards only the current clip’s pending edits. After closing the dialog, use Undo to reverse earlier changes one at a time. Moving without making changes adds no undo step.
 
@@ -294,7 +302,29 @@ This version cannot open edits containing the old Monochrome setting (`color.mon
 
 Settings belong to a placement, not the source file. Reset returns them to neutral. They affect timeline preview, boundaries, held frames, transitions and exported MP4. Original-asset audition remains unprocessed.
 
+### Animate a clip
+
+![C002 fades in from black over 12 frames, restores color from monochrome and zooms from 100% to 115%.](screens/effects.en.png)
+
+Open **Effects** in the upper right of **Clip adjustments & settings**. You can combine effects on videos and still images. For a slow reveal, set Brightness to Start, enter −100 and 24 frames, then select Zoom in. At 24 fps the picture fades in from black over one second while the zoom continues throughout the clip.
+
+| Control | Values and examples |
+|---|---|
+| Brightness | −100 gives black, 0 shows the graded image and +100 gives white. Choose End and −100 to fade to black |
+| Soft focus | 0 disables blur, 100 gives maximum blur. Choose Start and 100 to bring the picture into focus |
+| Saturation | −100 gives monochrome, 0 retains the original saturation and +100 gives maximum saturation. Choose Full clip and go from −100 to 0 to gradually restore color |
+| Camera | Zoom in or out, pan in four directions or choose Custom. Set zoom (100–400%) and X/Y positions for each end |
+
+Start blends from the starting value to normal. End blends from normal to the ending value. Start + end combines both. Normal soft focus and saturation come from the Color tab. Full clip goes directly from the start to the end value.
+
+- Click **Start** or **End** to check the first or last frame after trimming. Each end defaults to 12 frames. Short clips compress the durations proportionally. Extending the clip restores the requested lengths.
+- Pan moves the crop. X runs from left to right and Y from top to bottom over the available travel. Both range from 0 to 100%, with 50% at the center. Increase zoom if there is no room to pan. Smooth slows down at both ends. Linear changes values at a constant rate.
+- Colored strips on the clip show the effect intervals. Animation continues behind cut-ins. Transitions combine the two processed clips. Trimmed handles and held frames use the nearest endpoint values. Titles remain visible during fades.
+- Click **Apply** to commit the edit. Affected clips show **FX** on the timeline. **Reset effects** clears animation on this placement and preserves its Color settings.
+
 ## 8. Boundary editing
+
+**Ctrl+click a blue boundary** (Command+click on Mac) to remove any transition. Ctrl+click a boundary without a transition to add an 8-frame fade. For example, Ctrl+click the same boundary twice to replace a 12-frame wipe with an 8-frame fade. Each click is a separate undo step. Click normally to choose the type or duration.
 
 Click a boundary block between the video and audio tracks. Inspect both clips, their trims, the gap/cut/overlap and the visible side. Trim either side here as well; changing from an overlap into a gap updates the mode and available settings.
 
@@ -370,7 +400,7 @@ Contain fits the entire source with black bars. Cover fills the canvas and crops
 | VBR/CBR | Specify a target in Mbps; availability depends on the encoder |
 | Audio | AAC 128/192/256/320 kbps; default 192 kbps |
 
-Visible titles, color, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video data.
+Visible titles, color, effects, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video data.
 
 The selected soundtrack is positioned, cut to the export interval and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the output duration; frame and AAC packet boundaries can cause a small difference at the end.
 

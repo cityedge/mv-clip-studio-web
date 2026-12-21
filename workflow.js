@@ -59,6 +59,12 @@
     if(previousId&&previousId!==prep.id)throw Error('PREP_CHANGED');
     return prep;
   }
+  // The filter accepts flags anywhere in a filename. Workflow labels use the slot after the take.
+  const upscaleFlag=/UP_(FHD2|FHD|720P|WQHD)/i;
+  const upscalePrefix=new RegExp('^'+upscaleFlag.source+'_','i');
+  function assetFilterType(source){
+    return source.kind==='video'&&upscaleFlag.test(source.name)?'upscaled':source.kind;
+  }
   function bind(source,prep){
     if(source.kind!=='video')return source;
     // IDs may themselves contain "_T01_". Only accept an unambiguous match.
@@ -71,7 +77,8 @@
     if(matches.length===1&&matches[0].cut){
       const {cut,take,suffix}=matches[0];
       source.cut=cut;source.take=take;
-      source.variant=[take,/^UP_(FHD|WQHD)_/i.exec(suffix)?.[1],/^(?:UP_(?:FHD|WQHD)_)?[^_]+_FIX_/i.test(suffix)?'FIX':''].filter(Boolean).join(' ');
+      const up=upscalePrefix.exec(suffix),generated=up?suffix.slice(up[0].length):suffix;
+      source.variant=[take,up?.[1].toUpperCase(),/^[^_]+_FIX_/i.test(generated)?'FIX':''].filter(Boolean).join(' ');
     }
     return source;
   }
@@ -89,5 +96,5 @@
     const main=[...rows.values()].filter(row=>row.cut.kind==='main');
     return {rows,main:main.length,remaining:main.filter(row=>!row.placed.length).length};
   }
-  root.MVWorkflow={read,parse,bind,report};
+  root.MVWorkflow={read,parse,bind,report,assetFilterType};
 })(globalThis);

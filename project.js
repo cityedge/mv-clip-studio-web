@@ -10,10 +10,14 @@
   }
   function parse(text){
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
-    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
     if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
     if(data.prepId!==undefined&&(typeof data.prepId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(data.prepId)))throw Error('INVALID_PROJECT');
-    for(const p of data.timeline.placements){root.MVModel.validateColor(p.color);if(data.version<6&&p.color!==undefined)throw Error('INVALID_PROJECT');}
+    for(const p of data.timeline.placements){
+      root.MVModel.validateColor(p.color);
+      root.MVModel.validateEffects(p.effects);
+      if(data.version<6&&p.color!==undefined||data.version<9&&p.effects!==undefined)throw Error('INVALID_PROJECT');
+    }
     if(data.version<6&&data.timeline.boundaryRules?.some(r=>r.fill==='black'))throw Error('INVALID_PROJECT');
     if(data.version<7&&(data.timeline.placements.some(p=>['brightness','contrast','flip_horizontal'].some(k=>p.color?.[k]!==undefined))||data.timeline.transitions?.some(r=>!['fade','wipe'].includes(r.type))))throw Error('INVALID_PROJECT');
     if(data.version>=5)root.MVModel.validateSettings(data.timeline);
@@ -92,7 +96,9 @@
       const task=this.queue.catch(()=>{}).then(()=>this.write(state));this.queue=task;return task;
     }
     async write(snapshot){
-      const data={...snapshot,format:FORMAT,version:8,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
+      // Older editors must not silently export a project without its animated effects.
+      const version=snapshot.timeline.placements.some(p=>p.effects)?9:8;
+      const data={...snapshot,format:FORMAT,version,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
       const text=JSON.stringify(data,null,2)+'\n';parse(text);
       const current=await this.readText();
       if(current!==this.lastText&&!(this.createdManifest&&this.lastText===null&&current===''))throw Error('PROJECT_CONFLICT');

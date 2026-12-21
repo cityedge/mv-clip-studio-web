@@ -3,7 +3,7 @@
   'use strict';
   const gcd = (a,b) => b ? gcd(b,a%b) : a;
   const integer = n => Number.isSafeInteger(n);
-  const clone = items => items.map(p => ({...p,...(p.color?{color:{...p.color}}:{})}));
+  const clone = items => items.map(p => ({...p,...(p.color?{color:{...p.color}}:{}),...(p.effects?{effects:structuredClone(p.effects)}:{})}));
   const colorLimits=Object.freeze({
     saturation:[-100,100],sepia:[0,100],soft:[0,100],temperature:[-150,150],
     vignette:[0,100],brightness:[-100,100],gamma:[-100,100],contrast:[-100,100],flip_horizontal:[0,1]
@@ -11,6 +11,73 @@
   function validateColor(color){
     if(color===undefined)return;
     if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!Object.hasOwn(colorLimits,k)||!integer(v)||v<colorLimits[k][0]||v>colorLimits[k][1]))throw Error('INVALID_COLOR');
+  }
+  const effectKeys=['brightness','soft','saturation'];
+  const cameraLimits={zoom:[100,400],x:[0,100],y:[0,100]};
+  const maxEffectFrames=9999;
+  function validateEffects(effects){
+    if(effects===undefined)return;
+    const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+    const within=(n,min,max)=>integer(n)&&min<=n&&n<=max;
+    const invalid=()=>{throw Error('INVALID_EFFECTS');};
+    if(!object(effects)||!Object.keys(effects).length)invalid();
+    for(const [key,e] of Object.entries(effects)){
+      if(!object(e))invalid();
+      if(key==='camera'){
+        if(!['linear','smooth'].includes(e.ease)||Object.keys(e).length!==7)invalid();
+        for(const [k,limits] of Object.entries(cameraLimits)){
+          if(!within(e[k+'Start'],...limits)||!within(e[k+'End'],...limits))invalid();
+        }
+      }else{
+        if(!effectKeys.includes(key)||!['in','out','both','full'].includes(e.mode)||Object.keys(e).length!==5||
+          !within(e.start,...colorLimits[key])||!within(e.end,...colorLimits[key])||
+          !within(e.inFrames,1,maxEffectFrames)||!within(e.outFrames,1,maxEffectFrames))invalid();
+      }
+    }
+  }
+  // The endpoints are visible frames, not the exclusive end of the placement.
+  // Use project frames for durations even when exporting at a different rate.
+  function effectWindow(model,p){
+    const fps=model.fps,start=p.startTick/model.timeScale,end=(p.startTick+p.durationTick)/model.timeScale;
+    const first=rate=>Math.ceil(start*rate-1e-8)/rate,last=rate=>(Math.ceil(end*rate-1e-8)-1)/rate;
+    const from=Math.max(first(fps),first(model.outputFps)),to=Math.min(last(fps),last(model.outputFps));
+    return {from,to:Math.max(from,to),span:Math.max(0,(to-from)*fps)};
+  }
+  function effectLengths(e,span){
+    const head=e.mode==='out'?0:e.inFrames,tail=e.mode==='in'?0:e.outFrames;
+    const scale=Math.min(1,span/(head+tail));
+    return {head:head*scale,tail:tail*scale};
+  }
+  function effectsAt(model,p,time){
+    if(!p.effects)return null;
+    const {from,span}=effectWindow(model,p),frame=Math.max(0,Math.min(span,(time-from)*model.fps));
+    const progress=span?frame/span:0,mix=(a,b,x)=>a+(b-a)*x;
+    const color={...p.color},result={color,fade:0};
+    for(const key of effectKeys){
+      const e=p.effects[key];if(!e)continue;
+      // Brightness fades blend the graded picture with solid black or white.
+      const normal=key==='brightness'?0:color[key]||0;
+      let value=normal;
+      if(e.mode==='full')value=mix(e.start,e.end,progress);
+      else if(!span)value=e.mode==='out'?e.end:e.start;
+      else{
+        const {head,tail}=effectLengths(e,span);
+        if(head&&frame<head)value=mix(e.start,normal,frame/head);
+        else if(tail&&span-frame<tail)value=mix(e.end,normal,(span-frame)/tail);
+      }
+      if(key==='brightness')result.fade=value;
+      else{
+        // Sepia is normally applied after saturation. Fade its tint too on the way to monochrome.
+        if(key==='saturation'&&color.sepia&&value<normal)color.sepia*=(100+value)/(100+normal);
+        color[key]=value;
+      }
+    }
+    const c=p.effects.camera;
+    if(c){
+      const t=c.ease==='smooth'?progress*progress*(3-2*progress):progress;
+      result.camera={zoom:mix(c.zoomStart,c.zoomEnd,t),x:mix(c.xStart,c.xEnd,t),y:mix(c.yStart,c.yEnd,t)};
+    }
+    return result;
   }
   const defaultOutput=()=>({width:896,height:512});
   const validSize=size=>size&&[size.width,size.height].every(n=>integer(n)&&n>=2&&n<=16384&&n%2===0);
@@ -145,6 +212,7 @@
         if(!s||s.kind==='audio'||typeof p.id!=='string'||!/^[\w-]{1,120}$/.test(p.id)||ids.has(p.id)||!integer(p.startTick)||!integer(p.durationTick)||!integer(p.sourceInTick)||!integer(p.sourceOutTick)||!integer(p.priority)||p.framing!==undefined&&!['contain','cover'].includes(p.framing))throw Error('INVALID_PROJECT');
         ids.add(p.id);
         validateColor(p.color);
+        validateEffects(p.effects);
         if(s.kind!=='image'&&this.timeScale%s.timeScale!==0||p.startTick<0||p.sourceInTick<s.inTick||(s.kind!=='image'&&p.sourceOutTick>s.outTick)||p.sourceOutTick<=p.sourceInTick||p.durationTick<=0||p.durationTick!==this.sourceTicks(s,p.sourceOutTick-p.sourceInTick)||!integer(this.fullEnd(p)))throw Error('INVALID_PROJECT');
         events.push([Math.max(0,this.fullStart(p)),1],[this.fullEnd(p),-1]);
       }
@@ -220,6 +288,12 @@
     edit(id,kind,value) { this.commit(this.candidate(id,kind,value)); }
     move(id,index) { const items=this.sorted(),target=items[Math.max(0,Math.min(items.length-1,index))];if(target)this.edit(id,'swap',target.id); }
     remove(id) { this.commit(this.placements.filter(p=>p.id!==id)); }
+    clearTimeline(){
+      this.commit([]);
+      this.timeScale=1;
+      this.globalStart=this.audioSync=this.musicDuration=0;
+      this.exportRange=defaultRange();
+    }
     promote(id) { const items=clone(this.placements),p=items.find(p=>p.id===id);if(p){const previous=this.boundaryRules;try{p.priority=Math.max(...items.map(x=>x.priority))+1;this.boundaryRules=this.boundaryRules.filter(r=>r.kind!=='overlap'||r.aId!==id&&r.bId!==id);this.commit(items);}catch(e){this.boundaryRules=previous;throw e;}} }
     rawAt(time,items=this.placements) {
       const tick=time*this.timeScale;
@@ -411,7 +485,7 @@
       return rows;
     }
     exportClips() {
-      this.validate();if(this.hasTitle||this.transitions.length||this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))throw Error('UNSUPPORTED_TIMELINE');let expected=0;
+      this.validate();if(this.hasTitle||this.transitions.length||this.placements.some(p=>p.effects||Object.values(p.color||{}).some(Boolean)))throw Error('UNSUPPORTED_TIMELINE');let expected=0;
       return [...this.placements].sort((a,b)=>a.startTick-b.startTick).map(p=>{
         const s=this.sources.get(p.sourceId);
         if(!s.file||s.missing||s.error)throw Error('MISSING_MEDIA');
@@ -423,6 +497,7 @@
       if(this.encoding.mode==='render')return 'reasonForced';
       if(this.hasTitle)return 'reasonTitle';
       const range=this.exportWindow;if(range.start!==0||Math.abs(range.end-this.videoDuration)>1e-8)return this.exportRange.mode==='custom'?'reasonRange':'reasonTail';
+      if(this.placements.some(p=>p.effects))return 'reasonEffects';
       if(this.placements.some(p=>Object.values(p.color||{}).some(Boolean)))return 'reasonColor';
       if(this.placements.some(p=>{const s=this.sources.get(p.sourceId);return s.kind==='image';}))return 'reasonImage';
       if(this.placements.some(p=>{const s=this.sources.get(p.sourceId);return s.width&&(s.width!==this.outputSize.width||s.height!==this.outputSize.height);}))return 'reasonSize';
@@ -479,5 +554,6 @@
   }
   const timeToPx = (time, pixelsPerSecond) => time * pixelsPerSecond;
   const pxToTime = (px, pixelsPerSecond) => px / pixelsPerSecond;
-  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor, colorLimits, titlePixels, temperatureGain:.003 };
+  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor, colorLimits, titlePixels, temperatureGain:.003,
+    effectKeys,cameraLimits,maxEffectFrames,validateEffects,effectWindow,effectLengths,effectsAt };
 })(globalThis);

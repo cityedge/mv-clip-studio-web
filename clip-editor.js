@@ -10,6 +10,7 @@
       this.preview=new MVPreview(this.view,$('clipPreviewCanvas'),$('clipAudioPlayer'),(value,playing)=>this.onTime(value,playing),key=>{this.playbackError=key;this.status();});
       this.timeline=new MVClipTimeline(this);
       this.meter=new MVTemperature.Meter(this.preview);
+      this.effects=new MVClipEffects(this);
       this.preview.onFrameReadyChange=()=>{
         if(this.preview.displayedTime===null)this.meter.reset();
         this.callbacks.updateCaptureButton();
@@ -70,6 +71,7 @@
       this.id=id;this.source=source;this.music=music;this.originalTick=this.model.fullStart(p);this.originalOrigin=this.originalTick/this.model.timeScale;this.closing=false;
       this.baseState=this.model.snapshot();
       this.colorDraft={...(p.color||{})};
+      this.effects.open(p);
       this.meter.reset();
       const saved=this.callbacks.getAudition(id);
       this.fullLength=source.kind==='image'?p.durationTick/this.model.timeScale:(source.outTick-source.inTick)/source.timeScale;this.customRange=saved?.mode==='fixed';
@@ -140,12 +142,14 @@
     }
     update(items,refresh=true){
       if(refresh&&this.meter.picking)this.meter.mode(false);
-      this.applyDraftColor(items.find(p=>p.id===this.id));
+      const p=items.find(p=>p.id===this.id),s=this.source;
+      this.applyDraftColor(p);this.effects.apply(p);
       this.renderColor();
       this.items=items;this.error=null;this.playbackError=null;
       this.draft=null;
       try{this.draft=this.validateDraft(items);}catch(e){this.error=e.message;}
-      const p=items.find(p=>p.id===this.id),s=this.source;
+      this.preview.painter.effectPlacement=p;
+      this.effects.render();
       this.minimumOrigin=s.kind==='image'?0:-(p.sourceInTick-s.inTick)/s.timeScale;
       $('clipEditPosition').min=String(this.minimumOrigin);
       if(s.kind==='image')this.fullLength=p.durationTick/this.model.timeScale;

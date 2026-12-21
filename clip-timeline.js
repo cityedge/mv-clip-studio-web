@@ -55,6 +55,7 @@
       $('clipTimeName').style.left=textLeft+'px';$('clipTimePosition').style.left=textLeft+'px';
       block.style.backgroundImage=e.source.thumbnail?`url("${e.source.thumbnail}")`:'';
       const p=e.items.find(p=>p.id===e.id),s=e.source;
+      this.drawEffects(p);
       for(const edge of ['in','out']){
         const handle=$('clipTrim'+(edge==='in'?'In':'Out')),at=(p.startTick+(edge==='out'?p.durationTick:0))/e.model.timeScale;
         handle.style.left=this.percent(at)+'%';handle.style.top=block.style.top;
@@ -64,6 +65,26 @@
       $('clipTimeTrimIn').style.width=(s.kind==='image'?0:(p.sourceInTick-s.inTick)/(s.outTick-s.inTick)*100)+'%';$('clipTimeTrimOut').style.width=(s.kind==='image'?0:(s.outTick-p.sourceOutTick)/(s.outTick-s.inTick)*100)+'%';
       const original=$('clipTimeOriginal');this.interval(original,e.originalOrigin,e.originalOrigin+e.fullLength);original.style.top=block.style.top;original.hidden=Math.abs(e.origin-e.originalOrigin)<1/e.model.timeScale;
       $('clipViewLeft').disabled=this.viewStart===0;this.updateTime(e.preview.time);
+    }
+    drawEffects(p){
+      const host=$('clipTimeEffects');host.replaceChildren();
+      if(!p.effects)return;
+      const {model,origin,fullLength}=this.editor;
+      const {span}=MVModel.effectWindow(model,p);
+      const start=p.startTick/model.timeScale-origin,length=p.durationTick/model.timeScale;
+      const band=(key,a,b)=>{
+        const el=document.createElement('span');el.className='fx-band fx-'+key;
+        el.style.left=(start+a*length)/fullLength*100+'%';el.style.width=(b-a)*length/fullLength*100+'%';
+        host.append(el);
+      };
+      for(const [key,e]of Object.entries(p.effects)){
+        if(key==='camera'||e.mode==='full'||!span)band(key,0,1);
+        else{
+          const {head,tail}=MVModel.effectLengths(e,span);
+          if(head)band(key,0,head/span);
+          if(tail)band(key,1-tail/span,1);
+        }
+      }
     }
     drawContext(rows){
       const e=this.editor,m=e.model,segments=m.segments(e.items),host=$('clipTimeContext'),covered=$('clipTimeCovered');host.replaceChildren();covered.replaceChildren();
