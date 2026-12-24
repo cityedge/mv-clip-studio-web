@@ -8,13 +8,19 @@
     if(typeof path!=='string'||!path||path.length>4096||path.includes('\\')||path.includes('\0'))throw Error('INVALID_PROJECT');
     const parts=path.split('/');if(parts.some(p=>!p||p==='.'||p==='..'||p.includes(':')))throw Error('INVALID_PROJECT');return parts;
   }
+  function needsVersion10(t){
+    return Object.keys(t.globalColor??{}).length>0||t.globalEnabled===false||(t.outputZoom??100)!==100||
+      (Array.isArray(t.transitions)&&t.transitions.some(r=>['fade_white','fade_black','center_open'].includes(r?.type)))||
+      t.placements.some(p=>p.skipGlobal!==undefined||p.color?.hue!==undefined||p.color?.soft_fine!==undefined);
+  }
   function parse(text){
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
-    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9,10].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data.version<10&&needsVersion10(data.timeline))throw Error('INVALID_PROJECT');
     if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
     if(data.prepId!==undefined&&(typeof data.prepId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(data.prepId)))throw Error('INVALID_PROJECT');
     for(const p of data.timeline.placements){
-      root.MVModel.validateColor(p.color);
+      root.MVModel.validatePlacementColor(p);
       root.MVModel.validateEffects(p.effects);
       if(data.version<6&&p.color!==undefined||data.version<9&&p.effects!==undefined)throw Error('INVALID_PROJECT');
     }
@@ -96,8 +102,8 @@
       const task=this.queue.catch(()=>{}).then(()=>this.write(state));this.queue=task;return task;
     }
     async write(snapshot){
-      // Older editors must not silently export a project without its animated effects.
-      const version=snapshot.timeline.placements.some(p=>p.effects)?9:8;
+      // Only require a newer editor when it would lose saved adjustments.
+      const version=needsVersion10(snapshot.timeline)?10:snapshot.timeline.placements.some(p=>p.effects)?9:8;
       const data={...snapshot,format:FORMAT,version,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
       const text=JSON.stringify(data,null,2)+'\n';parse(text);
       const current=await this.readText();

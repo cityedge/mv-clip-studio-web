@@ -219,7 +219,53 @@ html:has(#expandedPreview[open]){overflow:hidden}
   #closeExpandedPreview{justify-self:end}
 }
 .side-panel{container-type:inline-size}
-.panel-tabs button{white-space:nowrap}
+.panel-tabs{overflow-x:auto;scrollbar-width:thin}
+#replaceDialog{width:min(850px,95vw);padding:20px;max-height:90dvh}
+#replaceDialog h2{font-size:17px;margin:0 0 14px}
+.replace-options,.replace-options label,.boundary-splice{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.replace-options,.replace-options select,#replaceDialog p{font-size:13px}
+.replace-options label{margin-left:auto}
+#replaceInfo{line-height:1.6}
+#replaceSummary,.matched{color:var(--accent)}
+#replaceList{overflow:auto;max-height:48dvh;border-block:1px solid var(--line);font-size:12px;line-height:1.6;padding-right:6px}
+#replaceList>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;padding:7px 0;overflow-wrap:anywhere}
+#replaceList>div+div{border-top:1px solid var(--line)}
+#replaceList time{color:var(--muted);font-variant-numeric:tabular-nums}
+#replaceList .skipped{color:#ffca86}
+.boundary-splice{font-size:12px;margin:7px 0}
+.boundary-splice button{font-size:12px;padding:5px 9px}
+#spliceBoth{color:var(--accent);border-color:#528372;background:#22332d}
+#spliceNote{flex:1 1 240px;line-height:1.45}
+.panel-tabs button{white-space:nowrap;padding-inline:clamp(6px,2.5cqw,20px)}
+.global-panel{display:flex;flex-direction:column;min-height:0;gap:6px;flex:1}
+.grade-tools,.grade-tools label{display:flex;align-items:center;gap:6px;font-size:12px}
+.grade-tools{flex-wrap:wrap}
+.grade-tools label{margin-right:auto;cursor:pointer}
+.grade-tools input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);margin:0}
+.grade-tools button{font-size:12px;padding:5px 8px}
+.grade-tools button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#263a32}
+.clip-grade-tools{justify-content:space-between}
+.clip-color-control:has(#color-flip_horizontal){grid-template-columns:88px 20px 1fr}
+.clip-color-control label:has(#clipGlobalColor){justify-self:end;display:flex;align-items:center;gap:4px;cursor:pointer}
+#clipGlobalColor{margin:0;accent-color:var(--accent)}
+@media(min-width:1001px) and (max-height:1050px){
+  #clipColorControls .clip-color-control{min-height:25px}
+  #clipColorControls input[type=number]{padding:2px 4px}
+  #clipDialog .clip-color-panel{gap:4px;padding:7px 10px}
+  #clipColorPane{gap:4px}
+}
+#globalControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px 18px;border-block:1px solid var(--line);padding:6px 6px 6px 0}
+#globalControls .clip-color-control{grid-template-columns:70px minmax(0,1fr) 54px;gap:4px}
+#globalControls input[type=range],.zoom-settings input[type=range]{padding:0;margin:0;accent-color:var(--accent);min-width:0}
+#globalControls input[type=number],.zoom-settings input[type=number]{padding:4px;font-size:12px;font-variant-numeric:tabular-nums}
+#globalStatus{font-size:12px;color:var(--muted)}
+#globalStatus.excluded{color:#ffcf8a}
+.zoom-settings{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px;align-items:center}
+.zoom-actions{justify-content:flex-end}
+@container (max-width:490px){
+  #globalControls{grid-template-columns:minmax(0,1fr);gap:2px}
+  #globalControls .clip-color-control{grid-template-columns:92px minmax(0,1fr) 58px}
+}
 #titlePanel{padding:2px 6px 4px 2px;font-size:12px}
 #titleFontPreset{color-scheme:dark;height:30px}
 #titleFont{margin-top:6px}

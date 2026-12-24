@@ -48,25 +48,30 @@
       const next=await this.reader.next();if(!next.done)this.frame=next.value.frame;
       this.lastLocal=local;
     }
-    paint(ctx,width,height,framing='contain',color={},camera){
+    paint(ctx,width,height,framing='contain',color={},camera,master,outputZoom=100){
       ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);
       if(this.frame){
         const s=this.source,ratio=(framing==='cover'?Math.max:Math.min)(width/s.width,height/s.height);
         const baseW=s.width*ratio,baseH=s.height*ratio,zoom=(camera?.zoom??100)/100;
-        const w=baseW*zoom,h=baseH*zoom;
+        const scale=outputZoom/100,w=baseW*zoom*scale,h=baseH*zoom*scale;
         const graded=Object.values(color).some(Boolean);
         let target=ctx,x=(width-w)/2,y=(height-h)/2;
-        // Crop the original pixels directly. Contain keeps the existing matte fixed.
-        if(graded||camera){
-          this.picture??=document.createElement('canvas');const pw=Math.max(1,Math.round(Math.min(width,baseW))),ph=Math.max(1,Math.round(Math.min(height,baseH)));
+        // Enlarge about the canvas centre independently of the animated pan.
+        // Sample the source once. Only the actual picture receives color.
+        if(graded||master||camera){
+          const frameW=Math.max(1,Math.round(Math.min(width,baseW)))*scale,frameH=Math.max(1,Math.round(Math.min(height,baseH)))*scale;
+          const pw=Math.min(width,Math.round(frameW)),ph=Math.min(height,Math.round(frameH));
+          this.picture??=document.createElement('canvas');
           if(this.picture.width!==pw||this.picture.height!==ph){this.picture.width=pw;this.picture.height=ph;}
           target=this.picture.getContext('2d');target.fillStyle='#000';target.fillRect(0,0,pw,ph);
-          x=(pw-w)*(camera?.x??50)/100;y=(ph-h)*(camera?.y??50)/100;
+          x=(pw-frameW)/2+(frameW-w)*(camera?.x??50)/100;
+          y=(ph-frameH)/2+(frameH-h)*(camera?.y??50)/100;
         }
         if(s.kind==='image')target.drawImage(this.frame,x,y,w,h);else this.frame.draw(target,x,y,w,h);
-        if(graded||camera){
+        if(graded||master||camera){
           let picture=this.picture;
           if(graded){this.grade??=new MVColorGrade();picture=this.grade.render(picture,color);}
+          if(master){this.masterGrade??=new MVColorGrade();picture=this.masterGrade.render(picture,master);}
           ctx.drawImage(picture,(width-picture.width)/2,(height-picture.height)/2);
         }
       }
@@ -78,7 +83,7 @@
     paintOriginal(ctx,width,height){
       const p=this.model.placements[0],reader=this.readers.get(p?.id);
       if(!reader?.frame||reader.frame!==this.frame)return false;
-      reader.paint(ctx,width,height,this.model.framingFor(p),{},reader.camera);
+      reader.paint(ctx,width,height,this.model.framingFor(p),{},reader.camera,null,this.model.outputZoom);
       return true;
     }
     async close(){const readers=[...this.readers.values()];this.readers.clear();this.frame=null;await Promise.all(readers.map(r=>r.close()));}
@@ -90,11 +95,13 @@
     paintLayer(ctx,p,time){
       const {width,height}=ctx.canvas,reader=this.readers.get(p.id);
       // A clip audition decodes the untrimmed source but animates only the active range.
-      const fx=MVModel.effectsAt(this.model,this.effectPlacement??p,time);
-      const color=fx?.color??p.color,camera=fx?.camera;
+      const raw=this.compare==='original';
+      const fx=raw?null:MVModel.effectsAt(this.model,this.effectPlacement??p,time);
+      const color=raw?{}:fx?.color??p.color,camera=fx?.camera;
+      const master=!raw&&this.compare!=='global'&&!p.skipGlobal&&this.model.hasGlobalColor?this.model.globalColor:null;
       if(camera&&color?.flip_horizontal)camera.x=100-camera.x;
       reader.camera=camera;
-      reader.paint(ctx,width,height,this.model.framingFor(p),color,camera);
+      reader.paint(ctx,width,height,this.model.framingFor(p),color,camera,master,this.compare==='zoom'?100:this.model.outputZoom);
       if(fx?.fade){
         ctx.save();ctx.globalAlpha=Math.abs(fx.fade)/100;ctx.fillStyle=fx.fade<0?'#000':'#fff';
         ctx.fillRect(0,0,width,height);ctx.restore();
@@ -102,23 +109,31 @@
     }
     async drawPicture(time,signal,valid){
       const plan=this.model.renderAt(time),ctx=this.canvas.getContext('2d'),width=this.canvas.width,height=this.canvas.height,ids=new Set(plan.layers.map(l=>l.p.id));
-      if(plan.layers.some(l=>Object.values(l.p.color||{}).some(Boolean)))await MVColorGrade.ready;
+      if(plan.layers.some(({p})=>p.color?.vignette||(!p.skipGlobal&&this.model.globalEnabled&&this.model.globalColor?.vignette)))await MVColorGrade.ready;
       for(const [id,reader]of this.readers)if(!ids.has(id)){await reader.close();this.readers.delete(id);}
       if(!valid())return;
       for(const layer of plan.layers){
         const source=this.model.sources.get(layer.p.sourceId);
         if(!source?.file||source.missing||source.error){await this.close();if(valid()){ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);}throw Error('MISSING_MEDIA');}
+        // Batch replacement preserves placement IDs. Retire the old decoder
+        // even when the playhead stays on the same placement.
+        const current=this.readers.get(layer.p.id);
+        if(current&&current.source!==source){await current.close();this.readers.delete(layer.p.id);if(!valid())return;}
         if(!this.readers.has(layer.p.id))this.readers.set(layer.p.id,new FrameReader(source));
         await this.readers.get(layer.p.id).read(layer.time,signal,valid);if(!valid())return;
       }
       if(!plan.layers.length){ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);this.frame=null;return;}
-      this.paintLayer(ctx,plan.layers[0].p,time);this.frame=this.readers.get(plan.layers[0].p.id).frame;
-      if(plan.layers.length===2){
+      const base=plan.layers[0].p;
+      this.paintLayer(ctx,base,time);this.frame=this.readers.get(base.id).frame;
+      if(plan.dip!==undefined||plan.layers.length===2){
         ctx.save();
         try{
-          if(plan.type==='wipe'||plan.type.startsWith('wipe_')){
+          if(plan.dip!==undefined){
+            ctx.globalAlpha=plan.dip;ctx.fillStyle=plan.type==='fade_white'?'white':'black';ctx.fillRect(0,0,width,height);
+          }else if(plan.type==='center_open'||plan.type==='wipe'||plan.type.startsWith('wipe_')){
             const p=plan.mix;ctx.beginPath();
-            if(plan.type==='wipe_left')ctx.rect(width*(1-p),0,width*p,height);
+            if(plan.type==='center_open')ctx.rect(width*(1-p)/2,0,width*p,height);
+            else if(plan.type==='wipe_left')ctx.rect(width*(1-p),0,width*p,height);
             else if(plan.type==='wipe_up')ctx.rect(0,height*(1-p),width,height*p);
             else if(plan.type==='wipe_down')ctx.rect(0,0,width,height*p);
             else ctx.rect(0,0,width*p,height);

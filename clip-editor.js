@@ -16,14 +16,19 @@
         this.callbacks.updateCaptureButton();
       };
       this.preview.onFrameDrawn=()=>this.meter.measure();
-      for(const [key,[min,max]] of Object.entries(MVModel.colorLimits)){
-        const row=document.createElement('div');row.className='clip-color-control';const label=document.createElement('label');label.htmlFor='color-'+key;label.dataset.i18n='color_'+key;
-        const slider=document.createElement('input');slider.type='range';slider.id='color-'+key;slider.min=min;slider.max=max;slider.step=1;slider.dataset.label='color_'+key;slider.dataset.title='colorHelp_'+key;
-        const number=document.createElement('input');number.type='number';number.id='colorValue-'+key;number.min=slider.min;number.max=slider.max;number.step=1;number.dataset.label=slider.dataset.label;number.dataset.title=slider.dataset.title;
-        const change=value=>{if(this.closing)return;const n=Number(value);if(!Number.isInteger(n)||n<min||n>max){this.renderColor();return;}if(n)this.colorDraft[key]=n;else delete this.colorDraft[key];this.updateColor();};
-        if(key==='flip_horizontal'){slider.type='checkbox';number.hidden=true;slider.onchange=()=>change(slider.checked?1:0);}else slider.oninput=()=>change(slider.value);
-        number.onchange=()=>change(number.value);row.append(label,slider,number);$('clipColorControls').append(row);
-      }
+      this.syncColor=MVUI.colorControls($('clipColorControls'),'color',(key,value)=>{
+        if(this.closing)return;
+        if(value)this.colorDraft[key]=value;else delete this.colorDraft[key];
+        this.updateColor();
+      });
+      $('color-flip_horizontal').parentElement.append($('clipGlobalColor').parentElement);
+      $('clipGlobalColor').onchange=()=>{this.skipGlobal=!$('clipGlobalColor').checked;this.updateColor();};
+      $('clipCompare').onclick=()=>this.compare(!this.preview.painter.compare);
+      $('clipCopyColor').onclick=()=>{
+        const previous=this.items.find(p=>p.id===this.copyFrom);
+        if(!previous||this.closing)return;
+        this.colorDraft={...previous.color};this.updateColor();
+      };
       $('clipColorReset').onclick=()=>{if(!this.closing){this.colorDraft={};this.updateColor();}};
       $('clipEditPlay').onclick=()=>this.toggle();
       MVUI.frameSteps('clipEditPlay',this.preview,()=>!this.closing);
@@ -71,6 +76,7 @@
       this.id=id;this.source=source;this.music=music;this.originalTick=this.model.fullStart(p);this.originalOrigin=this.originalTick/this.model.timeScale;this.closing=false;
       this.baseState=this.model.snapshot();
       this.colorDraft={...(p.color||{})};
+      this.skipGlobal=!!p.skipGlobal;this.preview.painter.compare=null;
       this.effects.open(p);
       this.meter.reset();
       const saved=this.callbacks.getAudition(id);
@@ -101,6 +107,8 @@
     }
     updateActions(){
       this.callbacks.updateCaptureButton();
+      this.copyFrom=this.draft?.previousFor(this.id,this.preview.time)?.id;
+      $('clipCopyColor').disabled=this.closing||!this.copyFrom;
       $('clipEditApply').disabled=this.closing||!!this.error;
       $('clipEditCancel').disabled=this.closing;
       for(const [direction,id] of [['previous','clipApplyPrevious'],['next','clipApplyNext']]){
@@ -132,13 +140,17 @@
     }
     applyDraftColor(p){
       if(Object.keys(this.colorDraft).length)p.color={...this.colorDraft};else delete p.color;
+      if(this.skipGlobal)p.skipGlobal=true;else delete p.skipGlobal;
+    }
+    compare(before){
+      this.preview.painter.compare=before?'original':null;
+      this.renderColor();this.preview.request(this.preview.time);
     }
     updateColor(){
       // Only the clip's appearance changed. Reuse the current reader and geometry.
       this.applyDraftColor(this.items.find(p=>p.id===this.id));
       this.applyDraftColor(this.view.placements[0]);
-      this.renderColor();
-      this.preview.request(this.preview.time);
+      this.compare(false);
     }
     update(items,refresh=true){
       if(refresh&&this.meter.picking)this.meter.mode(false);
@@ -172,8 +184,11 @@
       }
     }
     renderColor(){
-      this.meter.settings(this.colorDraft);
-      for(const key of Object.keys(MVModel.colorLimits)){$('color-'+key).value=this.colorDraft[key]||0;$('colorValue-'+key).value=this.colorDraft[key]||0;if(key==='flip_horizontal')$('color-'+key).checked=!!this.colorDraft[key];}
+      const before=this.preview.painter.compare==='original';
+      this.meter.settings(before?{}:this.colorDraft);
+      MVUI.comparison($('clipCompare'),before,'showOriginal');
+      $('clipGlobalColor').checked=!this.skipGlobal;
+      this.syncColor(this.colorDraft);
     }
     syncRange(){
       this.preview.range={start:this.rangeStart,end:this.rangeEnd,loop:$('clipEditLoop').checked};

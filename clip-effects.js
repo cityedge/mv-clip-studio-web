@@ -110,6 +110,7 @@
       el.onblur=()=>this.render();
     }
     select(active){
+      if(this.editor.preview.painter.compare)this.editor.compare(false);
       if(this.editor.meter.picking)this.editor.meter.mode(false);
       for(const tab of [$('clipColorTab'),$('clipEffectsTab')]){
         const selected=active===tab;

@@ -1,10 +1,33 @@
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id),{t,time}=MVI18n;
-  const tabs=['assets','title','output','upscale'];
+  const tabs=['assets','global','title','output','upscale'];
   class OutputPanel{
     constructor(model,callbacks){
       this.model=model;this.callbacks=callbacks;this.tab='assets';
+      const finish=(changes,group={})=>{
+        if(this.disabled)return;
+        this.compare(null,false);
+        callbacks.finish(changes,group);
+      };
+      this.syncGlobal=MVUI.colorControls($('globalControls'),'globalColor',(key,value,group)=>{
+        const globalColor={...model.globalColor};
+        if(value)globalColor[key]=value;else delete globalColor[key];
+        finish({globalColor,globalEnabled:true},group);
+      });
+      $('globalEnabled').onchange=e=>finish({globalEnabled:e.target.checked});
+      $('globalReset').onclick=()=>finish({globalColor:{},globalEnabled:true});
+      $('globalCompare').onclick=()=>this.compare(this.comparing?'':'global');
+      let zoomGroup={};
+      $('outputZoom').oninput=e=>finish({outputZoom:e.target.valueAsNumber},zoomGroup);
+      $('outputZoom').onchange=()=>{zoomGroup={};};
+      $('outputZoomValue').onchange=e=>{
+        if(e.target.value&&e.target.validity.valid)finish({outputZoom:e.target.valueAsNumber});
+        else e.target.value=model.outputZoom;
+      };
+      $('zoomPreset').onclick=()=>finish({outputZoom:102});
+      $('zoomReset').onclick=()=>finish({outputZoom:100});
+      $('zoomCompare').onclick=()=>this.compare(this.comparing?'':'zoom');
       for(const name of tabs){
         $(name+'Tab').onclick=()=>this.selectTab(name);
         $(name+'Tab').onkeydown=e=>{
@@ -38,9 +61,28 @@
       $('applyExportRange').onclick=()=>callbacks.edit(()=>{const start=Number($('exportRangeStart').value),end=Number($('exportRangeEnd').value);if(!$('exportRangeStart').value||!$('exportRangeEnd').value||end>model.duration+1e-8)throw Error('INVALID_EXPORT_RANGE');model.configure({exportRange:{mode:'custom',start,end}});});
     }
     selectTab(name){
+      if(this.tab!==name&&this.comparing)this.compare(null);
       this.tab=name;
       for(const key of tabs){const active=key===name;$(key+'Panel').hidden=!active;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;}
-      if(name==='title')this.callbacks.showTimeline();
+      if(['title','global','output'].includes(name))this.callbacks.showTimeline();
+    }
+    compare(mode,redraw=true){
+      this.comparing=mode;
+      this.callbacks.compare(mode,redraw);
+      this.renderCompare();
+    }
+    renderCompare(){
+      MVUI.comparison($('globalCompare'),this.comparing==='global','compareGlobal');
+      MVUI.comparison($('zoomCompare'),this.comparing==='zoom','compareZoom');
+    }
+    updateGlobalStatus(time){
+      if(this.tab!=='global')return;
+      const m=this.model,layers=m.renderAt(time).layers;
+      const key=!m.hasGlobalColor?'globalInactive':this.comparing==='global'?'globalBefore':
+        !layers.length?'globalHelp':layers.every(l=>l.p.skipGlobal)?'globalExcluded':
+        layers.some(l=>l.p.skipGlobal)?'globalPartial':'globalActive';
+      const status=$('globalStatus'),value=t(key);
+      if(status.textContent!==value){status.textContent=value;status.classList.toggle('excluded',key==='globalExcluded'||key==='globalPartial');}
     }
     resize(width,height){this.callbacks.edit(()=>this.model.configure({output:{width,height}}));}
     async check(){
@@ -53,7 +95,14 @@
       const m=this.model,e=m.encoding,size=m.outputSize,key=JSON.stringify([m.revision,music?.id,m.duration,[...m.sources.values()].map(s=>[s.id,s.missing,s.error])]);
       if(key!==this.key){this.key=key;this.controller?.abort();this.prepared=null;this.status='';this.failed=false;}
       this.disabled=disabled;this.music=music;
+      this.syncGlobal(m.globalColor);
+      $('globalEnabled').checked=m.globalEnabled;
+      for(const el of $('globalPanel').querySelectorAll('input,button'))el.disabled=disabled;
+      $('globalCompare').disabled=disabled||!m.hasGlobalColor||!m.duration;
+      this.renderCompare();
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;
+      $('zoomCompare').disabled=disabled||m.outputZoom===100||!m.duration;
+      $('outputZoom').value=m.outputZoom;$('outputZoomValue').value=m.outputZoom.toFixed(1);
       const values={projectWidth:size.width,projectHeight:size.height,projectFraming:m.framing,encodeMode:e.mode,outputFps:e.fps,rateControl:e.rateControl,videoQp:e.quantizer,videoMbps:e.bitrate/1000000,audioKbps:e.audioBitrate,exportName:m.exportFileName(music)};
       for(const [id,value]of Object.entries(values))$(id).value=value;
       const preset=size.width+'x'+size.height;

@@ -1,10 +1,12 @@
 # MV Clip Studio Web User Manual
 
-For **1.2.0**
+For **1.3.0**
+
+**Changes since v1.2.0**　Batch video replacement (chapter 6), global color, exclusions, hue, fine soft focus, comparisons and color copying (chapter 7), playhead trimming and three transitions (chapter 8), and overall zoom (chapter 10) are new. We also fixed thumbnail handling during media refresh.
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
-**Changes since v1.1.1** — Chapter 5 covers saved filters and new upscale flags. Chapter 6 explains how to clear the timeline. Chapter 7 introduces clip effects. Chapter 8 covers blue transition markers and Ctrl+click. Read the backup steps in chapter 4 before using effects, as earlier versions cannot open projects saved with them.
+**Back up the project folder before opening it if you also use an earlier version.** The new color controls, zoom above 100% and new transitions require format 10, which v1.2.0 and earlier cannot open. See chapter 4 for saving and recovery.
 
 ## 1. What this app does
 
@@ -23,7 +25,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.2.0/MV_Clip_Studio_Web_v1.2.0.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.3.0/MV_Clip_Studio_Web_v1.3.0.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -69,7 +71,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Screenshots show v1.2.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.3.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -122,7 +124,7 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This restores one previous edit only. It cannot recover lost media or the Prep plan. The editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This restores one previous edit only. It cannot recover lost media or the Prep plan. Global color settings, disabling or excluding global color, hue, fine soft focus, zoom above 100%, fades through white or black, and Center open require format 10. Batch replacement and trimming alone do not require format 10. Versions through v1.2.0 cannot open it. With those controls at their defaults, the editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
@@ -205,6 +207,18 @@ Names such as `C001_T02_LTX25_…mp4` identify cuts and takes. The batch uses at
 
 If Audio is enabled and no soundtrack is set, the app resolves `audio_id` to a path relative to the Prep file. Choose another track manually if the designated file is unavailable. Without a designation, the first usable track wins, with `vocals.wav` as a last resort. Selected music stays in place. One Undo reverses the batch including the soundtrack.
 
+### Replace originals with upscaled videos or switch back
+
+![Three placements can switch to 720P. C004 keeps its original because no matching video was found.](screens/replace.en.png)
+
+1. Add the files to the project folder and click **Refresh**. Replacement searches the whole media list, including videos hidden by filters.
+2. Click **Replace videos** on the timeline and select the direction. For upscaled video, use **Auto** to pick in reverse filename order, or choose WQHD, FHD2, FHD or 720P.
+3. Check the proposed matches, skipped placements and resulting canvas, then click **Apply replacements**. An automatic canvas updates to reflect the new videos. A fixed canvas keeps its size. Undo reverts the entire batch in one step.
+
+For example, `C001_T02_LTX25_Song_000_000-004_000.mp4` matches `C001_T02_UP_FHD2_LTX25_Song_000_000-004_000.mp4`. The editor ignores the upscale flag after the take and trailing download counters like ` (1)`. It matches the cut, take, generator, face repair marker, song name and timestamps. It skips ambiguous matches of the same type, different frame rates and replacements that cannot preserve the used interval or exact timing.
+
+Each placement retains its own timing, trims, priority, grade, effects, audition range and boundaries. The soundtrack, still images and source files remain unchanged. For a different take, follow the next steps.
+
 ### Switching to another take
 
 1. Click the main cut count, find C002 and click T01. This reveals the file in the asset list. The timeline stays as it was.
@@ -282,7 +296,9 @@ The range and loop preference are remembered per placement, including after reop
 | Control | Effect |
 | --- | --- |
 | Saturation | −100 gives black and white, 0 retains the original color and +100 doubles saturation |
+| Hue | Rotate the hue between −180° and +180° |
 | Sepia | Adds a sepia tone |
+| Fine soft focus | Soften small details such as strands of hair before applying the wider Soft filter |
 | Soft | Softens the image |
 | Temperature | −150 (cool) to 0 (original) to +150 (warm). Beyond ±100, reducing other channels can slightly darken the image. |
 | Vignette | Darkens the edges |
@@ -300,7 +316,17 @@ The reading adds the current Temperature setting to the source frame’s red–b
 
 This version cannot open edits containing the old Monochrome setting (`color.mono`). Open a copy in the original version. Note each Monochrome value, reset it to zero and save. If the copy has a matching Prep plan and opens in this version, use the negative value for Saturation. For example, use −40 for a former value of 40. If the old setting remains and prevents loading, continue in the original version.
 
-Settings belong to a placement, not the source file. Reset returns them to neutral. They affect timeline preview, boundaries, held frames, transitions and exported MP4. Original-asset audition remains unprocessed.
+Use **Show original** to preview without clip color, global color or effects. **Copy previous colors** loads individual colors, including horizontal flip, from the previous visible placement. In A → B → A, copying on the second appearance of A takes the colors from B. Click **Apply** to commit. Copying or resetting leaves trim, animation and global color inclusion unchanged.
+
+### Global color
+
+![Global color with Hue set to −10, Fine soft focus to 35 and Contrast to 10.](screens/global.en.png)
+
+1. Open **Global color** in the upper right. Play or step between clips to check several shots. Horizontal flip is available only on individual clips.
+2. **Show before** temporarily removes global color from the preview. Turn off **Enabled** to keep the settings but omit them from the video. Editing a slider enables the grade again.
+3. To exclude a shot, open that placement’s clip settings, uncheck **Apply global color** and click **Apply**. Other uses of the same source keep their own settings.
+
+Global color follows individual adjustments on each side of transitions and also affects held frames. It leaves temperature measurements and titles unchanged. Fine soft focus remains constant when Soft is animated. Clearing the timeline preserves global color and overall zoom. Snapshots capture the displayed comparison. MP4 export always uses the saved settings.
 
 ### Animate a clip
 
@@ -332,6 +358,14 @@ Cut and overlap markers sit where the displayed clip actually changes. An overla
 
 Zoom and pan the displayed interval. Only the relevant pair is displayed even when the view expands. Playback and loop use **the entire currently visible interval**; there is no separate audition range as in the clip dialog.
 
+### Trim at the playhead
+
+![An eight-frame Center open transition at 9 seconds. The buttons below the video tracks trim at the playhead.](screens/boundary.en.png)
+
+In the boundary editor, seek to a frame and click **Switch here** to end the outgoing clip and start the incoming clip at that frame. For example, with an overlap from 2 to 3 seconds, switching at 2.5 seconds trims half a second from each clip. The underlying videos stay in sync. Use **End previous here** or **Start next here** to change only one side.
+
+You can close a gap left by trimming if both sources reach the chosen frame. If either side cannot reach it or another transition conflicts, both trims stay unchanged. In an A–B–A cut-in, only B’s start or end moves, keeping A intact. Review the preview and click **Apply**.
+
 ### Priority and gaps
 
 Choose which clip is visible during an overlap. By default a gap holds the preceding clip's last frame after trimming. You may instead choose the following clip's first frame after trimming, or black. Empty time before the first clip is black.
@@ -340,7 +374,9 @@ You can place a short B inside a long A for A–B–A, or adjacent B and C for A
 
 ### Transitions
 
-Available types are fade, wipes left-to-right/right-to-left/bottom-to-top/top-to-bottom, and blur fade. The default length is eight editing frames, approximately 0.333 seconds at 24 editing fps. Changing export fps does not change that duration in seconds.
+**Fade through white** and **Fade through black** take the outgoing picture to a solid color before revealing the incoming picture. **Center open** reveals the next picture from the middle toward the left and right edges. The title stays on top.
+
+You can also choose a fade, wipes left-to-right/right-to-left/bottom-to-top/top-to-bottom, and blur fade. The default length is eight editing frames, approximately 0.333 seconds at 24 editing fps. Changing export fps does not change that duration in seconds.
 
 A transition is centered on the actual visible switch, or the midpoint of a gap. Its center follows changes to the switch caused by trimming. During the transition it uses available original video even outside manual trims. Where source time is unavailable, it holds the first or last source frame.
 
@@ -389,6 +425,8 @@ For sizes outside the list, such as 4K (3840×2160), select **Custom**. Clear **
 
 Contain fits the entire source with black bars. Cover fills the canvas and crops the excess around the center. A placement-specific framing override takes precedence if set.
 
+**Overall zoom** ranges from 100 to 110% in 0.1% steps. Try **102%** to crop thin embedded bars, then **Show at 100%** to compare faces or text near the edges. All videos and stills enlarge around the center. Titles and output dimensions stay fixed. Any value above 100% requires video re-encoding.
+
 ### Encoding options
 
 | Option | Meaning |
@@ -400,7 +438,7 @@ Contain fits the entire source with black bars. Cover fills the canvas and crops
 | VBR/CBR | Specify a target in Mbps; availability depends on the encoder |
 | Audio | AAC 128/192/256/320 kbps; default 192 kbps |
 
-Visible titles, color, effects, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video data.
+Visible titles, individual or global color, overall zoom above 100%, effects, stills, transitions, held-frame gaps/tails, resizing and partial video intervals require re-encoding. CQP and bitrate controls do not change copied video. Read the indicated processing mode and reason. Stream copy preserves compressed video data.
 
 The selected soundtrack is positioned, cut to the export interval and AAC-encoded. Embedded clip audio is ignored. Audio is cut or padded with silence to the output duration; frame and AAC packet boundaries can cause a small difference at the end.
 

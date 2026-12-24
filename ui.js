@@ -80,5 +80,44 @@
   for(const id of ['clipEditRestart','boundaryRestart','audioEditRestart']){const el=document.getElementById(id);el.removeAttribute('data-i18n');el.dataset.title='detailRestart';el.classList.add('icon-button');el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.start+'</svg>';el.setAttribute('aria-label',MVI18n.t('detailRestart'));}
   // Refresh only the hovered/focused control for dynamically created assets and clips.
   for(const event of ['pointerover','focusin'])document.addEventListener(event,e=>{const el=e.target.closest?.(selector);if(el)hint(el);},true);
-  window.MVUI={play,refresh,frameSteps};refresh();
+  // Both color panels use identical limits, labels and slider/number pairs.
+  function colorControls(container,prefix,change){
+    const rows=[];
+    for(const [key,[min,max]] of Object.entries(MVModel.colorLimits)){
+      const flip=key==='flip_horizontal';
+      if(flip&&prefix!=='color')continue;
+      const row=document.createElement('div'),label=document.createElement('label');
+      const slider=document.createElement('input'),number=document.createElement('input');
+      row.className='clip-color-control';
+      slider.type=flip?'checkbox':'range';number.type='number';number.hidden=flip;
+      slider.id=prefix+'-'+key;number.id=prefix+'Value-'+key;label.htmlFor=slider.id;
+      label.dataset.i18n='color_'+key;
+      for(const input of [slider,number]){
+        input.min=min;input.max=max;input.step=1;
+        input.dataset.label=label.dataset.i18n;input.dataset.title='colorHelp_'+key;
+      }
+      let group={};
+      if(flip)slider.onchange=()=>change(key,Number(slider.checked),{});
+      else{
+        slider.oninput=()=>change(key,slider.valueAsNumber,group);
+        slider.onchange=()=>{group={};};
+      }
+      number.onchange=()=>{
+        if(number.value&&number.validity.valid)change(key,number.valueAsNumber,{});
+        else number.value=slider.value;
+      };
+      row.append(label,slider,number);container.append(row);rows.push({slider,number,key,flip});
+    }
+    return values=>{
+      for(const {slider,number,key,flip} of rows){
+        if(flip)slider.checked=!!values[key];
+        else slider.value=number.value=values[key]||0;
+      }
+    };
+  }
+  function comparison(button,active,key){
+    button.textContent=MVI18n.t(active?'showEdited':key);
+    button.setAttribute('aria-pressed',String(active));
+  }
+  window.MVUI={play,refresh,frameSteps,colorControls,comparison};refresh();
 })();

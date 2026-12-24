@@ -68,16 +68,29 @@
   function bind(source,prep){
     if(source.kind!=='video')return source;
     // IDs may themselves contain "_T01_". Only accept an unambiguous match.
-    const stem=source.name.slice(0,-4),matches=[];
+    const stem=source.name.slice(0,-4),matches=[],prefixes=[];
     for(const m of stem.matchAll(/(?=_T(\d+)_)/gi)){
       if(m.index>24)break;
       const key=stem.slice(0,m.index).toUpperCase();
-      if(prep.byPrefix.has(key))matches.push({cut:prep.byPrefix.get(key),take:'T'+m[1],suffix:stem.slice(m.index+m[1].length+3)});
+      const part={cut:prep.byPrefix.get(key),key,take:'T'+m[1],suffix:stem.slice(m.index+m[1].length+3)};
+      if(prep.byPrefix.has(key))matches.push(part);
+      if(validId(key))prefixes.push(part);
     }
-    if(matches.length===1&&matches[0].cut){
-      const {cut,take,suffix}=matches[0];
-      source.cut=cut;source.take=take;
+    // A free cut-in may not be in Prep. In that case accept only a single
+    // unambiguous ID_Tnn_ prefix. Never invent a match for colliding Prep IDs.
+    const match=matches.length===1&&matches[0].cut?matches[0]:!matches.length&&prefixes.length===1?prefixes[0]:null;
+    if(match){
+      const {cut,take,suffix,key}=match;
       const up=upscalePrefix.exec(suffix),generated=up?suffix.slice(up[0].length):suffix;
+      // Keep the generator, FIX marker, title and full timestamp. Download
+      // counters are transport metadata. Duplicate candidates are handled below.
+      const body=generated.replace(/(?:\s*(?:\(\d+\)|（\d+）))+$/u,'');
+      if(body&&!upscalePrefix.test(body)){
+        source.pairKey=JSON.stringify([cut?.id??key,take,body]);
+        source.stage=up?up[1].toUpperCase():'original';
+      }
+      if(!cut)return source;
+      source.cut=cut;source.take=take;
       source.variant=[take,up?.[1].toUpperCase(),/^[^_]+_FIX_/i.test(generated)?'FIX':''].filter(Boolean).join(' ');
     }
     return source;
@@ -96,5 +109,52 @@
     const main=[...rows.values()].filter(row=>row.cut.kind==='main');
     return {rows,main:main.length,remaining:main.filter(row=>!row.placed.length).length};
   }
-  root.MVWorkflow={read,parse,bind,report,assetFilterType};
+  const collator=new Intl.Collator('en',{numeric:true});
+  function compareAssets(a,b){
+    const key=a.name===b.name?'path':'name',left=a[key],right=b[key];
+    return collator.compare(left,right)||(left<right?-1:left>right?1:0);
+  }
+  function replacementPlan(model,target){
+    const normal=target==='original',options=new Map(),rows=[],changes=new Map();
+    for(const s of model.sources.values()){
+      if(!s.pairKey||s.kind!=='video'||!s.file||s.error||s.missing)continue;
+      if(target==='auto'?s.stage==='original':s.stage!==target)continue;
+      if(!options.has(s.pairKey))options.set(s.pairKey,[]);
+      options.get(s.pairKey).push(s);
+    }
+    for(const p of model.placements){
+      const s=model.sources.get(p.sourceId);
+      if(s.kind!=='video')continue;
+      const isUp=s.stage?s.stage!=='original':assetFilterType(s)==='upscaled';
+      if(isUp!==normal)continue;
+      const row={id:p.id,source:s,at:p.startTick/model.timeScale};
+      rows.push(row);
+      const candidates=options.get(s.pairKey)||[];
+      if(!s.pairKey){row.reason='replaceUnknown';continue;}
+      if(!s.file||s.missing||s.error){row.reason='MISSING_MEDIA';continue;}
+      if(!candidates.length){row.reason='replaceMissing';continue;}
+      const dest=[...candidates].sort(compareAssets).at(-1);
+      if(candidates.filter(c=>c.stage===dest.stage).length!==1){row.reason='replaceAmbiguous';continue;}
+      row.destination=dest;
+      try{changes.set(p.id,model.replacement(p,dest));}
+      catch(e){row.reason=e.message;}
+    }
+    // Validate the whole batch first. Replacing every video can remove the old
+    // stream clock completely, even when both clocks cannot coexist.
+    let state=null;
+    if(changes.size){
+      try{state=model.replacementState(changes);}
+      catch{
+        const accepted=new Map();
+        for(const row of rows){
+          if(!changes.has(row.id))continue;
+          accepted.set(row.id,changes.get(row.id));
+          try{state=model.replacementState(accepted);}
+          catch(e){accepted.delete(row.id);row.reason=e.message;}
+        }
+      }
+    }
+    return {state,rows,count:rows.filter(row=>!row.reason).length};
+  }
+  root.MVWorkflow={read,parse,bind,report,assetFilterType,compareAssets,replacementPlan};
 })(globalThis);

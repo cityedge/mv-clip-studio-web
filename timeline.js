@@ -163,7 +163,7 @@
       const lane=$('boundaryLane'),focused=document.activeElement?.dataset?.key;lane.replaceChildren();
       for(const b of this.model.displayBoundaries(items)){
         const button=document.createElement('button'),a=items.find(p=>p.id===b.aId),c=items.find(p=>p.id===b.bId),name=id=>this.model.sources.get(items.find(p=>p.id===id).sourceId).name;
-        const label=t(b.transition?({fade:'transitionFade',fade_blur:'transitionBlur',wipe_left:'transitionWipeLeft',wipe_up:'transitionWipeUp',wipe_down:'transitionWipeDown'}[b.transition.type]||'transitionWipe'):b.kind==='overlap'?'boundaryOverlap':b.kind==='cut'?'boundaryCut':b.fill==='black'?'boundaryGap':'boundaryHeld');
+        const label=t(b.transition?({fade:'transitionFade',fade_blur:'transitionBlur',fade_white:'transitionWhite',fade_black:'transitionBlack',center_open:'transitionCenter',wipe_left:'transitionWipeLeft',wipe_up:'transitionWipeUp',wipe_down:'transitionWipeDown'}[b.transition.type]||'transitionWipe'):b.kind==='overlap'?'boundaryOverlap':b.kind==='cut'?'boundaryCut':b.fill==='black'?'boundaryGap':'boundaryHeld');
         button.className='boundary-block '+b.kind+(b.fill&&b.fill!=='black'?' filled':'')+(b.transition?' transition':'');button.dataset.key=b.key;button.dataset.kind=b.kind;button.disabled=this.busy||!!this.drag;
         const half=(b.transition?.frames||0)/this.model.fps/2,center=(b.startTick+b.endTick)/2/this.model.timeScale,start=Math.max(0,Math.min(b.startTick/this.model.timeScale,center-half)),end=Math.max(b.endTick/this.model.timeScale,center+half);
         button.style.left=start*this.zoom+'px';button.style.width=Math.max(3,(end-start)*this.zoom)+'px';

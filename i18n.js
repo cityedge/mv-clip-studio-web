@@ -351,6 +351,90 @@
     fxShort:'Shortened to fit',fxTimingHelp:'Timing follows the trimmed clip. Short clips compress the effect without changing the saved frame counts.',
     reasonEffects:'Clip effects',INVALID_EFFECTS:'Invalid clip effect settings.'
   });
+  Object.assign(messages.ja,{
+    globalTab:'全体カラー',globalHelp:'個別カラーの後に、映像全体の色を調整します。タイトルには適用しません。',
+    globalEnabled:'有効',globalEnabledHelp:'調整値を残して全体カラーのオン・オフを切り替えます。スライダーの変更で有効になります。',
+    globalActive:'全体カラーを適用中',globalInactive:'全体カラーは未適用です。値を変更すると有効になります。',
+    globalExcluded:'このクリップは全体カラーの対象外です。',globalPartial:'切り替え中の一方のクリップは全体カラーの対象外です。',
+    globalBefore:'比較中・全体カラーなし（書き出しには設定を反映）',
+    globalResetHelp:'全体カラーの調整値だけをすべて0に戻します。',
+    color_hue:'色合い',colorHelp_hue:'色相を−180°から＋180°まで回転します。',
+    color_soft_fine:'前段ソフト',colorHelp_soft_fine:'ソフトより細かい範囲をぼかし、髪や輪郭の鋭さを抑えます。0〜100%。',
+    clipGlobal:'全体カラーを適用',clipGlobalHelp:'オフにすると、この配置だけ全体カラーから除外します。',
+    clipCopy:'前のクリップからコピー',clipCopyHelp:'直前に映るクリップの個別カラーを左右反転も含めて読み込みます。エフェクトや適用除外は変わりません。',
+    showOriginal:'補正前を表示',showEdited:'調整後に戻る',compareGlobal:'適用前を表示',compareZoom:'拡大前を表示',
+    clipCompareHelp:'個別カラー、全体カラー、エフェクトを外した映像と比較します。設定は変わりません。',
+    globalCompareHelp:'全体カラーだけを外した映像と比較します。保存・書き出しには影響しません。',
+    outputZoom:'全体の拡大率（%）',outputZoomHelp:'100〜110%を0.1%刻みで指定。映像の中心を拡大して端を切り取ります。タイトルの位置とサイズは変わりません。',
+    zoomPresetHelp:'102%に拡大して、素材に焼き込まれた細い黒帯を画面外に出します。顔や文字の見切れも確認してください。',
+    zoomReset:'リセット',zoomResetHelp:'全体の拡大率を100%に戻します。',
+    zoomCompareHelp:'拡大率100%での表示と比較します。保存・書き出しには影響しません。',
+    INVALID_OUTPUT_ZOOM:'全体の拡大率は100〜110%の範囲で0.1%刻みで指定してください。',
+    reasonGlobalColor:'全体カラーを適用',reasonZoom:'全体の拡大率を反映'
+  });
+  Object.assign(messages.en,{
+    globalTab:'Global color',globalHelp:'Adjust the picture after individual clip colors. Titles stay unchanged.',
+    globalEnabled:'Enabled',globalEnabledHelp:'Keep the settings while switching global color on or off. Moving a slider enables it.',
+    globalActive:'Global color applied',globalInactive:'No global color applied. Edit a value to enable it.',
+    globalExcluded:'This clip is excluded from global color.',globalPartial:'One side of this transition is excluded from global color.',
+    globalBefore:'Comparing without global color. Export uses your settings.',
+    globalResetHelp:'Reset only the global color adjustments to zero.',
+    color_hue:'Hue',colorHelp_hue:'Rotate the hue between −180° and +180°.',
+    color_soft_fine:'Fine soft focus',colorHelp_soft_fine:'Soften small details before applying soft focus. 0–100%.',
+    clipGlobal:'Apply global color',clipGlobalHelp:'Uncheck to exclude only this placement from global color.',
+    clipCopy:'Copy previous colors',clipCopyHelp:'Load the preceding visible clip’s colors including horizontal flip. Keep effects and global color inclusion.',
+    showOriginal:'Show original',showEdited:'Show edited',compareGlobal:'Show before',compareZoom:'Show at 100%',
+    clipCompareHelp:'Compare without clip color, global color or effects. Settings stay unchanged.',
+    globalCompareHelp:'Preview without global color. Saving and exporting still use the settings.',
+    outputZoom:'Overall zoom (%)',outputZoomHelp:'Enlarge the center of the picture from 100 to 110% in 0.1% steps. Titles keep their position and size.',
+    zoomPresetHelp:'Try 102% to crop thin embedded black bars. Check faces and text near the edges.',
+    zoomReset:'Reset',zoomResetHelp:'Return overall zoom to 100%.',
+    zoomCompareHelp:'Preview at 100% zoom. Saving and exporting still use the settings.',
+    INVALID_OUTPUT_ZOOM:'Set overall zoom between 100 and 110% in 0.1% steps.',
+    reasonGlobalColor:'Global color',reasonZoom:'Overall zoom'
+  });
+  Object.assign(messages.ja,{
+    replaceVideos:'一括差し替え',replaceTitle:'通常動画とUP動画の一括差し替え',
+    replaceHelp:'配置やトリム、色、エフェクト、境界を残して、同一テイクの動画に差し替えます。',
+    replaceUp:'通常動画 → UP動画',replaceOriginal:'UP動画 → 通常動画',replaceQuality:'UP形式',
+    replaceAuto:'自動（ファイル名の逆順）',replaceQualityHelp:'自動では同一テイクの候補をファイル名の逆順で選びます。形式指定時は該当するUP動画だけを使います。',
+    replaceInfo:'素材フィルターに関係なく、同じテイクの動画を探します。配置位置・トリム・カラー・エフェクト・境界は維持します。元ファイルは変更されず、まとめてUndoできます。',
+    replaceSummary:'差し替え {count} 件　見送り {skip} 件　変更後の画面 {width} × {height}',
+    replaceApply:'まとめて差し替え',replaceEmpty:'この方向で差し替える動画は配置されていません。',replaceSkip:'見送り',
+    replaceUnknown:'ファイル名からテイクを特定できません。',replaceMissing:'対応する動画がありません。素材を追加した場合は「更新」を押してください。',
+    replaceAmbiguous:'同じ形式の候補が複数あります。',replaceFps:'フレームレートが一致しません。',
+    replaceShort:'差し替え先の動画が使用区間より短くなっています。',replaceClock:'トリム位置を正確に保持できません。',
+    spliceBoth:'ここで切り替え',spliceBefore:'前の末尾をここに',spliceAfter:'後の先頭をここに',
+    spliceBothHelp:'シーク位置で前の末尾と後の先頭を揃えます。カットインは内側のクリップだけを調整します。',
+    spliceBeforeHelp:'前のクリップの末尾だけをシーク位置に合わせます。',spliceAfterHelp:'後のクリップの先頭だけをシーク位置に合わせます。',
+    spliceInOnly:'本編を残し、カットインの先頭だけを調整します。',spliceOutOnly:'本編を残し、カットインの末尾だけを調整します。',
+    spliceBeforeRange:'前の末尾をここに設定できません。元動画の範囲内で1フレーム以上残してください。',
+    spliceAfterRange:'後の先頭をここに設定できません。元動画の範囲内で1フレーム以上残してください。',
+    spliceConflict:'この位置では前後の切り替えや既存のトランジションを維持できません。',
+    spliceBackground:'カットインの境界では背景クリップを維持します。',
+    transitionWhite:'白経由フェード',transitionBlack:'黒経由フェード',transitionCenter:'中央開き'
+  });
+  Object.assign(messages.en,{
+    replaceVideos:'Replace videos',replaceTitle:'Replace original and upscaled clips',
+    replaceHelp:'Switch to the same take while keeping timing, trims, colors, effects and boundaries.',
+    replaceUp:'Original → Upscaled',replaceOriginal:'Upscaled → Original',replaceQuality:'Upscale type',
+    replaceAuto:'Auto (reverse filename order)',replaceQualityHelp:'Auto checks matching takes in reverse filename order. Choose a type to restrict the search.',
+    replaceInfo:'All assets are searched regardless of filters. Replacements keep timing, trims, colors, effects and boundaries. Source files stay intact. Undo reverts the whole batch.',
+    replaceSummary:'Replace {count} · Skip {skip} · Resulting canvas {width} × {height}',
+    replaceApply:'Apply replacements',replaceEmpty:'No videos on the timeline match this direction.',replaceSkip:'Skipped',
+    replaceUnknown:'Cannot identify the take from the filename.',replaceMissing:'No matching video. Refresh after adding files.',
+    replaceAmbiguous:'Several candidates of the same type.',replaceFps:'Frame rates differ.',
+    replaceShort:'The replacement does not cover the used interval.',replaceClock:'Cannot preserve the exact trim timing.',
+    spliceBoth:'Switch here',spliceBefore:'End previous here',spliceAfter:'Start next here',
+    spliceBothHelp:'Align both edges to the playhead. For a cut-in, only its own edge moves.',
+    spliceBeforeHelp:'Set just the outgoing end at the playhead.',spliceAfterHelp:'Set just the incoming start at the playhead.',
+    spliceInOnly:'Only the start of the cut-in moves. The background stays intact.',spliceOutOnly:'Only the end of the cut-in moves. The background stays intact.',
+    spliceBeforeRange:'Choose an end inside the outgoing source and keep at least one frame.',
+    spliceAfterRange:'Choose a start inside the incoming source and keep at least one frame.',
+    spliceConflict:'This position would break the switch or remove an existing transition.',
+    spliceBackground:'The background stays intact at cut-in boundaries.',
+    transitionWhite:'Fade through white',transitionBlack:'Fade through black',transitionCenter:'Center open'
+  });
   function apply() {
     document.documentElement.lang = language;
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));

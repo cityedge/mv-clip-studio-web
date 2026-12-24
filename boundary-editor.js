@@ -13,6 +13,13 @@
       $('boundaryRestart').onclick=()=>this.preview.seek(this.preview.range.start);
       MVUI.frameSteps('boundaryPlay',this.preview,()=>!this.closing);
       $('boundarySeek').oninput=e=>this.preview.seek(Number(e.target.value));
+      for(const [id,side] of [['spliceBoth','both'],['spliceBefore','before'],['spliceAfter','after']]){
+        $(id).onclick=()=>{
+          if(this.closing||this.timeline.drag)return;
+          this.preview.pause();
+          this.mutate(()=>this.view.spliceAt(this.key,this.preview.time,side));
+        };
+      }
       $('boundaryRate').onchange=e=>this.preview.setRate(Number(e.target.value));
       $('boundaryLoop').onchange=e=>{this.preview.range.loop=e.target.checked;};
       $('boundaryPreferBefore').onchange=()=>this.change(this.boundary.aId);$('boundaryPreferAfter').onchange=()=>this.change(this.boundary.bId);
@@ -40,7 +47,10 @@
     }
     mutate(action){
       if(this.closing)return;const before=this.view.snapshot();
-      try{action();this.error(null);this.render();this.preview.refresh();}
+      try{
+        const at=action();this.error(null);this.render();
+        if(Number.isFinite(at))this.preview.seek(at);else this.preview.refresh();
+      }
       catch(e){this.view.restore(before);this.render();this.error(e.message);}
     }
     change(value){this.mutate(()=>this.view.setBoundary(this.key,value));}
@@ -58,6 +68,10 @@
       const m=this.view,pairMatches=b=>this.pair.includes(b.aId)&&this.pair.includes(b.bId),all=m.boundaries(),actual=all.find(b=>!b.hidden&&b.aId===this.pair[0]&&b.bId===this.pair[1])||all.find(b=>!b.hidden&&pairMatches(b))||all.find(pairMatches);
       const b=this.boundary=actual||m.boundaries(m.placements.filter(p=>this.pair.includes(p.id))).find(pairMatches);if(!b)return;
       this.key=b.key;this.pair=[b.aId,b.bId];this.detached=!actual;
+      const side=m.spliceSide(b);
+      $('spliceBefore').hidden=$('spliceAfter').hidden=side!=='both';
+      $('spliceNote').textContent=t(side==='both'?'boundaryTrimHelp':side==='after'?'spliceInOnly':'spliceOutOnly');
+      for(const id of ['spliceBefore','spliceAfter','spliceBoth'])$(id).disabled=this.detached||!!b.hidden;
       const focused=document.activeElement?.id;
       const seconds=((b.overlapEndTick??b.endTick)-(b.overlapStartTick??b.startTick))/m.timeScale;
       $('boundarySummary').textContent=t(b.kind==='overlap'?'boundaryOverlap':b.kind==='gap'?'boundaryGap':'boundaryCut')+' · '+time((b.overlapStartTick??b.startTick)/m.timeScale)+' – '+time((b.overlapEndTick??b.endTick)/m.timeScale)+' · '+t('boundaryDuration',{seconds:seconds.toFixed(3),frames:Number((seconds*m.fps).toFixed(3))});

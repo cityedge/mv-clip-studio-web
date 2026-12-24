@@ -9,7 +9,16 @@
   const filterInputs=[...document.querySelectorAll('.asset-type-filters input')];
   let prep=null;
   const removedSourceIds=new Set(),sourceArchive=new Map();
-  const outputPanel=new MVOutputPanel(model,{edit,music:()=>music,showTimeline:()=>{if(audition)void seekTimeline(timeline.time);}});
+  const outputPanel=new MVOutputPanel(model,{
+    edit,music:()=>music,
+    finish:(changes,group)=>editLive(()=>model.setFinishing(changes),group),
+    showTimeline:()=>{if(audition)void seekTimeline(timeline.time);outputPanel.updateGlobalStatus(timeline.time);},
+    compare:(mode,redraw)=>{
+      preview.painter.compare=mode;
+      outputPanel.updateGlobalStatus(timeline.time);
+      if(redraw&&model.duration)preview.request(preview.time);
+    }
+  });
   const titlePanel=new MVTitlePanel(model,editTitle);
   let renderedFile=null,choosingUpscaleFolder=false;
   const upscalePanel=new MVUpscale.Panel({latest:()=>renderedFile,run:upscaleMovie});
@@ -32,7 +41,7 @@
     if(expanded.open)syncExpandedSeek(value);
     $('timecode').replaceChildren(document.createTextNode(time(value)+' '));const total=document.createElement('span');total.textContent='/ '+time(preview.model.duration);$('timecode').append(total);
     $('playIcon').setAttribute('d',playing?'M6 4h4v16H6zm8 0h4v16h-4z':'m8 4 12 8-12 8z');$('play').dataset.title=playing?'pause':'play';$('play').title=t(playing?'pause':'play');$('play').setAttribute('aria-label',$('play').title);
-    if(!audition){timeline.updateTime(value,follow);updateClipNavigation();}
+    if(!audition){timeline.updateTime(value,follow);updateClipNavigation();outputPanel.updateGlobalStatus(value);}
   }
   function syncClipCursor(value){
     // The modal owns the decoder and audio. Only mirror the project clock here.
@@ -69,6 +78,7 @@
     $('export').disabled=busy||!has||model.placements.some(q=>{const s=model.sources.get(q.sourceId);return!s?.file||s.error||s.missing;})||!!(musicId&&(!music?.file||music.missing||music.error));
     $('deleteClip').disabled=busy||!p;updateClipNavigation();
     $('clearTimeline').disabled=busy||capturing||!store||!canClearTimeline();
+    $('replaceVideos').disabled=busy||capturing||!store||!model.placements.some(q=>model.sources.get(q.sourceId)?.kind==='video');
     $('undo').disabled=busy||!undo.length;$('redo').disabled=busy||!redo.length;$('swapMode').disabled=busy;
     $('removeAudio').disabled=busy;$('previewEmpty').hidden=!!preview.model.duration;$('previewCanvas').hidden=!preview.model.duration;timeline.busy=busy;document.body.classList.toggle('busy',busy);
     for(const button of $('boundaryLane').querySelectorAll('button'))button.disabled=busy||!!timeline.drag;
@@ -133,6 +143,7 @@
     notice(key,'error',error.names?{time:time(error.at),names:error.names.join(' / ')}:undefined);if(error.fileName)$('notice').textContent=error.fileName+' — '+$('notice').textContent;
   }
   function begin(title){
+    if(outputPanel.comparing)outputPanel.compare(null);
     busy=true;controller=new AbortController();preview.pause();controls();$('notice').hidden=true;noticeKey=null;
     $('progressTitle').textContent=t(title);$('progressMessage').textContent='';$('exportInfo').textContent='';$('progressBar').hidden=false;$('progressBar').removeAttribute('value');
     $('cancel').hidden=false;$('cancel').disabled=false;$('cancel').textContent=t('cancel');$('closeDialog').hidden=true;$('download').hidden=true;
@@ -193,15 +204,19 @@
   }
   function editTitle(key,value,group){
     if(busy||!store||model.title[key]===value)return;
-    // Consecutive keystrokes in one field make a single undo step.
+    editLive(()=>model.setTitle({[key]:value}),group);
+  }
+  function editLive(change,group){
+    if(busy||!store)return;
+    // A slider gesture or consecutive keystrokes share one undo step.
     const merge=group.before&&group.before===undo.at(-1)&&group.revision===model.revision;
     const before=merge?group.before:snapshot();
-    try{model.setTitle({[key]:value});}catch(e){showError(e);titlePanel.render(false);return;}
-    if(!merge)recordEdit(before);
+    try{change();}catch(e){showError(e);render();return;}
+    const changed=merge||recordEdit(before);
     group.before=before;group.revision=model.revision;
-    markForSave();
-    $('undo').disabled=false;$('redo').disabled=true;
+    if(changed){markForSave();$('undo').disabled=false;$('redo').disabled=true;}
     outputPanel.render(false,music);
+    outputPanel.updateGlobalStatus(timeline.time);
     if(audition)void seekTimeline(timeline.time);
     else if(model.duration)preview.request(preview.time);
   }
@@ -259,12 +274,16 @@
       restoreAssetFilters(data?.view?.assetFilters,result.sources);
       $('onlyUnplaced').checked=false;
     }
-    thumbGeneration++;thumbQueue=[];releaseSources(model.sources);model.sources=result.sources;model.restore(result.next.snapshot());
+    const previousSources=model.sources;
+    thumbGeneration++;thumbQueue=[];model.sources=result.sources;model.restore(result.next.snapshot());
     store=active;music=result.music;musicId=result.musicId;audition=null;preview.model=model;preview.setAudio(music?.url?music:null);selected=null;undo=[];redo=[];
     removedSourceIds.clear();sourceArchive.clear();
     auditions.clear();for(const {placementId,...settings}of data?.auditions||[])auditions.set(placementId,settings);
     timeline.fitMode=data?.view?.fit!==false;timeline.zoom=Math.max(.1,Math.min(400,Number(data?.view?.zoom)||32));timeline.scroll.scrollLeft=0;
     editVersion=1;savedVersion=0;saveError=null;preview.seek(Number(data?.view?.time)||0);
+    // The following save yields to the browser. Retire old thumbnails only
+    // after the asset list and timeline no longer reference their Blob URLs.
+    if(previousSources.size){render();releaseSources(previousSources);}
     if(result.removedTransitions.length)notice('boundaryTimingUpdated','warn',{count:result.removedTransitions.length});
     else if(!musicId&&prep.audioId&&!prepAudio())notice('prepAudioMissing','warn',{path:prep.audioPath||prep.audioId});
   }
@@ -374,14 +393,50 @@
     const s=model.sources.get(id);if(busy||!s?.missing)return;
     edit(()=>{model.commit(model.placements.filter(p=>p.sourceId!==id));sourceArchive.set(id,s);removedSourceIds.add(id);model.sources.delete(id);if(musicId===id){musicId=null;music=null;preview.setAudio(null);}if(!model.placements.some(p=>p.id===selected))selected=null;});
   }
-  const {assetFilterType}=MVWorkflow;
-  const assetCollator=new Intl.Collator('en',{numeric:true});
-  function compareAssets(a,b){
-    const key=a.name===b.name?'path':'name';
-    const left=a[key],right=b[key];
-    // Numeric comparison can tie different spellings such as T2 and T02.
-    return assetCollator.compare(left,right)||(left<right?-1:left>right?1:0);
+  const {assetFilterType,compareAssets}=MVWorkflow;
+  let replacements=null;
+  function planReplacements(){
+    const up=$('replaceDirection').value==='up';
+    $('replaceQualityRow').hidden=!up;
+    replacements=MVWorkflow.replacementPlan(model,up?$('replaceQuality').value:'original');
+    const {state,rows,count}=replacements;
+    const size=state?.output??model.outputSize;
+    $('replaceSummary').textContent=t('replaceSummary',{count,skip:rows.length-count,width:size.width,height:size.height});
+    $('replaceApply').disabled=!count;
+    const list=$('replaceList');list.replaceChildren();list.scrollTop=0;
+    if(!rows.length)list.textContent=t('replaceEmpty');
+    for(const row of rows){
+      const line=document.createElement('div'),at=document.createElement('time'),files=document.createElement('div');
+      at.textContent=time(row.at);
+      const before=document.createElement('div'),after=document.createElement('div');
+      before.textContent=row.source.path;
+      const dest=row.destination;
+      if(row.reason){
+        after.className='skipped';
+        after.textContent=t('replaceSkip')+' · '+t(row.reason);
+      }else{
+        after.className='matched';
+        after.textContent='→ '+dest.path+'  ('+dest.width+' × '+dest.height+')';
+      }
+      files.append(before,after);line.append(at,files);list.append(line);
+    }
   }
+  $('replaceVideos').onclick=async()=>{
+    if(busy||capturing||!store)return;
+    preview.pause();if(audition)await seekTimeline(timeline.time);
+    const normal=model.placements.some(p=>assetFilterType(model.sources.get(p.sourceId))==='video');
+    $('replaceDirection').value=normal?'up':'original';$('replaceQuality').value='auto';
+    planReplacements();$('replaceDialog').showModal();
+  };
+  $('replaceDirection').onchange=$('replaceQuality').onchange=planReplacements;
+  $('replaceCancel').onclick=()=>$('replaceDialog').close();
+  $('replaceDialog').onclose=()=>{replacements=null;};
+  $('replaceApply').onclick=()=>{
+    if(!replacements?.state||busy)return;
+    const {state}=replacements;
+    $('replaceDialog').close();
+    edit(()=>model.restore(state));
+  };
   function prepAudio(){
     return [...model.sources.values()].find(s=>s.kind==='audio'&&s.path===prep.audioPath&&!s.missing&&!s.error);
   }
@@ -648,7 +703,7 @@
   }
   window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();});window.addEventListener('drop',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();timeline.clearAssetDrop();});window.addEventListener('dragend',()=>{dragSourceId=null;timeline.clearAssetDrop();});
   document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||busy||openingDetail||clipEditor.open||boundaryEditor.open||audioEditor.open||$('progressDialog').open||$('cutDialog').open||$('clearDialog').open)return;
+    if(e.defaultPrevented||busy||openingDetail||clipEditor.open||boundaryEditor.open||audioEditor.open||$('progressDialog').open||$('cutDialog').open||$('clearDialog').open||$('replaceDialog').open)return;
     if(timeline.drag){if(e.key==='Escape'){e.preventDefault();timeline.cancelDrag?.();}return;}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void saveNow().catch(showError);return;}
     // A disabled camera or a hidden return button can leave keyboard focus on the document.

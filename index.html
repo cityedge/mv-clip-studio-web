@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MV Clip Studio Web</title>
-  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <link rel="stylesheet" href="style.css?v=1.3.0">
 </head>
 <body>
   <header class="app-header">
@@ -18,7 +18,7 @@
     </nav>
   </header>
   <main>
-    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.2.0</span></div>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.3.0</span></div>
     <div class="workspace-top" id="workspaceTop">
     <section class="preview-section" id="previewSection" aria-label="Preview">
       <div id="previewStage" class="preview-stage">
@@ -55,12 +55,21 @@
     </section>
     <div id="panelDivider" class="panel-divider" role="separator" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="75" aria-valuenow="65" tabindex="0" data-label="panelDivider"></div>
     <aside class="side-panel">
-    <div class="panel-tabs" role="tablist" data-label="workspaceTabs"><button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button><button id="titleTab" role="tab" aria-selected="false" aria-controls="titlePanel" tabindex="-1" data-i18n="titleTab"></button><button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button><button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button></div>
+    <div class="panel-tabs" role="tablist" data-label="workspaceTabs"><button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button><button id="globalTab" role="tab" aria-selected="false" aria-controls="globalPanel" tabindex="-1" data-i18n="globalTab" data-title="globalHelp"></button><button id="titleTab" role="tab" aria-selected="false" aria-controls="titlePanel" tabindex="-1" data-i18n="titleTab"></button><button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button><button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button></div>
     <section id="assetsPanel" class="asset-panel" role="tabpanel" aria-labelledby="assetsTab">
       <div class="asset-heading"><h2 id="assetsTitle" data-title="assets"><span data-i18n="assets"></span><span data-i18n="assetsTab"></span></h2><div class="asset-filter-bar"><div class="asset-type-filters" role="group" data-label="assetFilter"><label><input id="filterImages" data-title="filterImages" type="checkbox" value="image"><span data-i18n="image"></span></label><label><input id="filterVideos" data-title="filterVideos" type="checkbox" value="video" checked><span data-i18n="video"></span></label>
         <label><input id="filterUpscaled" data-title="filterUpscaled" type="checkbox" value="upscaled"><span data-i18n="upscaledVideos"></span><span class="up-short">UP</span></label>
         <label><input id="filterAudio" data-title="filterAudio" type="checkbox" value="audio" checked><span data-i18n="audioAssets"></span></label></div><button id="refreshAssets" data-i18n="refreshAssets" disabled></button><button id="autoPlaceAll" data-i18n="autoPlaceAll" disabled></button></div></div>
       <div id="assetList" class="asset-list"></div><p id="assetEmpty" class="muted" data-i18n="assetEmpty"></p>
+    </section>
+    <section id="globalPanel" class="global-panel" role="tabpanel" aria-labelledby="globalTab" hidden>
+      <div class="grade-tools">
+        <label><input id="globalEnabled" type="checkbox" data-title="globalEnabledHelp"><span data-i18n="globalEnabled"></span></label>
+        <button id="globalCompare" data-title="globalCompareHelp" aria-pressed="false"></button>
+        <button id="globalReset" data-i18n="colorReset" data-title="globalResetHelp"></button>
+      </div>
+      <div id="globalControls" class="panel-fields"></div>
+      <div id="globalStatus" class="muted"></div>
     </section>
     <section id="titlePanel" class="panel-fields" role="tabpanel" aria-labelledby="titleTab" hidden>
       <div class="title-heading">
@@ -124,6 +133,16 @@
           <div class="output-row size-inputs"><label><span data-i18n="width"></span><input id="projectWidth" type="number" min="2" max="16384" step="2"></label><span>×</span><label><span data-i18n="height"></span><input id="projectHeight" type="number" min="2" max="16384" step="2"></label><button id="applySize" data-i18n="applySize"></button></div>
           <label class="inline-check"><input id="sizeLock" type="checkbox" checked><span data-i18n="aspectLock"></span></label>
           <label><span data-i18n="projectFraming"></span><select id="projectFraming"><option value="contain" data-i18n="framingContain"></option><option value="cover" data-i18n="framingCover"></option></select></label>
+          <div class="zoom-settings">
+            <label for="outputZoom" data-i18n="outputZoom"></label>
+            <input id="outputZoom" type="range" min="100" max="110" step="0.1" data-title="outputZoomHelp">
+            <input id="outputZoomValue" type="number" min="100" max="110" step="0.1" data-label="outputZoom" data-title="outputZoomHelp">
+          </div>
+          <div class="grade-tools zoom-actions">
+            <button id="zoomPreset" data-title="zoomPresetHelp">102%</button>
+            <button id="zoomReset" data-i18n="zoomReset" data-title="zoomResetHelp"></button>
+            <button id="zoomCompare" data-title="zoomCompareHelp" aria-pressed="false"></button>
+          </div>
           <p class="muted" data-i18n="projectCanvasHelp"></p>
         </fieldset>
         <fieldset><legend data-i18n="videoEncoding"></legend>
@@ -167,6 +186,7 @@
           <button id="preferClip" data-i18n="preferClip" disabled></button>
           <button id="editClip" data-i18n="detailOpen" disabled></button>
           <button id="alignTimestamp" data-i18n="alignTimestamp" data-title="alignTimestampHelp" hidden></button>
+          <button id="replaceVideos" data-i18n="replaceVideos" data-title="replaceHelp" aria-haspopup="dialog" disabled></button>
           <button id="clearTimeline" data-i18n="clearTimeline" data-title="clearTimelineHelp" aria-haspopup="dialog" disabled></button>
         </div>
         <div class="zoom-tools">
@@ -224,6 +244,24 @@
     </div>
   </dialog>
   <input id="relinkFile" type="file" accept=".mp4,.png,.jpg,.jpeg,.webp,.bmp,.wav,.mp3" hidden>
+  <dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceInfo">
+    <h2 id="replaceTitle" data-i18n="replaceTitle"></h2>
+    <div class="replace-options">
+      <select id="replaceDirection" data-label="replaceTitle" data-title="replaceHelp">
+        <option value="up" data-i18n="replaceUp"></option><option value="original" data-i18n="replaceOriginal"></option>
+      </select>
+      <label id="replaceQualityRow"><span data-i18n="replaceQuality"></span>
+        <select id="replaceQuality" data-title="replaceQualityHelp">
+          <option value="auto" data-i18n="replaceAuto"></option>
+          <option>WQHD</option><option>FHD2</option><option>FHD</option><option>720P</option>
+        </select>
+      </label>
+    </div>
+    <p class="muted" id="replaceInfo" data-i18n="replaceInfo"></p>
+    <p id="replaceSummary" role="status"></p>
+    <div id="replaceList" tabindex="0"></div>
+    <div class="dialog-actions"><button id="replaceCancel" data-i18n="detailCancel"></button><button id="replaceApply" class="primary" data-i18n="replaceApply"></button></div>
+  </dialog>
   <dialog id="cutDialog" aria-labelledby="cutTitle">
     <div class="cut-heading"><h2 id="cutTitle" data-i18n="cutTitle"></h2>
       <label><input id="onlyUnplaced" type="checkbox" data-title="onlyUnplaced"><span data-i18n="onlyUnplaced"></span></label>
@@ -267,6 +305,11 @@
           <button id="temperaturePick" data-title="temperaturePickHelp" data-label="temperaturePick" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 3-3a3 3 0 0 1 4 4l-3 3m-7-6 9 9M12 6 4 14l-1 6 6-1 8-8"/></svg></button>
         </div>
         <button id="clipColorReset" data-i18n="colorReset" data-title="colorResetHelp"></button>
+      </div>
+      <div class="grade-tools clip-grade-tools">
+        <label><input type="checkbox" id="clipGlobalColor" data-title="clipGlobalHelp"><span data-i18n="clipGlobal"></span></label>
+        <button id="clipCompare" data-title="clipCompareHelp" aria-pressed="false"></button>
+        <button id="clipCopyColor" data-title="clipCopyHelp" data-i18n="clipCopy"></button>
       </div>
       </div>
       <div id="clipEffectsPane" role="tabpanel" aria-labelledby="clipEffectsTab" hidden>
@@ -343,7 +386,7 @@
     <p id="boundaryCutNote" class="muted" data-i18n="boundaryCutNote"></p>
     <p id="boundaryResult" role="status"></p>
     </div><div class="boundary-effect">
-    <fieldset class="boundary-transition"><legend data-i18n="transition"></legend><label><span data-i18n="transitionType"></span><select id="boundaryTransition"><option value="none" data-i18n="transitionNone"></option><option value="fade" data-i18n="transitionFade"></option><option value="wipe" data-i18n="transitionWipe"></option><option value="wipe_left" data-i18n="transitionWipeLeft"></option><option value="wipe_up" data-i18n="transitionWipeUp"></option><option value="wipe_down" data-i18n="transitionWipeDown"></option><option value="fade_blur" data-i18n="transitionBlur"></option></select></label><label><span data-i18n="transitionFrames"></span><input id="boundaryTransitionFrames" type="number" min="1" max="100000" step="1" value="8"></label><output id="boundaryTransitionRange"></output></fieldset>
+    <fieldset class="boundary-transition"><legend data-i18n="transition"></legend><label><span data-i18n="transitionType"></span><select id="boundaryTransition"><option value="none" data-i18n="transitionNone"></option><option value="fade" data-i18n="transitionFade"></option><option value="fade_white" data-i18n="transitionWhite"></option><option value="fade_black" data-i18n="transitionBlack"></option><option value="center_open" data-i18n="transitionCenter"></option><option value="wipe" data-i18n="transitionWipe"></option><option value="wipe_left" data-i18n="transitionWipeLeft"></option><option value="wipe_up" data-i18n="transitionWipeUp"></option><option value="wipe_down" data-i18n="transitionWipeDown"></option><option value="fade_blur" data-i18n="transitionBlur"></option></select></label><label><span data-i18n="transitionFrames"></span><input id="boundaryTransitionFrames" type="number" min="1" max="100000" step="1" value="8"></label><output id="boundaryTransitionRange"></output></fieldset>
     <p id="boundaryTransitionNote" class="muted" data-i18n="transitionHelp" hidden></p>
     </div></div></div></div>
     <div class="boundary-controls">
@@ -351,7 +394,12 @@
     <div class="boundary-view-tools"><span data-i18n="boundaryView"></span><button id="boundaryPanLeft" data-title="boundaryPanLeft">←</button><button id="boundaryZoomOut" data-title="boundaryZoomOut">−</button><button id="boundaryZoomIn" data-title="boundaryZoomIn">＋</button><button id="boundaryPanRight" data-title="boundaryPanRight">→</button><button id="boundaryFit" data-i18n="boundaryFit"></button><button id="boundaryFitPair" data-i18n="boundaryFitPair"></button><output id="boundaryViewRange"></output></div>
     </div>
     <div id="boundaryTimeline" class="boundary-timeline"><canvas id="boundaryOverview" width="960" height="128" data-label="boundaryOverview"></canvas></div>
-    <p class="muted" data-i18n="boundaryTrimHelp"></p>
+    <div class="boundary-splice">
+      <button id="spliceBoth" data-i18n="spliceBoth" data-title="spliceBothHelp"></button>
+      <button id="spliceBefore" data-i18n="spliceBefore" data-title="spliceBeforeHelp"></button>
+      <button id="spliceAfter" data-i18n="spliceAfter" data-title="spliceAfterHelp"></button>
+      <span class="muted" id="spliceNote"></span>
+    </div>
     <input id="boundarySeek" class="clip-edit-seek" type="range" data-label="seek">
     <p id="boundaryError" class="error-text" role="alert" hidden></p>
     <div class="dialog-actions"><button id="boundaryCancel" data-i18n="detailCancel"></button><button id="boundaryApply" class="primary" data-i18n="detailApply"></button></div>
@@ -383,7 +431,7 @@
     <div class="dialog-actions"><button id="cancel" data-i18n="cancel"></button><a id="download" class="button primary" hidden data-i18n="download"></a><button id="closeDialog" data-i18n="close" hidden></button></div>
   </dialog>
   <script src="vendor/browser-media-io.js"></script>
-  <script src="i18n.js?v=1.2.0"></script><script src="ui.js?v=1.2.0"></script><script src="model.js?v=1.2.0"></script><script src="project.js?v=1.2.0"></script><script src="workflow.js?v=1.2.0"></script><script src="recent-folder.js?v=1.2.0"></script><script src="timed-placement.js?v=1.2.0"></script><script src="frames.js?v=1.2.0"></script><script src="media.js?v=1.2.0"></script>
-  <script src="color-mask.js?v=1.2.0"></script><script src="color.js?v=1.2.0"></script><script src="temperature.js?v=1.2.0"></script><script src="preview.js?v=1.2.0"></script><script src="timeline.js?v=1.2.0"></script><script src="clip-timeline.js?v=1.2.0"></script><script src="clip-effects.js?v=1.2.0"></script><script src="clip-editor.js?v=1.2.0"></script><script src="boundary-timeline.js?v=1.2.0"></script><script src="boundary-editor.js?v=1.2.0"></script><script src="audio-editor.js?v=1.2.0"></script><script src="output-panel.js?v=1.2.0"></script><script src="title-panel.js?v=1.2.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.2.0"></script><script src="upscale.js?v=1.2.0"></script><script src="app.js?v=1.2.0"></script>
+  <script src="i18n.js?v=1.3.0"></script><script src="ui.js?v=1.3.0"></script><script src="model.js?v=1.3.0"></script><script src="project.js?v=1.3.0"></script><script src="workflow.js?v=1.3.0"></script><script src="recent-folder.js?v=1.3.0"></script><script src="timed-placement.js?v=1.3.0"></script><script src="frames.js?v=1.3.0"></script><script src="media.js?v=1.3.0"></script>
+  <script src="color-mask.js?v=1.3.0"></script><script src="color.js?v=1.3.0"></script><script src="temperature.js?v=1.3.0"></script><script src="preview.js?v=1.3.0"></script><script src="timeline.js?v=1.3.0"></script><script src="clip-timeline.js?v=1.3.0"></script><script src="clip-effects.js?v=1.3.0"></script><script src="clip-editor.js?v=1.3.0"></script><script src="boundary-timeline.js?v=1.3.0"></script><script src="boundary-editor.js?v=1.3.0"></script><script src="audio-editor.js?v=1.3.0"></script><script src="output-panel.js?v=1.3.0"></script><script src="title-panel.js?v=1.3.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.3.0"></script><script src="upscale.js?v=1.3.0"></script><script src="app.js?v=1.3.0"></script>
 </body>
 </html>

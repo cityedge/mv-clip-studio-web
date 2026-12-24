@@ -31,11 +31,9 @@
     static ready=ready;
     render(src,c){
       const w=src.width,h=src.height;let picture=src;
-      if(c.soft){
-        const sigma=.012*Math.min(w,h),pad=Math.ceil(4*sigma),padded=canvas(this,'padded',w+2*pad,h+2*pad),mix=canvas(this,'soft',w,h),edge=padded.getContext('2d'),ctx=mix.getContext('2d');
-        for(const [sx,sw,x,dw]of [[0,1,0,pad],[0,w,pad,w],[w-1,1,pad+w,pad]])for(const [sy,sh,y,dh]of [[0,1,0,pad],[0,h,pad,h],[h-1,1,pad+h,pad]])edge.drawImage(src,sx,sy,sw,sh,x,y,dw,dh);
-        ctx.drawImage(src,0,0);ctx.save();ctx.globalAlpha=c.soft/100;ctx.filter='blur('+sigma+'px)';ctx.drawImage(padded,-pad,-pad);ctx.restore();picture=mix;
-      }
+      // Only the wider pass is animated.
+      if(c.soft_fine)picture=(this.fine??=new SoftBlur()).render(picture,c.soft_fine/100,.003*Math.min(w,h));
+      if(c.soft)picture=(this.soft??=new SoftBlur()).render(picture,c.soft/100,.012*Math.min(w,h));
       const filters=[];
       if(c.temperature){
         const shift=MVModel.temperatureGain*c.temperature,peak=1+Math.abs(shift),balance=canvas(this,'balance',w,h),ctx=balance.getContext('2d');
@@ -44,6 +42,7 @@
         filters.push('brightness('+Math.min(peak,1.3)+')');
       }
       if(c.saturation)filters.push('saturate('+(100+c.saturation)+'%)');if(c.sepia)filters.push('sepia('+c.sepia+'%)');
+      if(c.hue)filters.push('hue-rotate('+c.hue+'deg)');
       if(c.brightness)filters.push('brightness('+(100+c.brightness)+'%)');if(c.contrast)filters.push('contrast('+(100+c.contrast)+'%)');
       const result=canvas(this,'result',w,h),ctx=result.getContext('2d');ctx.save();if(c.flip_horizontal){ctx.translate(w,0);ctx.scale(-1,1);}ctx.globalCompositeOperation='copy';ctx.filter=filters.join(' ')||'none';ctx.drawImage(picture,0,0);ctx.restore();
       if(c.gamma)applyGamma(ctx,w,h,c.gamma);

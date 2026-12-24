@@ -1,43 +1,41 @@
-# MV Clip Studio Web v1.2.0
+# MV Clip Studio Web v1.3.0
 
-## v1.1.1からの変更点
+## v1.2.0からの変更点
 
-### クリップに動きと色の変化を付ける
+- **通常動画とUP動画の一括差し替え**　通常動画で編集し、完成前に同じテイクのUP動画に切り替えられます。逆方向も可能です。「更新」で素材を読み込み、タイムラインの「一括差し替え」で変更先と見送り理由を確認します。位置・トリム・優先順位・カラー・エフェクト・試聴区間・境界を維持します。
+- **全体カラーと個別補正**　作品全体に共通の色調を重ね、特定の配置だけ除外できます。色合い・前段ソフト、補正前との比較、前のクリップからのカラーコピーを追加しました。
+- **境界の編集**　「ここで切り替え」でシーク位置に前後のトリムを揃えます。片側だけの操作も可能です。白経由フェード、黒経由フェード、中央開きの3種類を追加しました。
+- **全体の拡大率**　「出力」で100〜110％を0.1％刻みで指定できます。タイトルと出力寸法を保ちながら、映像の端に焼き込まれた細い黒帯を隠せます。
+- **素材更新時の修正**　素材一覧とタイムラインを再描画してから古いサムネイルを解放するようにしました。
 
-動画または静止画をダブルクリックし、「クリップの調整・設定」の **「エフェクト」** を開きます。例えば、静止画に「明るさ → 先頭 → −100」と「カメラ → ズームイン」を設定すると、黒から映像が現れ、そのままゆっくり拡大します。
+### 通常動画で編集し、UP動画で仕上げる
 
-- **明るさ・ソフト・彩度**　「先頭」「末尾」「先頭＋末尾」「全体」を項目別に選択できます。明るさは−100で黒、0でカラー補正後の映像、＋100で白になります。ピントを合わせる演出や、白黒からカラーへの変化も作れます。
-- **カメラ**　ズームイン・アウトと上下左右のパンに対応。開始・終了の拡大率とX・Y位置を調整し、「等速」「なめらか」を選べます。
-- **タイミング**　トリム後の長さが基準です。先頭と末尾は各12フレームが初期値です。短いクリップでは長さを比例して縮めます。カットインで隠れても動きは続きます。
-- **確認と出力**　適用済みのクリップには「FX」、調整画面には各効果の範囲を色付きの線で表示します。エフェクトは各クリップに適用してからトランジションで合成し、最後にタイトルを描画します。プレビュー、スナップショット、MP4に反映され、映像は再エンコードされます。
+1. 作品フォルダにUP動画を追加し、素材の「更新」を押します。「更新」すると以前のUndo履歴は消えます。
+2. **一括差し替え** で「通常動画 → UP動画」を選びます。「自動」は同じテイクの候補をファイル名の逆順で選びます。WQHD、FHD2、FHD、720Pの指定も可能です。チェックを外した種類の動画も検索します。
+3. 変更先と変更後の画面サイズを確認して **まとめて差し替え** を押します。解像度が「自動」のときは再計算します。元ファイルは残り、差し替え全体を一度のUndoで戻せます。
 
-### タイムラインを編集する
+カットとテイクに加えて生成方式、顔補修の有無、曲名、時刻も照合します。同じ形式の候補が複数ある場合、フレームレートが異なる場合、使用区間を正確に保てない場合などは、その配置を見送ります。
 
-- **境界をCtrl＋クリック**　トランジションがなければ8フレームのフェードを設定します。設定済みなら種類を問わず解除します。ワイプからフェードへ変えるには同じ境界を2回Ctrl＋クリックします。設定済みの境界は青色です。通常のクリックで詳細を編集できます。
-- **タイムラインをクリア**　確認後に映像と音源の配置、クリップ調整、試聴区間、境界設定を解除し、音源位置と同期補正を0秒、出力範囲を全体に戻します。素材ファイル、書き出し済みの動画、タイトル、解像度、画質設定は残ります。クリア直後はUndoで復元できます。素材更新やフォルダの開き直しで履歴が消える前に操作してください。
+### 境界を調整する
 
-### 素材を選ぶ
-
-- **フィルターの保存**　静止画・動画・UP動画・音源のチェック状態を作品ごとに自動保存します。4項目すべてオフでも復元します。未設定の作品では、読み込めるUP動画があればUP動画を優先します。あとから追加した場合は「UP動画」をオンにしてください。
-- **新しいUP動画名**　`UP_FHD2` と `UP_720P` を追加し、従来の `UP_FHD`、`UP_WQHD` と合わせてフィルターとテイク表示に対応しました。全自動配置は従来どおり、表示中の動画をファイル名の逆順で試し、同名の場合だけ相対パスで順序を決めます。
+「ここで切り替え」は元動画の位置を保ち、前の末尾と後の先頭を同じフレームに揃えます。A–B–Aのカットインでは長いAを残し、Bの入口か出口だけを動かします。どちらかの素材が届かない場合や他の遷移と衝突する場合、両側を元の状態に保ちます。
 
 ### 最初に確認すること
 
-**編集にはMV Clip Prepの `project.json` が必要です。** 開くと自動保存されるため、切り替え前に作品フォルダ全体を複製してください。v1.1.1の編集を開けます。**エフェクトを使うと編集ファイルは形式9になり、v1.1.1以前では開けません。** エフェクトがない作品の保存形式は8です。MV Clip Workflow v0.7.0には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
+**旧版でも作業する場合は、開く前に作品フォルダ全体を複製してください。** v1.2.0の作品を開けます。新しいカラー設定、100％以外の全体拡大率、新しいトランジションを保存すると形式10になり、v1.2.0以前では開けません。差し替えとトリムだけでは形式10になりません。
 
-オフライン利用では `MV_Clip_Studio_Web_v1.2.0.zip` をすべて展開し、Windows版ChromeまたはEdgeで `index.html` を開きます。日英マニュアルを同梱しています。
+編集にはMV Clip Prepの `project.json` が必要です。フォルダを開くと自動保存されます。形式10の設定がない場合は、クリップエフェクトがあれば形式9、なければ形式8で保存します。MV Clip Workflow v0.7.0には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
 
-## What's new since v1.1.1
+オフラインではアプリZIPをすべて展開し、Windows版ChromeまたはEdgeで `index.html` を開きます。日英マニュアルを同梱しています。
 
-- **Clip effects** — Double-click a video or still and select **Effects**. Animate brightness, soft focus and saturation at the start, end, both ends or across the full clip. Fade to black (−100) or white (+100), pull focus or restore color from monochrome. The default duration at each end is 12 frames.
-- **Camera** — Pan in four directions or zoom in and out. Customize the start and end zoom, X/Y crop position and linear or smooth motion. Effects follow trims, compress to fit short clips and continue behind cut-ins.
-- **Preview and export** — Look for the FX badge and colored timing strips. Preview, PNG snapshots and MP4 use the same effects. The editor processes each clip before transitions and draws titles last. Clip effects require video re-encoding.
-- **Boundary shortcut** — Ctrl+click a boundary to add an 8-frame fade or remove any existing transition. Blue marks an active transition. Ctrl+click twice to replace a wipe with a fade.
-- **Clear timeline** — After confirmation, clear all placements, clip adjustments, audition ranges and boundary settings. Audio offsets reset to zero and the export range resets to Full. Media, exports, titles, resolution and quality settings stay intact. Undo before refreshing assets or reopening the folder.
-- **Saved filters** — All four asset filters are remembered per project, even when all are off. Upscaled is preferred only if no selection is saved and a usable upscaled video exists.
-- **Workflow filenames** — The Upscaled filter and take labels now recognize `UP_FHD2` and `UP_720P` alongside `UP_FHD` and `UP_WQHD`. Auto-place all still tries visible videos in reverse filename order and breaks ties by relative path.
+## What's new since v1.2.0
 
-**Compatibility** — Keep your MV Clip Prep `project.json` and back up the whole folder before opening it. The editor saves on open. You can open v1.1.1 edits. Projects with clip effects use format 9, which v1.1.1 and earlier cannot open. Projects without effects still save in format 8. For Workflow v0.7.0 use [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/). For offline use, extract the entire app ZIP and open `index.html` in desktop Chrome or Edge on Windows.
+Use **Replace videos** to switch between originals and upscaled versions of the same take while keeping your edits. Apply **Global color** with per-clip exclusions, adjust hue and fine soft focus, compare grades and copy the previous clip’s colors. In the boundary editor, use **Switch here** to trim at the playhead. Try **Fade through white**, **Fade through black** or **Center open**. **Overall zoom** crops thin borders without resizing the title. Asset refresh now keeps old thumbnails available until the new view is ready.
+
+Back up your project before opening it. The new color settings, overall zoom above 100% and new transitions require format 10, which v1.2.0 and earlier cannot open. Without them, the editor saves format 9 for clip effects or format 8 otherwise.
+
+Keep the MV Clip Prep `project.json` in your project folder. The editor saves on open. For offline use, extract the entire app ZIP and open `index.html` in Chrome or Edge on Windows.
+
 
 ## 対応範囲と制限
 
@@ -50,7 +48,7 @@
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.2.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.3.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`：配布ZIPのSHA-256。
 - `RELEASE_NOTES.md`　このリリースノート。
@@ -60,6 +58,12 @@
 ## 過去のリリース
 
 以下は各版の公開当時の仕様です。現行版での再開条件は冒頭の「最初に確認すること」を参照してください。
+
+### v1.2.0の主な変更点
+
+- クリップごとに明るさ・ソフト・彩度を時間に沿って変化させ、パンとズームを設定できる「エフェクト」を追加しました。エフェクトを使う作品の保存形式は9です。
+- 境界のCtrl＋クリックによるフェード設定・遷移解除、青色の遷移表示、タイムラインのクリアに対応しました。
+- 素材フィルターの選択を作品に保存し、UP動画の判定に `UP_FHD2` と `UP_720P` を追加しました。
 
 ### v1.1.1の主な変更点
 
