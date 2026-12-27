@@ -1,41 +1,44 @@
-# MV Clip Studio Web v1.3.0
+# MV Clip Studio Web v1.4.0
 
-## v1.2.0からの変更点
+## v1.3.0からの変更点
 
-- **通常動画とUP動画の一括差し替え**　通常動画で編集し、完成前に同じテイクのUP動画に切り替えられます。逆方向も可能です。「更新」で素材を読み込み、タイムラインの「一括差し替え」で変更先と見送り理由を確認します。位置・トリム・優先順位・カラー・エフェクト・試聴区間・境界を維持します。
-- **全体カラーと個別補正**　作品全体に共通の色調を重ね、特定の配置だけ除外できます。色合い・前段ソフト、補正前との比較、前のクリップからのカラーコピーを追加しました。
-- **境界の編集**　「ここで切り替え」でシーク位置に前後のトリムを揃えます。片側だけの操作も可能です。白経由フェード、黒経由フェード、中央開きの3種類を追加しました。
-- **全体の拡大率**　「出力」で100〜110％を0.1％刻みで指定できます。タイトルと出力寸法を保ちながら、映像の端に焼き込まれた細い黒帯を隠せます。
-- **素材更新時の修正**　素材一覧とタイムラインを再描画してから古いサムネイルを解放するようにしました。
+- **独立プロジェクト**　音源と写真、手元の動画だけで編集を始められます。新しい作品フォルダに `project.json` は不要です。MV Clip Prepの企画があれば、これまでどおりカットとテイク、指定音源を読み取ります。
+- **写真を曲全体に配置**　独立プロジェクトで映像トラックが空のとき、「全自動配置」で時刻指定のない静止画をファイル名順に並べ、曲の長さに合わせて均等に配分します。
+- **写真の切り替え時刻を調整**　隙間なく接する静止画の境界マーカーを左右にドラッグできます。前後2枚の合計時間、音源の位置、トランジションの種類と長さを保ちます。
+- **8種類のカラープリセット**　「全体カラー」でMV Still Studioのレトロな色調を重ねられます。効き具合は0〜150。手動補正を残したまま比較でき、クリップごとの適用除外も使えます。GPU／CPUマークはプリセットの処理方式を示します。
+- **プレビュー品質**　「自動」「高画質」「軽量」を追加しました。「自動」と「軽量」は負荷に応じて解像度、描画頻度の順で下げます。音源の速度と映像の効果は保ち、停止・コマ送り・PNG撮影はプロジェクト解像度で描画します。素材の単独プレビューから撮影するPNGもプロジェクト解像度になります。
 
-### 通常動画で編集し、UP動画で仕上げる
+### 写真と音楽でMVを作る
 
-1. 作品フォルダにUP動画を追加し、素材の「更新」を押します。「更新」すると以前のUndo履歴は消えます。
-2. **一括差し替え** で「通常動画 → UP動画」を選びます。「自動」は同じテイクの候補をファイル名の逆順で選びます。WQHD、FHD2、FHD、720Pの指定も可能です。チェックを外した種類の動画も検索します。
-3. 変更先と変更後の画面サイズを確認して **まとめて差し替え** を押します。解像度が「自動」のときは再計算します。元ファイルは残り、差し替え全体を一度のUndoで戻せます。
-
-カットとテイクに加えて生成方式、顔補修の有無、曲名、時刻も照合します。同じ形式の候補が複数ある場合、フレームレートが異なる場合、使用区間を正確に保てない場合などは、その配置を見送ります。
-
-### 境界を調整する
-
-「ここで切り替え」は元動画の位置を保ち、前の末尾と後の先頭を同じフレームに揃えます。A–B–Aのカットインでは長いAを残し、Bの入口か出口だけを動かします。どちらかの素材が届かない場合や他の遷移と衝突する場合、両側を元の状態に保ちます。
+1. 音源と写真を新しいフォルダに入れ、「フォルダを開く」で選びます。上部に「独立プロジェクト」と表示されます。
+2. 使う曲の「音源に設定」を押し、「静止画」をオンにして「全自動配置」を押します。時刻付き動画もある場合は「動画」と「UP動画」をオフにすると、写真だけを均等に配置できます。
+3. 曲に合わせて「境界」行のマーカーをドラッグします。クリップをダブルクリックすると「エフェクト」でパンやズームを指定できます。「全体カラー」で色調を整え、「出力」で画面サイズと出力範囲を確認してMP4を書き出します。
 
 ### 最初に確認すること
 
-**旧版でも作業する場合は、開く前に作品フォルダ全体を複製してください。** v1.2.0の作品を開けます。新しいカラー設定、100％以外の全体拡大率、新しいトランジションを保存すると形式10になり、v1.2.0以前では開けません。差し替えとトリムだけでは形式10になりません。
+**旧版でも作業する場合は、開く前に作品フォルダ全体を複製してください。** v1.3.0のPrep連携作品は元の企画と一緒に開けます。開くと自動保存されます。
 
-編集にはMV Clip Prepの `project.json` が必要です。フォルダを開くと自動保存されます。形式10の設定がない場合は、クリップエフェクトがあれば形式9、なければ形式8で保存します。MV Clip Workflow v0.7.0には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
+| 作品と設定 | 保存形式 | v1.3.0での再開 |
+| --- | --- | --- |
+| Prep連携、カラープリセットなし | 8〜10（従来どおり） | 可 |
+| 独立プロジェクト、カラープリセットなし | 11 | 不可 |
+| カラープリセットを選択中（両方式共通） | 12 | 不可 |
+
+プリセットを一時的にオフにした場合や効き具合を0にした場合も形式12です。「なし」に戻して保存すると、ほかの設定に応じた形式に戻ります。
+
+作品の種類は初回に決まります。Prep連携作品を再開するときは元の `project.json` が必要です。MV Clip Workflow v0.7.0やPrep導入前の編集には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
 
 オフラインではアプリZIPをすべて展開し、Windows版ChromeまたはEdgeで `index.html` を開きます。日英マニュアルを同梱しています。
 
-## What's new since v1.2.0
+## What's new since v1.3.0
 
-Use **Replace videos** to switch between originals and upscaled versions of the same take while keeping your edits. Apply **Global color** with per-clip exclusions, adjust hue and fine soft focus, compare grades and copy the previous clip’s colors. In the boundary editor, use **Switch here** to trim at the playhead. Try **Fade through white**, **Fade through black** or **Center open**. **Overall zoom** crops thin borders without resizing the title. Asset refresh now keeps old thumbnails available until the new view is ready.
+Start a standalone project with a folder of music, photos and videos. MV Clip Prep projects still open with their original plan. In an empty standalone timeline, **Auto-place all** can distribute untimed photos across the song. Drag a cut between adjacent stills to change the timing while keeping the transition.
 
-Back up your project before opening it. The new color settings, overall zoom above 100% and new transitions require format 10, which v1.2.0 and earlier cannot open. Without them, the editor saves format 9 for clip effects or format 8 otherwise.
+**Global color** adds eight adjustable retro presets and a GPU/CPU indicator for preset processing. **Auto**, **High** and **Light** control playback quality. Auto and Light reduce rendering work under load while keeping effects and audio timing. Paused frames, frame steps and PNG snapshots use the project resolution, including snapshots of individual source files.
 
-Keep the MV Clip Prep `project.json` in your project folder. The editor saves on open. For offline use, extract the entire app ZIP and open `index.html` in Chrome or Edge on Windows.
+Back up the folder before opening it. The editor saves automatically. Without a color preset, linked Prep projects retain formats 8–10 and standalone projects use format 11. Selecting a preset uses format 12 even if disabled or set to zero. Choose **None** to remove it. Versions through v1.3.0 cannot open formats 11 or 12.
 
+To work offline, extract the entire app ZIP and open `index.html` in Chrome or Edge on Windows. Reopen the same folder to resume. Keep the original `project.json` for linked Prep projects.
 
 ## 対応範囲と制限
 
@@ -48,9 +51,9 @@ Keep the MV Clip Prep `project.json` in your project folder. The editor saves on
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.3.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
-- `browser-media-io-sources-0.8.1.zip`：同梱メディアライブラリの対応ソース。通常利用では不要。
-- `SHA256SUMS.txt`：配布ZIPのSHA-256。
+- `MV_Clip_Studio_Web_v1.4.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
+- `browser-media-io-sources-0.8.1.zip`　同梱メディアライブラリの対応ソース。通常利用では不要。
+- `SHA256SUMS.txt`　配布ZIPのSHA-256。
 - `RELEASE_NOTES.md`　このリリースノート。
 
 本体の独自コードはMIT、同梱ライブラリはそれぞれのライセンスです。詳細はアプリZIP内の`THIRD_PARTY_NOTICES.md`を参照してください。
@@ -58,6 +61,14 @@ Keep the MV Clip Prep `project.json` in your project folder. The editor saves on
 ## 過去のリリース
 
 以下は各版の公開当時の仕様です。現行版での再開条件は冒頭の「最初に確認すること」を参照してください。
+
+### v1.3.0の主な変更点
+
+- 編集内容を保った通常動画とUP動画の一括差し替え。素材更新時のサムネイル表示を修正。
+- 全体カラーと適用除外、色合いと前段ソフト、補正前との比較、前クリップからのカラーコピー。
+- 境界の「ここで切り替え」、白経由フェード、黒経由フェード、中央開き、全体の拡大率。
+
+[当時のリリースノートと配布物](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.3.0)
 
 ### v1.2.0の主な変更点
 

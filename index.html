@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MV Clip Studio Web</title>
-  <link rel="stylesheet" href="style.css?v=1.3.0">
+  <link rel="stylesheet" href="style.css?v=1.4.0">
 </head>
 <body>
   <header class="app-header">
@@ -18,7 +18,7 @@
     </nav>
   </header>
   <main>
-    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.3.0</span></div>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="standaloneStatus" data-i18n="standalone" data-title="standaloneHint" hidden></span><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.4.0</span></div>
     <div class="workspace-top" id="workspaceTop">
     <section class="preview-section" id="previewSection" aria-label="Preview">
       <div id="previewStage" class="preview-stage">
@@ -29,6 +29,13 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
             <span data-i18n="expandPreview"></span>
           </button>
+          <label class="quality-label" for="previewQuality" data-i18n="previewQuality"></label>
+          <select id="previewQuality" data-label="previewQuality" data-title="previewQualityHelp">
+            <option value="auto" data-i18n="previewAuto"></option>
+            <option value="high" data-i18n="previewHigh"></option>
+            <option value="light" data-i18n="previewLight"></option>
+          </select>
+          <span id="playbackStatus" class="playback-status" hidden></span>
         </div>
         <canvas id="previewCanvas" width="960" height="540" hidden></canvas>
         <button id="previewEmpty" type="button" class="preview-empty" disabled>
@@ -67,6 +74,20 @@
         <label><input id="globalEnabled" type="checkbox" data-title="globalEnabledHelp"><span data-i18n="globalEnabled"></span></label>
         <button id="globalCompare" data-title="globalCompareHelp" aria-pressed="false"></button>
         <button id="globalReset" data-i18n="colorReset" data-title="globalResetHelp"></button>
+      </div>
+      <div class="preset-row">
+        <div class="preset-picker">
+          <label data-title="presetEnableHint"><input type="checkbox" id="presetEnabled" data-label="presetEnable"><span data-i18n="presetLabel"></span></label>
+          <select id="colorPreset" data-label="presetLabel">
+            <option value="" data-i18n="presetNone"></option>
+          </select>
+          <span id="presetBackend" hidden></span>
+        </div>
+        <div class="preset-strength">
+          <label for="presetStrength" data-i18n="presetStrength"></label>
+          <input type="range" id="presetStrength" min="0" max="150" step="1" value="100" data-title="presetStrengthHint">
+          <input type="number" id="presetValue" min="0" max="150" step="1" value="100" data-label="presetStrength" data-title="presetStrengthHint">
+        </div>
       </div>
       <div id="globalControls" class="panel-fields"></div>
       <div id="globalStatus" class="muted"></div>
@@ -217,6 +238,7 @@
             </div>
             <div id="outputStart" class="output-end output-start" hidden><span data-i18n="outputStart"></span></div><div id="outputEnd" class="output-end" hidden><span data-i18n="outputEnd"></span></div>
             <div id="playhead" class="playhead"><div></div></div>
+            <div id="rollGuide" class="roll-guide" hidden><span></span></div>
             <div id="insertMarker" class="insert-marker" hidden><span id="dropTime"></span></div>
           </div>
         </div>
@@ -276,7 +298,7 @@
     <p id="clipEditHelp" class="muted" data-i18n="detailHelp"></p>
     <div class="clip-color-workspace"><div class="clip-edit-stage clip-preview-layout">
       <div class="clip-preview-meta">
-        <div class="clip-edit-clock"><output id="clipEditTime"></output><output id="clipEditLocalTime"></output></div>
+        <div class="clip-edit-clock"><output id="clipEditTime"></output><output id="clipEditLocalTime"></output><span id="clipPlaybackStatus" class="playback-status" hidden></span></div>
         <div class="clip-preview-settings">
           <label><span data-i18n="detailSpeed"></span><select id="clipEditRate"><option value="1">1×</option><option value="0.8">0.8×</option><option value="0.7">0.7×</option><option value="0.6">0.6×</option><option value="0.5">0.5×</option></select></label>
           <label><input id="clipEditLoop" type="checkbox" checked><span data-i18n="detailLoop"></span></label>
@@ -377,7 +399,7 @@
   <dialog id="boundaryDialog" class="clip-dialog boundary-dialog" aria-labelledby="boundaryTitle">
     <div class="boundary-heading"><h2 id="boundaryTitle" data-i18n="boundaryEdit"></h2><p id="boundarySummary" class="boundary-summary"></p></div>
     <div class="boundary-workspace">
-    <div class="boundary-preview"><div class="clip-edit-stage"><canvas id="boundaryCanvas" width="640" height="360"></canvas></div><div class="clip-edit-clock"><output id="boundaryTime"></output><span id="boundaryAudioName"></span></div></div>
+    <div class="boundary-preview"><div class="clip-edit-stage"><canvas id="boundaryCanvas" width="640" height="360"></canvas></div><div class="clip-edit-clock"><output id="boundaryTime"></output><span id="boundaryPlaybackStatus" class="playback-status" hidden></span><span id="boundaryAudioName"></span></div></div>
     <div class="boundary-settings">
     <div class="boundary-cards"><section id="boundaryBefore"></section><section id="boundaryAfter"></section></div>
     <div class="boundary-options"><div class="boundary-choice">
@@ -408,7 +430,7 @@
   <dialog id="audioDialog" class="clip-dialog audio-dialog" aria-labelledby="audioEditTitle">
     <div class="clip-edit-heading"><h2 id="audioEditTitle" data-i18n="audioEditTitle"></h2><strong id="audioEditName"></strong></div>
     <div class="audio-edit-workspace">
-      <div><div class="clip-edit-stage"><canvas id="audioEditCanvas" width="640" height="360"></canvas></div><output id="audioEditTime"></output></div>
+      <div><div class="clip-edit-stage"><canvas id="audioEditCanvas" width="640" height="360"></canvas></div><output id="audioEditTime"></output> <span id="audioPlaybackStatus" class="playback-status" hidden></span></div>
       <div class="audio-edit-settings">
         <section><label for="audioGlobalStart" data-i18n="audioGlobalStart"></label><div class="audio-value"><input id="audioGlobalStart" type="number" min="0" max="86400" step="0.001"><button id="audioGlobalEarlier" data-i18n="detailEarlier"></button><button id="audioGlobalLater" data-i18n="detailLater"></button><button id="audioGlobalZero" data-i18n="resetZero"></button></div><p class="muted" data-i18n="audioGlobalHelp"></p></section>
         <section><label for="audioSync" data-i18n="audioSync"></label><div class="audio-value"><input id="audioSync" type="number" min="-86400" max="86400" step="0.001"><button id="audioSyncEarlier" data-i18n="detailEarlier"></button><button id="audioSyncLater" data-i18n="detailLater"></button><button id="audioSyncZero" data-i18n="resetZero"></button></div><p class="muted" data-i18n="audioSyncHelp"></p></section>
@@ -431,7 +453,7 @@
     <div class="dialog-actions"><button id="cancel" data-i18n="cancel"></button><a id="download" class="button primary" hidden data-i18n="download"></a><button id="closeDialog" data-i18n="close" hidden></button></div>
   </dialog>
   <script src="vendor/browser-media-io.js"></script>
-  <script src="i18n.js?v=1.3.0"></script><script src="ui.js?v=1.3.0"></script><script src="model.js?v=1.3.0"></script><script src="project.js?v=1.3.0"></script><script src="workflow.js?v=1.3.0"></script><script src="recent-folder.js?v=1.3.0"></script><script src="timed-placement.js?v=1.3.0"></script><script src="frames.js?v=1.3.0"></script><script src="media.js?v=1.3.0"></script>
-  <script src="color-mask.js?v=1.3.0"></script><script src="color.js?v=1.3.0"></script><script src="temperature.js?v=1.3.0"></script><script src="preview.js?v=1.3.0"></script><script src="timeline.js?v=1.3.0"></script><script src="clip-timeline.js?v=1.3.0"></script><script src="clip-effects.js?v=1.3.0"></script><script src="clip-editor.js?v=1.3.0"></script><script src="boundary-timeline.js?v=1.3.0"></script><script src="boundary-editor.js?v=1.3.0"></script><script src="audio-editor.js?v=1.3.0"></script><script src="output-panel.js?v=1.3.0"></script><script src="title-panel.js?v=1.3.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.3.0"></script><script src="upscale.js?v=1.3.0"></script><script src="app.js?v=1.3.0"></script>
+  <script src="i18n.js?v=1.4.0"></script><script src="ui.js?v=1.4.0"></script><script src="model.js?v=1.4.0"></script><script src="project.js?v=1.4.0"></script><script src="workflow.js?v=1.4.0"></script><script src="recent-folder.js?v=1.4.0"></script><script src="timed-placement.js?v=1.4.0"></script><script src="frames.js?v=1.4.0"></script><script src="media.js?v=1.4.0"></script>
+  <script src="color-mask.js?v=1.4.0"></script><script src="color.js?v=1.4.0"></script><script src="color-presets.js?v=1.4.0"></script><script src="temperature.js?v=1.4.0"></script><script src="preview.js?v=1.4.0"></script><script src="timeline.js?v=1.4.0"></script><script src="clip-timeline.js?v=1.4.0"></script><script src="clip-effects.js?v=1.4.0"></script><script src="clip-editor.js?v=1.4.0"></script><script src="boundary-timeline.js?v=1.4.0"></script><script src="boundary-editor.js?v=1.4.0"></script><script src="audio-editor.js?v=1.4.0"></script><script src="output-panel.js?v=1.4.0"></script><script src="title-panel.js?v=1.4.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.4.0"></script><script src="upscale.js?v=1.4.0"></script><script src="app.js?v=1.4.0"></script>
 </body>
 </html>

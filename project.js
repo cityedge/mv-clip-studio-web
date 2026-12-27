@@ -15,7 +15,12 @@
   }
   function parse(text){
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
-    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9,10].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9,10,11,12].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    // Format 12 protects the preset (even when temporarily disabled) in both modes.
+    if((data.version===12)!==(data.timeline.colorPreset!==undefined))throw Error('INVALID_PROJECT');
+    if(data.version===11||data.version===12&&data.projectMode==='standalone'){
+      if(data.projectMode!=='standalone'||data.prepId!==undefined)throw Error('INVALID_PROJECT');
+    }else if(data.projectMode!==undefined||data.version===12&&!data.prepId)throw Error('INVALID_PROJECT');
     if(data.version<10&&needsVersion10(data.timeline))throw Error('INVALID_PROJECT');
     if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
     if(data.prepId!==undefined&&(typeof data.prepId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(data.prepId)))throw Error('INVALID_PROJECT');
@@ -103,7 +108,7 @@
     }
     async write(snapshot){
       // Only require a newer editor when it would lose saved adjustments.
-      const version=needsVersion10(snapshot.timeline)?10:snapshot.timeline.placements.some(p=>p.effects)?9:8;
+      const version=snapshot.timeline.colorPreset?12:snapshot.projectMode==='standalone'?11:needsVersion10(snapshot.timeline)?10:snapshot.timeline.placements.some(p=>p.effects)?9:8;
       const data={...snapshot,format:FORMAT,version,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
       const text=JSON.stringify(data,null,2)+'\n';parse(text);
       const current=await this.readText();

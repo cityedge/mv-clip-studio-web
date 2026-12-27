@@ -55,6 +55,31 @@
     }
     return{draft,ids,mismatches,entries};
   }
+  // Untimed stills are ordered like the asset list. Round cumulative boundaries,
+  // not individual durations, so that rounding never opens a gap.
+  function planStills(model,sources,musicDuration){
+    if(model.placements.length||!sources.length||sources.some(s=>s.kind!=='image'||timingFor(s)))throw Error('INVALID_PROJECT');
+    const draft=new MVModel.TimelineModel();
+    draft.sources=model.sources;
+    // An empty sequence has no video clock to retain after the last clip is removed.
+    draft.restore({...model.snapshot(),timeScale:1});
+    const fps=draft.fps,n=sources.length;
+    const first=musicDuration?Math.max(0,Math.round(draft.musicStart*fps)):0;
+    // The existing last-frame hold covers the sub-frame remainder of the song.
+    const frames=musicDuration?Math.floor((draft.musicStart+musicDuration)*fps+1e-8)-first:Math.round(3*fps)*n;
+    if(frames<n)throw Error('stillSongTooShort');
+    const edge=i=>first+Math.round(i*frames/n);
+    const items=sources.map((s,i)=>{
+      if(!s.file||s.missing||s.error)throw Error('MISSING_MEDIA');
+      draft.ensureScale(s);
+      const start=edge(i),length=edge(i+1)-start;
+      const ticks=Math.round(length*s.timeScale/fps);
+      return {id:crypto.randomUUID(),sourceId:s.id,sourceInTick:s.inTick,sourceOutTick:s.inTick+ticks,
+        startTick:draft.frameTick(start/fps),durationTick:draft.sourceTicks(s,ticks),priority:i+1};
+    });
+    draft.commit(items);
+    return {draft,ids:items.map(p=>p.id),mismatches:[]};
+  }
   // Move an existing placement without adding a take or resetting its edits.
   function align(model,id){
     const p=model.placements.find(p=>p.id===id),s=model.sources.get(p?.sourceId),timing=timingFor(s);
@@ -66,5 +91,5 @@
     draft.cropZero(q);draft.commit(items);
     return draft;
   }
-  root.MVTimedPlacement={parse,timingFor,plan,align,occupied};
+  root.MVTimedPlacement={parse,timingFor,plan,planStills,align,occupied};
 })(globalThis);

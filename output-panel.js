@@ -16,8 +16,29 @@
         finish({globalColor,globalEnabled:true},group);
       });
       $('globalEnabled').onchange=e=>finish({globalEnabled:e.target.checked});
-      $('globalReset').onclick=()=>finish({globalColor:{},globalEnabled:true});
+      $('globalReset').onclick=()=>finish({globalColor:{},colorPreset:null,globalEnabled:true});
       $('globalCompare').onclick=()=>this.compare(this.comparing?'':'global');
+      const picker=$('colorPreset');
+      for(const id of MVModel.presetIds){
+        const option=new Option(t('preset_'+id),id);
+        option.dataset.i18n='preset_'+id;picker.add(option);
+      }
+      picker.onchange=()=>{
+        const id=picker.value;
+        finish(id?{colorPreset:{id,enabled:true,strength:100},globalEnabled:true}:{colorPreset:null});
+      };
+      $('presetEnabled').onchange=e=>{
+        const enabled=e.target.checked;
+        finish({colorPreset:{...model.colorPreset,enabled},globalEnabled:enabled||model.globalEnabled});
+      };
+      const adjust=(strength,group)=>finish({colorPreset:{...model.colorPreset,strength,enabled:true},globalEnabled:true},group);
+      let presetGroup={};
+      $('presetStrength').oninput=e=>adjust(e.target.valueAsNumber,presetGroup);
+      $('presetStrength').onchange=()=>{presetGroup={};};
+      $('presetValue').onchange=e=>{
+        if(e.target.value&&e.target.validity.valid)adjust(e.target.valueAsNumber);
+        else e.target.value=model.colorPreset?.strength??100;
+      };
       let zoomGroup={};
       $('outputZoom').oninput=e=>finish({outputZoom:e.target.valueAsNumber},zoomGroup);
       $('outputZoom').onchange=()=>{zoomGroup={};};
@@ -97,7 +118,13 @@
       this.disabled=disabled;this.music=music;
       this.syncGlobal(m.globalColor);
       $('globalEnabled').checked=m.globalEnabled;
-      for(const el of $('globalPanel').querySelectorAll('input,button'))el.disabled=disabled;
+      for(const el of $('globalPanel').querySelectorAll('input,select,button'))el.disabled=disabled;
+      const look=m.colorPreset;
+      $('colorPreset').value=look?.id??'';
+      $('colorPreset').title=t(look?'presetHint_'+look.id:'presetHint');
+      $('presetEnabled').checked=!!look?.enabled;
+      $('presetStrength').value=$('presetValue').value=look?.strength??100;
+      for(const id of ['presetStrength','presetValue','presetEnabled'])$(id).disabled=disabled||!look;
       $('globalCompare').disabled=disabled||!m.hasGlobalColor||!m.duration;
       this.renderCompare();
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;

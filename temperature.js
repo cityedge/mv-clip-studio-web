@@ -94,13 +94,14 @@
       else this.measure();
     }
     rect(){
-      const c=this.preview.canvas,box=c.getBoundingClientRect();
+      // Keep spots in project coordinates as playback resolution changes.
+      const c=this.preview.model.outputSize,box=this.preview.canvas.getBoundingClientRect();
       const scale=Math.min(box.width/c.width,box.height/c.height);
       return {box,scale,x:(box.width-c.width*scale)/2,y:(box.height-c.height*scale)/2};
     }
     select(event){
       if(!this.picking||this.preview.displayedTime===null)return;
-      const {box,scale,x,y}=this.rect(),c=this.preview.canvas;
+      const {box,scale,x,y}=this.rect(),c=this.preview.model.outputSize;
       const px=Math.floor((event.clientX-box.left-x)/scale),py=Math.floor((event.clientY-box.top-y)/scale);
       if(px<0||py<0||px>=c.width||py>=c.height)return;
       this.point={x:this.flip?c.width-1-px:px,y:py};
@@ -110,7 +111,7 @@
       this.hint.hidden=!this.picking||!!this.point;
       this.marker.hidden=!this.point;
       if(!this.point)return;
-      const {scale,x,y}=this.rect(),px=this.flip?this.preview.canvas.width-1-this.point.x:this.point.x;
+      const {scale,x,y}=this.rect(),px=this.flip?this.preview.model.outputSize.width-1-this.point.x:this.point.x;
       this.marker.style.left=(x+(px+.5)*scale)+'px';
       this.marker.style.top=(y+(this.point.y+.5)*scale)+'px';
     }
@@ -126,7 +127,7 @@
       if(this.el.textContent!==label)this.el.textContent=label;
     }
     measure(){
-      const {canvas,playing,painter,displayedTime}=this.preview;
+      const {playing,painter,displayedTime}=this.preview,canvas=this.preview.model.outputSize;
       if(displayedTime===null||this.picking&&!this.point){this.display(null);return;}
       const now=performance.now();
       if(playing&&now<this.next)return;

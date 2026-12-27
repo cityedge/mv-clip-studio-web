@@ -12,8 +12,11 @@
     if(color===undefined)return;
     if(!color||typeof color!=='object'||Array.isArray(color)||Object.entries(color).some(([k,v])=>!Object.hasOwn(colorLimits,k)||!integer(v)||v<colorLimits[k][0]||v>colorLimits[k][1]))throw Error('INVALID_COLOR');
   }
-  function validateFinishing({globalColor,globalEnabled,outputZoom}){
+  const presetIds=Object.freeze(['kodacolor','agfacolor','showa','cinema','vhs','heisei','crt','show']);
+  function validateFinishing({globalColor,globalEnabled,outputZoom,colorPreset}){
     validateColor(globalColor);
+    if(colorPreset!==undefined&&(!colorPreset||!presetIds.includes(colorPreset.id)||typeof colorPreset.enabled!=='boolean'||
+      !integer(colorPreset.strength)||colorPreset.strength<0||colorPreset.strength>150||Object.keys(colorPreset).length!==3))throw Error('INVALID_COLOR');
     if(globalColor?.flip_horizontal!==undefined||globalEnabled!==undefined&&typeof globalEnabled!=='boolean')throw Error('INVALID_COLOR');
     if(outputZoom!==undefined&&(!Number.isFinite(outputZoom)||outputZoom<100||outputZoom>110||!integer(outputZoom*10)))throw Error('INVALID_OUTPUT_ZOOM');
   }
@@ -171,10 +174,12 @@
     get musicStart(){return this.globalStart+this.audioSync;}
     get outputSize(){return this.output||defaultOutput();}
     get hasTitle(){return this.title.enabled&&!!this.title.text.trim();}
-    get hasGlobalColor(){return this.globalEnabled&&Object.values(this.globalColor).some(Boolean);}
+    get activePreset(){return this.globalEnabled&&this.colorPreset?.enabled&&this.colorPreset.strength?this.colorPreset:null;}
+    get hasGlobalColor(){return this.globalEnabled&&(!!this.activePreset||Object.values(this.globalColor).some(Boolean));}
     get usesGlobalColor(){return this.hasGlobalColor&&this.placements.some(p=>!p.skipGlobal);}
-    setFinishing({globalColor=this.globalColor,globalEnabled=this.globalEnabled,outputZoom=this.outputZoom}){
-      validateFinishing({globalColor,globalEnabled,outputZoom});
+    setFinishing({globalColor=this.globalColor,globalEnabled=this.globalEnabled,outputZoom=this.outputZoom,colorPreset=this.colorPreset}){
+      validateFinishing({globalColor,globalEnabled,outputZoom,colorPreset:colorPreset??undefined});
+      this.colorPreset=colorPreset?{...colorPreset}:undefined;
       this.globalColor={...globalColor};this.globalEnabled=globalEnabled;this.outputZoom=outputZoom;
       // Color and framing do not move cuts. Reuse visibility runs during a slider drag.
       if(this.transitionCache?.revision===this.revision)this.transitionCache.revision++;
@@ -345,6 +350,46 @@
       return items;
     }
     edit(id,kind,value) { this.commit(this.candidate(id,kind,value)); }
+    canRollStills(b,a,c,items=this.placements){
+      if(b.kind!=='cut'||b.hidden||!a||!c||a.startTick+a.durationTick!==b.startTick||c.startTick!==b.startTick)return false;
+      if(![a,c].every(p=>this.sources.get(p.sourceId)?.kind==='image'))return false;
+      // An insert over another full clip is not a simple two-still junction.
+      return !items.some(p=>p!==a&&p!==c&&this.fullStart(p)<b.startTick&&this.fullEnd(p)>b.startTick);
+    }
+    stillRollRange(key){
+      const b=this.displayBoundaries().find(edge=>edge.key===key);
+      const a=this.placements.find(p=>p.id===b?.aId),c=this.placements.find(p=>p.id===b?.bId);
+      if(!b||!this.canRollStills(b,a,c))throw Error('INVALID_BOUNDARY');
+      const unit=this.timeScale/this.fps,at=b.startTick,half=(b.transition?.frames||0)*unit/2;
+      let left=a.startTick,right=c.startTick+c.durationTick;
+      // Keep the outer ends, any other clip handles, and neighboring effects fixed.
+      for(const p of this.placements){
+        if(p===a||p===c)continue;
+        if(this.fullEnd(p)<=at)left=Math.max(left,this.fullEnd(p));
+        if(this.fullStart(p)>=at)right=Math.min(right,this.fullStart(p));
+      }
+      let min=left+Math.max(unit,half),max=right-Math.max(unit,half);
+      for(const r of this.transitionRegions()){
+        if(r.key===key)continue;
+        if(r.center*this.timeScale<at)min=Math.max(min,r.to*this.timeScale+half);
+        else max=Math.min(max,r.from*this.timeScale-half);
+      }
+      return {a,c,at,min:Math.min(0,Math.ceil((min-at)/unit-1e-7)),max:Math.max(0,Math.floor((max-at)/unit+1e-7))};
+    }
+    rollStills(range,frames){
+      const {a,c,at,min,max}=range;
+      const delta=Math.max(min,Math.min(max,Math.round(frames)));
+      if(!delta)return this.placements;
+      // Measure from the original cut on every move. A still has no hidden handles.
+      const tick=at+Math.round(delta*this.timeScale/this.fps);
+      const resize=(p,startTick,endTick)=>{
+        const s=this.sources.get(p.sourceId),durationTick=endTick-startTick;
+        const length=Math.round(durationTick*s.timeScale/this.timeScale);
+        if(length<=0||this.sourceTicks(s,length)!==durationTick)throw Error('spliceConflict');
+        return {...p,startTick,durationTick,sourceOutTick:p.sourceInTick+length};
+      };
+      return this.placements.map(p=>p===a?resize(a,a.startTick,tick):p===c?resize(c,tick,c.startTick+c.durationTick):p);
+    }
     spliceSide(b){
       // On A-B-A keep both parts of the background. Only B owns this edge.
       if(!b.innerId)return 'both';
@@ -625,6 +670,7 @@
     isCopy() { return !this.copyReason(); }
     snapshot() { return{timeScale:this.timeScale,fps:this.fps,globalStart:this.globalStart,audioSync:this.audioSync,quality:this.quality,outputMode:this.outputMode,prepOutput:{...this.prepOutput},output:{...this.outputSize},framing:this.framing,encoding:{...this.encoding},exportRange:{...this.exportRange},title:{...this.title},
       globalColor:{...this.globalColor},globalEnabled:this.globalEnabled,outputZoom:this.outputZoom,
+      ...(this.colorPreset?{colorPreset:{...this.colorPreset}}:{}),
       placements:clone(this.placements),boundaryRules:clone(this.boundaryRules),transitions:clone(this.transitions)}; }
     restoreForOpen(data){
       // Old saves centered ordinary overlaps on their midpoint. Recenter them
@@ -670,12 +716,13 @@
         if(this.boundaryRules.some(r=>r.kind==='overlap'?!this.boundaries(data.placements).some(b=>b.kind==='overlap'&&[b.aId,b.bId].includes(r.aId)&&[b.aId,b.bId].includes(r.bId)):!keys.has(boundaryKey(r.kind,r.aId,r.bId))))throw Error('INVALID_PROJECT');
         if(this.transitionRegions(data.placements).length!==this.transitions.length)throw Error('INVALID_PROJECT');
         this.commit(data.placements);
+        this.colorPreset=data.colorPreset?{...data.colorPreset}:undefined;
       }
       catch(e){Object.assign(this,previous);throw e;}
     }
   }
   const timeToPx = (time, pixelsPerSecond) => time * pixelsPerSecond;
   const pxToTime = (px, pixelsPerSecond) => px / pixelsPerSecond;
-  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor, colorLimits, titlePixels, temperatureGain:.003,
+  root.MVModel = { TimelineModel, timeToPx, pxToTime, validateBoundaryRules, validateTransitions, validateSettings, validateColor, colorLimits, presetIds, titlePixels, temperatureGain:.003,
     effectKeys,cameraLimits,maxEffectFrames,validateEffects,effectWindow,effectLengths,effectsAt,validatePlacementColor };
 })(globalThis);

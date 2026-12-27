@@ -176,13 +176,13 @@
     TIMED_NAME:'Choose MP4, PNG or JPEG files named song_SSS_mmm-SSS_mmm.',boundaryBefore:'Outgoing clip',boundaryAfter:'Incoming clip',boundaryUseBefore:'Show outgoing clip',boundaryUseAfter:'Show incoming clip'
   });
   Object.assign(messages.ja,{
-    workspaceTabs:'素材と出力',assetsTab:'素材',outputTab:'出力',projectCanvas:'プロジェクトの画面',sizePreset:'解像度',autoSize:'自動（タイムラインの最大解像度）',customSize:'カスタム',width:'幅 (px)',height:'高さ (px)',applySize:'適用',aspectLock:'縦横比を維持',projectFraming:'サイズが合わない素材',framingContain:'全体を収める（黒帯あり）',framingCover:'画面を埋める（中央で切り取り）',framingProject:'プロジェクト設定に従う',clipFraming:'このクリップのサイズ合わせ',projectCanvasHelp:'自動は企画と同じ向きの動画から最大画素数のものを選びます。静止画は対象外です。幅・高さは偶数で指定してください。',projectResolution:'画面 {width} × {height}',
+    workspaceTabs:'素材と出力',assetsTab:'素材',outputTab:'出力',projectCanvas:'プロジェクトの画面',sizePreset:'解像度',autoSize:'自動（タイムラインの最大解像度）',customSize:'カスタム',width:'幅 (px)',height:'高さ (px)',applySize:'適用',aspectLock:'縦横比を維持',projectFraming:'サイズが合わない素材',framingContain:'全体を収める（黒帯あり）',framingCover:'画面を埋める（中央で切り取り）',framingProject:'プロジェクト設定に従う',clipFraming:'このクリップのサイズ合わせ',projectCanvasHelp:'自動は独立作品では横長、Prep作品では企画と同じ向きの配置済み動画のうち、画素数が最大のものに合わせます。静止画は対象外です。幅・高さは偶数で指定してください。',projectResolution:'画面 {width} × {height}',
     videoEncoding:'MP4 · H.264 / AAC',encodeMode:'映像の書き出し方式',encodeAuto:'自動（可能なら映像コピー）',encodeRender:'必ず再エンコード',outputFps:'書き出し fps',fpsProject:'編集と同じ',rateControl:'映像品質の指定',quantizer:'CQP 値（0–51）',videoBitrate:'映像ビットレート (Mbps)',audioBitrate:'音声ビットレート',copyCandidate:'映像：コピー候補（結合条件を検証）',copyQualityHint:'映像コピー時は画質指定を使いません。画質を指定するには「必ず再エンコード」を選びます。',cqpHint:'小さい値ほど高画質・大容量になる傾向です。ビットレートと容量は映像により変わります。',bitrateHint:'ビットレートは目標値です。実測値や容量は映像とエンコーダーにより変わります。',
     reasonForced:'再エンコードを指定',reasonImage:'静止画を使用',reasonSize:'プロジェクト解像度へ変換',reasonFps:'fpsを変換',reasonEdit:'トリム・境界・配置を反映',reasonCodec:'素材の映像設定が異なる',reasonEmpty:'クリップを配置してください',outputFile:'出力ファイル',fileName:'ファイル名の先頭',outputPath:'プロジェクト内の exports/mv-clip-studio/ に、日時を付けて保存します。',checkOutput:'設定を検証',checkingOutput:'この環境での対応を確認中…',outputSupported:'この設定で書き出せます。',INVALID_OUTPUT:'解像度は2〜16384の偶数、CQPは0〜51の整数で指定してください。ビットレート・ファイル名も確認してください。',OUTPUT_UNSUPPORTED:'この環境は指定した解像度・fps・映像品質の組み合わせに対応していません。設定を変更してください。自動で別方式には変更しません。',
     summary:'{count}クリップ ｜ 動画 {duration}',audioLong:'音源末尾 {duration} を除外',audioShort:'末尾 {duration} は無音',noAudio:'音源なし',audioEqual:'音源と同じ尺',legendCut:'斜線：手動カット',legendHidden:'点：重複で不採用',audioDrop:'素材一覧から音源をドラッグ（1つ）',emptySubtitle:'プロジェクトフォルダを開き、素材をトラックへ配置してください'
   });
   Object.assign(messages.en,{
-    workspaceTabs:'Assets and output',assetsTab:'Assets',outputTab:'Output',projectCanvas:'Project canvas',sizePreset:'Resolution',autoSize:'Auto (largest timeline video)',customSize:'Custom',width:'Width (px)',height:'Height (px)',applySize:'Apply',aspectLock:'Keep aspect ratio',projectFraming:'Fit mismatched media',framingContain:'Fit entire image (black bars)',framingCover:'Fill canvas (center crop)',framingProject:'Use project setting',clipFraming:'Clip framing',projectCanvasHelp:'Auto uses the placed video with the most pixels matching the Prep shape. Stills are ignored. Use even dimensions.',projectResolution:'Canvas {width} × {height}',
+    workspaceTabs:'Assets and output',assetsTab:'Assets',outputTab:'Output',projectCanvas:'Project canvas',sizePreset:'Resolution',autoSize:'Auto (largest timeline video)',customSize:'Custom',width:'Width (px)',height:'Height (px)',applySize:'Apply',aspectLock:'Keep aspect ratio',projectFraming:'Fit mismatched media',framingContain:'Fit entire image (black bars)',framingCover:'Fill canvas (center crop)',framingProject:'Use project setting',clipFraming:'Clip framing',projectCanvasHelp:'Auto uses the placed video with the most pixels matching the Prep shape or landscape for standalone projects. Stills are ignored. Use even dimensions.',projectResolution:'Canvas {width} × {height}',
     videoEncoding:'MP4 · H.264 / AAC',encodeMode:'Video export method',encodeAuto:'Auto (copy video when possible)',encodeRender:'Always re-encode',outputFps:'Export fps',fpsProject:'Match editing fps',rateControl:'Video quality mode',quantizer:'CQP value (0–51)',videoBitrate:'Video bitrate (Mbps)',audioBitrate:'Audio bitrate',copyCandidate:'Video: copy candidate (verify compatibility)',copyQualityHint:'Video copy does not apply quality settings. Choose Always re-encode to specify quality.',cqpHint:'Lower values generally give higher quality and larger files. Bitrate and size vary with content.',bitrateHint:'Bitrate is a target. Actual bitrate and size depend on the content and encoder.',
     reasonForced:'Re-encoding selected',reasonImage:'Includes images',reasonSize:'Convert to project resolution',reasonFps:'Convert fps',reasonEdit:'Apply trims, boundaries and placements',reasonCodec:'Different video configurations',reasonEmpty:'Place a clip first',outputFile:'Output file',fileName:'Filename prefix',outputPath:'Saved with a timestamp in exports/mv-clip-studio/ inside the project.',checkOutput:'Check settings',checkingOutput:'Checking support on this device…',outputSupported:'These settings are supported.',INVALID_OUTPUT:'Use even dimensions from 2 to 16384 and an integer CQP from 0 to 51. Also check bitrates and the filename.',OUTPUT_UNSUPPORTED:'This device does not support the chosen resolution, fps and video quality settings. Change the settings; no automatic quality-mode fallback is applied.',
     summary:'{count} clips | Video {duration}',audioLong:'Omit {duration} of audio tail',audioShort:'Silent tail {duration}',noAudio:'No soundtrack',audioEqual:'Audio matches video length',legendCut:'Hatch: trimmed',legendHidden:'Dots: covered',audioDrop:'Drag one soundtrack from Assets',emptySubtitle:'Open a project folder and place assets on the timeline'
@@ -212,7 +212,8 @@
   Object.assign(messages.ja,{saveProject:'プロジェクトを保存',exportRange:'出力範囲',exportRangeMode:'範囲',exportRangeFull:'全体（クリップと音源の長い方）',exportRangeCustom:'指定区間',exportRangeStart:'開始（秒）',exportRangeEnd:'終了（秒）',applyExportRange:'範囲を適用',exportRangeHelp:'タイムライン上の開始・終了時刻を指定します。終了時刻は区間に含めません。端数は出力1フレーム単位で切り上げます。',exportTotal:'MV全体：{time}',INVALID_EXPORT_RANGE:'出力範囲は0秒以上、開始＜終了、終了はMV全体の長さ以内にしてください。',reasonRange:'指定区間を書き出し',reasonTail:'音源末尾まで静止フレームで補完',tailHold:'最終クリップの最終フレームで補完',outputStart:'書き出し開始',summary:'{count}クリップ ｜ MV全体 {duration}',audioLong:'末尾 {duration} は最終フレームで補完'});
   Object.assign(messages.en,{saveProject:'Save project',exportRange:'Export range',exportRangeMode:'Range',exportRangeFull:'Full (longer of clips and soundtrack)',exportRangeCustom:'Custom interval',exportRangeStart:'Start (seconds)',exportRangeEnd:'End (seconds)',applyExportRange:'Apply range',exportRangeHelp:'Use timeline start/end times. The end is exclusive. Fractional durations round up to one output frame.',exportTotal:'Full MV: {time}',INVALID_EXPORT_RANGE:'Use 0 ≤ start < end, with end within the full MV duration.',reasonRange:'Export a selected interval',reasonTail:'Hold the final frame through the soundtrack tail',tailHold:'Hold the final visible clip frame',outputStart:'Export start',summary:'{count} clips | Full MV {duration}',audioLong:'Hold the final frame for {duration} at the end'});
   Object.assign(messages.ja,{
-    PREP_MISSING:'MV Clip Prep の project.json が見つかりません。MVフォルダまたはその親を選んでください。旧形式は固定版 v1.0.6 で開けます。',
+    standalone:'独立プロジェクト',standaloneHint:'この作品はPrepの企画を使わず、選択したフォルダの mv-clip-project.json に保存します。',
+    PREP_MISSING:'この編集には元の MV Clip Prep の project.json が必要です。元のファイルを戻してください。旧形式の作品は固定版 v1.0.6 で開けます。',
     PREP_INVALID:'Prep の project.json を読み込めません。形式・カットの時刻・素材パスを確認してください。',
     PREP_MULTIPLE:'複数の Prep プロジェクトがあります。対象の MVフォルダを直接選んでください。',
     PREP_CHANGED:'保存した編集と project.json のプロジェクトIDが異なります。元の project.json を確認してください。',
@@ -225,7 +226,8 @@
     alignTimestampHelp:'ファイル名の時刻、または本編の予定時刻に音源開始位置を加え、クリップ全長の先頭を合わせます。'
   });
   Object.assign(messages.en,{
-    PREP_MISSING:'No MV Clip Prep project.json found. Select the MV folder or its parent. Use v1.0.6 for legacy projects.',
+    standalone:'Standalone',standaloneHint:'This project uses the selected folder’s mv-clip-project.json and does not require a Prep plan.',
+    PREP_MISSING:'This saved edit requires its original MV Clip Prep project.json. Restore that file or use v1.0.6 for legacy projects.',
     PREP_INVALID:'Cannot read the Prep project.json. Check its format, cut times and media paths.',
     PREP_MULTIPLE:'Multiple Prep projects found. Select one MV folder directly.',
     PREP_CHANGED:'The saved edit and project.json have different project IDs. Check the original project.json.',
@@ -239,10 +241,35 @@
   });
   const placedJa='配置 {count}本・スキップ {skipped}本（指定区間と実尺の差あり {mismatch}本）';
   const placedEn='Placed {count} · Skipped {skipped} · Duration mismatches {mismatch}';
+  Object.assign(messages.ja,{
+    autoPlaceHint:'表示中の未使用素材のうち、時刻付き素材やPrepの本編を末尾から配置します。カットインは手動で配置してください。音源が未設定ならPrepの指定または一覧の音源を使います。全体を1回で元に戻せます。',
+    stillPlaceHint:'表示中の静止画をファイル名順で音源の長さに均等配置します。音源がない場合は1枚3秒です。1回で元に戻せます。',
+    stillPlacedSong:'静止画{count}枚を音源に合わせて均等に配置しました　{track}',
+    stillPlacedDefault:'静止画{count}枚を1枚3秒で配置しました。',
+    stillSongTooShort:'音源の長さが静止画の枚数に足りません。1枚につき最低1フレーム必要です。',
+    stillAudioUnavailable:'音源を読み込めないため静止画を配置しませんでした。音源を確認してください。',
+    rollHint:'左右にドラッグすると、前後の静止画の表示時間を同時に調整できます。Escでキャンセル。',
+    rollTimes:'切替 {at}　前 {before}　後 {after}',rollPosition:'切り替え {at}　前 {before}　後 {after}　Escでキャンセル'
+  });
+  Object.assign(messages.en,{
+    autoPlaceHint:'Place unused visible timestamped media or Prep main cuts in reverse list order. Place cut-ins manually. If no soundtrack is set, use the Prep selection or an available audio file. One Undo reverses the batch.',
+    stillPlaceHint:'Spread visible stills over the song in filename order. Without audio, use three seconds per image. One Undo reverses the batch.',
+    stillPlacedSong:'Spread {count} stills evenly over {track}.',
+    stillPlacedDefault:'Placed {count} stills at three seconds each.',
+    stillSongTooShort:'The song is too short. Each still needs at least one frame.',
+    stillAudioUnavailable:'Could not load the soundtrack. Check the audio file and try placing stills again.',
+    rollHint:'Drag left or right to adjust both still durations. Press Esc to cancel.',
+    rollTimes:'Cut {at} · Before {before} · After {after}',rollPosition:'Cut {at} · Before {before} · After {after} · Esc to cancel'
+  });
   Object.assign(messages.ja,{autoPlaceAll:'全自動配置',autoPlaceResult:placedJa,autoPlaceWithAudio:placedJa+'　音源に設定しました　{track}',autoPlaceAudioFailed:placedJa+'　音源を読み込めませんでした　{track}'});
   Object.assign(messages.en,{autoPlaceAll:'Auto-place all',autoPlaceResult:placedEn,autoPlaceWithAudio:placedEn+' · Soundtrack set to {track}',autoPlaceAudioFailed:placedEn+' · Could not load {track}'});
   Object.assign(messages.ja,{
     expandedPreview:'拡大プレビュー',expandPreview:'拡大',expandPreviewHelp:'プレビューを拡大（映像のダブルクリックでも切り替え）',
+    previewQuality:'プレビュー品質',previewAuto:'自動',previewHigh:'高画質',previewLight:'軽量',
+    previewQualityHelp:'プレビュー品質（全画面共通）｜自動は表示サイズと負荷に合わせて調整、高画質は原寸、軽量は小さな解像度を優先。停止・撮影・MP4は原寸です。',
+    reducedPlayback:'軽量表示',playbackDetail:'再生中の描画 {width} × {height} ・ 目標 {fps} fps。停止すると原寸で表示します。',
+    presetGPU:'カラープリセットをWebGL 2で処理しています。動画のデコードやMP4エンコードの方式は含みません。',
+    presetCPU:'カラープリセットをCPUで処理しています。再生が重い場合はプレビュー品質を「軽量」にしてください。',
     collapsePreview:'戻る',collapsePreviewHelp:'通常のプレビューに戻る（Esc）',
     expandedSeek:'再生位置を変更して一時停止。←／→で1コマずつ移動します。',
     captureFrame:'表示中の映像をPNGで保存し、静止画素材に追加します。',
@@ -254,6 +281,11 @@
   });
   Object.assign(messages.en,{
     expandedPreview:'Expanded preview',expandPreview:'Expand',expandPreviewHelp:'Expand preview (double-click the picture to toggle)',
+    previewQuality:'Preview quality',previewAuto:'Auto',previewHigh:'High',previewLight:'Light',
+    previewQualityHelp:'Preview quality for all players. Auto adapts to size and load. High uses full resolution. Light favors lower resolution. Paused frames, snapshots and MP4 use full resolution.',
+    reducedPlayback:'Reduced',playbackDetail:'Playback at {width} × {height}, target {fps} fps. Pause for full resolution.',
+    presetGPU:'Color preset rendered with WebGL 2. This indicator covers only the preset, independent of video decoding and MP4 encoding.',
+    presetCPU:'CPU color preset processing. Try Light preview quality if playback stutters.',
     collapsePreview:'Back',collapsePreviewHelp:'Return to normal preview (Esc)',
     expandedSeek:'Seek and pause. Use Left or Right to step one frame.',
     captureFrame:'Save the displayed frame as a PNG and add it to still images.',
@@ -357,7 +389,17 @@
     globalActive:'全体カラーを適用中',globalInactive:'全体カラーは未適用です。値を変更すると有効になります。',
     globalExcluded:'このクリップは全体カラーの対象外です。',globalPartial:'切り替え中の一方のクリップは全体カラーの対象外です。',
     globalBefore:'比較中・全体カラーなし（書き出しには設定を反映）',
-    globalResetHelp:'全体カラーの調整値だけをすべて0に戻します。',
+    globalResetHelp:'全体カラーの基本調整とプリセットを両方リセットします。個別カラーは残ります。',
+    presetLabel:'カラープリセット',presetEnable:'カラープリセットを適用',presetNone:'なし',presetStrength:'効き具合',
+    presetEnableHint:'選択したプリセットと効き具合を保持して、色調だけをオン・オフします。',
+    presetStrengthHint:'0で効果なし、100で標準、最大150。基本の調整値は変わりません。',
+    presetHint:'基本の全体カラーに重ねる色調を選びます。「なし」でプリセットだけを解除します。',
+    preset_kodacolor:'コダカラー風',preset_agfacolor:'アグファカラー風',preset_showa:'昭和の退色プリント',preset_cinema:'1970年代・映画風',
+    preset_vhs:'VHSテープ',preset_heisei:'平成ビデオ',preset_crt:'家庭のブラウン管',preset_show:'歌番組の録画',
+    presetHint_kodacolor:'暖かい肌、クリーム色の白、黄緑寄りの木々。',presetHint_agfacolor:'青緑の影と淡い青。肌にピンクを残します。',
+    presetHint_showa:'赤茶に浮く黒と黄ばんだ白。彩度を抑えます。',presetHint_cinema:'緑の影、暖かな光、控えめな周辺減光。',
+    presetHint_vhs:'浅い黒と少し青みのある白。テープの色調のみを再現します。',presetHint_heisei:'青白い白と明るい黒。肌の色味は抑えめです。',
+    presetHint_crt:'深い黒と明るい白。鮮やかなテレビの色調です。',presetHint_show:'赤紫の影と温かい照明の色調です。',
     color_hue:'色合い',colorHelp_hue:'色相を−180°から＋180°まで回転します。',
     color_soft_fine:'前段ソフト',colorHelp_soft_fine:'ソフトより細かい範囲をぼかし、髪や輪郭の鋭さを抑えます。0〜100%。',
     clipGlobal:'全体カラーを適用',clipGlobalHelp:'オフにすると、この配置だけ全体カラーから除外します。',
@@ -378,7 +420,17 @@
     globalActive:'Global color applied',globalInactive:'No global color applied. Edit a value to enable it.',
     globalExcluded:'This clip is excluded from global color.',globalPartial:'One side of this transition is excluded from global color.',
     globalBefore:'Comparing without global color. Export uses your settings.',
-    globalResetHelp:'Reset only the global color adjustments to zero.',
+    globalResetHelp:'Reset both global adjustments and the color preset. Individual clip colors stay unchanged.',
+    presetLabel:'Color preset',presetEnable:'Apply color preset',presetNone:'None',presetStrength:'Strength',
+    presetEnableHint:'Toggle the preset while keeping its type and strength. Basic adjustments stay active.',
+    presetStrengthHint:'0 removes the effect, 100 is standard and 150 is the maximum. Basic adjustments stay unchanged.',
+    presetHint:'Choose a tone to apply after global adjustments. None clears just the preset.',
+    preset_kodacolor:'Kodacolor',preset_agfacolor:'Agfacolor',preset_showa:'Faded Showa print',preset_cinema:'1970s cinema',
+    preset_vhs:'VHS tape',preset_heisei:'Heisei video',preset_crt:'Home CRT',preset_show:'Music show recording',
+    presetHint_kodacolor:'Warm skin, creamy whites and golden greens.',presetHint_agfacolor:'Teal shadows, soft blues and rosy skin.',
+    presetHint_showa:'Reddish blacks, yellowed whites and muted colors.',presetHint_cinema:'Green shadows, warm highlights and a gentle vignette.',
+    presetHint_vhs:'Lifted blacks and slightly blue whites. Tape color only.',presetHint_heisei:'Cool whites, lifted blacks and restrained skin tones.',
+    presetHint_crt:'Deep blacks, bright whites and vibrant TV colors.',presetHint_show:'Magenta shadows and warm stage lighting.',
     color_hue:'Hue',colorHelp_hue:'Rotate the hue between −180° and +180°.',
     color_soft_fine:'Fine soft focus',colorHelp_soft_fine:'Soften small details before applying soft focus. 0–100%.',
     clipGlobal:'Apply global color',clipGlobalHelp:'Uncheck to exclude only this placement from global color.',

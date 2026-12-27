@@ -49,6 +49,7 @@
       this.lastLocal=local;
     }
     paint(ctx,width,height,framing='contain',color={},camera,master,outputZoom=100){
+      let backend=null;
       ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);
       if(this.frame){
         const s=this.source,ratio=(framing==='cover'?Math.max:Math.min)(width/s.width,height/s.height);
@@ -71,10 +72,19 @@
         if(graded||master||camera){
           let picture=this.picture;
           if(graded){this.grade??=new MVColorGrade();picture=this.grade.render(picture,color);}
-          if(master){this.masterGrade??=new MVColorGrade();picture=this.masterGrade.render(picture,master);}
+          if(master){
+            if(Object.values(master.globalColor).some(Boolean)){
+              this.masterGrade??=new MVColorGrade();picture=this.masterGrade.render(picture,master.globalColor);
+            }
+            if(master.activePreset){
+              picture=MVColorPresets.render(picture,master.activePreset);
+              backend=MVColorPresets.backendOf(picture);
+            }
+          }
           ctx.drawImage(picture,(width-picture.width)/2,(height-picture.height)/2);
         }
       }
+      return backend;
     }
   }
   class FramePainter {
@@ -87,10 +97,11 @@
       return true;
     }
     async close(){const readers=[...this.readers.values()];this.readers.clear();this.frame=null;await Promise.all(readers.map(r=>r.close()));}
-    async draw(time,signal,valid=()=>true){
-      await this.drawPicture(time,signal,valid);
+    async draw(time,signal,valid=()=>true,{size=this.canvas,plan=this.model.renderAt(time)}={}){
+      await this.drawPicture(time,signal,valid,size,plan);
       // Composite once, after transitions and also over empty/black frames.
       if(valid()&&this.model.hasTitle)paintTitle(this.canvas.getContext('2d'),this.model.title);
+      return plan;
     }
     paintLayer(ctx,p,time){
       const {width,height}=ctx.canvas,reader=this.readers.get(p.id);
@@ -98,17 +109,18 @@
       const raw=this.compare==='original';
       const fx=raw?null:MVModel.effectsAt(this.model,this.effectPlacement??p,time);
       const color=raw?{}:fx?.color??p.color,camera=fx?.camera;
-      const master=!raw&&this.compare!=='global'&&!p.skipGlobal&&this.model.hasGlobalColor?this.model.globalColor:null;
+      const master=!raw&&this.compare!=='global'&&!p.skipGlobal&&this.model.hasGlobalColor?this.model:null;
       if(camera&&color?.flip_horizontal)camera.x=100-camera.x;
       reader.camera=camera;
-      reader.paint(ctx,width,height,this.model.framingFor(p),color,camera,master,this.compare==='zoom'?100:this.model.outputZoom);
+      const backend=reader.paint(ctx,width,height,this.model.framingFor(p),color,camera,master,this.compare==='zoom'?100:this.model.outputZoom);
+      if(backend&&this.presetBackend!=='CPU')this.presetBackend=backend;
       if(fx?.fade){
         ctx.save();ctx.globalAlpha=Math.abs(fx.fade)/100;ctx.fillStyle=fx.fade<0?'#000':'#fff';
         ctx.fillRect(0,0,width,height);ctx.restore();
       }
     }
-    async drawPicture(time,signal,valid){
-      const plan=this.model.renderAt(time),ctx=this.canvas.getContext('2d'),width=this.canvas.width,height=this.canvas.height,ids=new Set(plan.layers.map(l=>l.p.id));
+    async drawPicture(time,signal,valid,{width,height},plan){
+      const ctx=this.canvas.getContext('2d'),ids=new Set(plan.layers.map(l=>l.p.id));
       if(plan.layers.some(({p})=>p.color?.vignette||(!p.skipGlobal&&this.model.globalEnabled&&this.model.globalColor?.vignette)))await MVColorGrade.ready;
       for(const [id,reader]of this.readers)if(!ids.has(id)){await reader.close();this.readers.delete(id);}
       if(!valid())return;
@@ -122,6 +134,10 @@
         if(!this.readers.has(layer.p.id))this.readers.set(layer.p.id,new FrameReader(source));
         await this.readers.get(layer.p.id).read(layer.time,signal,valid);if(!valid())return;
       }
+      // Changing canvas dimensions clears it. Keep the previous frame visible until
+      // both sources have decoded, then resize and paint in the same task.
+      if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height;}
+      this.presetBackend=null;
       if(!plan.layers.length){ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);this.frame=null;return;}
       const base=plan.layers[0].p;
       this.paintLayer(ctx,base,time);this.frame=this.readers.get(base.id).frame;

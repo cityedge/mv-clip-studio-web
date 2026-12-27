@@ -29,9 +29,14 @@
       $('clips').addEventListener('keydown',e=>{const el=e.target.closest('.clip');if(el&&e.key==='Enter'){e.preventDefault();this.select(el.dataset.id);const p=model.placements.find(p=>p.id===el.dataset.id);callbacks.seek(p.startTick/model.timeScale);}});
       $('clips').addEventListener('focusin',e=>{const el=e.target.closest('.clip');if(el)this.select(el.dataset.id);});
       let cleared=null;
+      $('boundaryLane').addEventListener('pointerdown',e=>{
+        this.rolled=false;
+        const button=e.target.closest('.boundary-block.rollable');
+        if(button&&!this.busy&&!this.drag&&e.button===0&&e.isPrimary&&!e.ctrlKey&&!e.metaKey)this.startRoll(e,button);
+      });
       $('boundaryLane').addEventListener('click',e=>{
         const previous=cleared;cleared=null;
-        if(this.busy||this.drag)return;
+        if(this.busy||this.drag||this.rolled&&e.detail)return;
         const button=e.target.closest('.boundary-block');
         const toggle=e.ctrlKey||e.metaKey;
         // A wide transition collapses to a tick on removal. Keep a second
@@ -168,7 +173,9 @@
         const half=(b.transition?.frames||0)/this.model.fps/2,center=(b.startTick+b.endTick)/2/this.model.timeScale,start=Math.max(0,Math.min(b.startTick/this.model.timeScale,center-half)),end=Math.max(b.endTick/this.model.timeScale,center+half);
         button.style.left=start*this.zoom+'px';button.style.width=Math.max(3,(end-start)*this.zoom)+'px';
         button.textContent=label;button.dataset.caption=label;button.title=label+' · '+t('boundarySwitchAt',{time:time(center)})+'\n'+name(a.id)+' / '+name(c.id)+(b.kind==='overlap'?'\n'+t('boundaryOverlap')+': '+time(b.overlapStartTick/this.model.timeScale)+' – '+time(b.overlapEndTick/this.model.timeScale):b.kind==='gap'?'\n'+time(b.startTick/this.model.timeScale)+' – '+time(b.endTick/this.model.timeScale):'')+(b.transition?'\n'+t('transitionFrames')+': '+b.transition.frames+' · '+time(center-half)+' – '+time(center+half):b.preferredId?'\n'+t('boundaryPreferResult',{name:name(b.preferredId)}):b.fill?'\n'+t(b.fill==='previous'?'boundaryHoldBefore':b.fill==='next'?'boundaryHoldAfter':'boundaryBlack'):'');button.setAttribute('aria-label',button.title);
-        const shortcut=t(b.transition?'boundaryRemoveShortcut':'boundaryFadeShortcut');
+        const rollable=this.model.canRollStills(b,a,c,items);
+        button.classList.toggle('rollable',rollable);
+        const shortcut=t(b.transition?'boundaryRemoveShortcut':'boundaryFadeShortcut')+(rollable?'\n'+t('rollHint'):'');
         button.title+='\n'+shortcut;
         button.setAttribute('aria-description',shortcut);
         lane.append(button);if(focused===b.key)button.focus({preventScroll:true});
@@ -185,6 +192,77 @@
       move(e);
       const up=()=>{ruler.removeEventListener('pointermove',move);ruler.removeEventListener('pointerup',up);ruler.removeEventListener('pointercancel',up);};
       ruler.addEventListener('pointermove',move);ruler.addEventListener('pointerup',up);ruler.addEventListener('pointercancel',up);
+    }
+    startRoll(e,button){
+      const model=this.model,range=model.stillRollRange(button.dataset.key);
+      const {a,c,at}=range,scroll=this.scroll,origin=e.clientX+scroll.scrollLeft;
+      const guide=$('rollGuide'),label=guide.firstElementChild,markerLeft=parseFloat(button.style.left);
+      const px=ticks=>ticks/model.timeScale*this.zoom;
+      const segments=model.segments(),index=segments.findIndex(s=>s.id===a.id&&s.endTick===at);
+      const strip=$('usedSegments').children,clips=$('clips');
+      const nodes=[a,c].map(p=>clips.querySelector('[data-id="'+p.id+'"]'));
+      let moved=false,last=e,previous,items=model.placements,timer,error;
+      // Keep the original button and pointer capture alive. Only the two visible
+      // blocks and their strips change until the single commit on pointerup.
+      const draw=()=>{
+        const frames=Math.round((last.clientX+scroll.scrollLeft-origin)*model.fps/this.zoom);
+        if(frames===previous)return;
+        previous=frames;
+        try{items=model.rollStills(range,frames);error=null;}
+        catch(failure){error=failure;$('selection').textContent=t(failure.message);return;}
+        const left=items.find(p=>p.id===a.id),right=items.find(p=>p.id===c.id),cut=right.startTick;
+        const values={at:time(cut/model.timeScale),before:time(left.durationTick/model.timeScale),after:time(right.durationTick/model.timeScale)};
+        for(const [i,p] of [left,right].entries()){
+          const el=nodes[i];
+          el.style.left=px(p.startTick)+'px';el.style.width=px(p.durationTick)+'px';
+          el.querySelector('.clip-duration').textContent=i?values.after:values.before;
+        }
+        strip[index].style.width=px(cut-segments[index].startTick)+'px';
+        strip[index+1].style.left=px(cut)+'px';
+        strip[index+1].style.width=px(segments[index+1].endTick-cut)+'px';
+        button.style.left=markerLeft+px(cut-at)+'px';
+        guide.style.left=px(cut)+'px';guide.hidden=false;
+        label.textContent=t('rollTimes',values);
+        const x=guide.getBoundingClientRect().left-scroll.getBoundingClientRect().left;
+        label.style.left=Math.max(4-x,Math.min(-label.offsetWidth/2,scroll.clientWidth-label.offsetWidth-x-4))+'px';
+        $('selection').textContent=t('rollPosition',values);
+      };
+      const move=x=>{
+        if(x.pointerId!==e.pointerId)return;
+        last=x;
+        if(!moved){
+          if(Math.abs(x.clientX-e.clientX)<5)return;
+          moved=this.rolled=true;this.callbacks.pause();button.classList.add('rolling');
+          timer=setInterval(()=>{
+            const rect=scroll.getBoundingClientRect();
+            if(last.clientX<rect.left+24)scroll.scrollLeft-=12;
+            else if(last.clientX>rect.right-24)scroll.scrollLeft+=12;
+            else return;
+            draw();
+          },60);
+        }
+        draw();
+      };
+      const finish=x=>{
+        if(x.pointerId!==undefined&&x.pointerId!==e.pointerId)return;
+        const apply=x.type==='pointerup';
+        if(apply&&moved)move(x);
+        clearInterval(timer);listeners.abort();this.drag=null;this.cancelDrag=null;
+        if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
+        if(!moved)return;
+        guide.hidden=true;
+        if(apply&&!error&&items!==model.placements)this.callbacks.commit(items);
+        else{
+          if(apply&&error)this.callbacks.error(error);
+          this.render();
+        }
+      };
+      this.drag={kind:'roll'};this.cancelDrag=()=>finish({type:'pointercancel'});
+      const listeners=new AbortController(),options={signal:listeners.signal};
+      button.setPointerCapture(e.pointerId);
+      button.addEventListener('pointermove',move,options);
+      for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,finish,options);
+      window.addEventListener('blur',finish,options);
     }
     startDrag(e){
       const el=e.target.closest('.clip');if(!el||this.busy||e.button!==0)return;

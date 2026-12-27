@@ -59,6 +59,12 @@
     if(previousId&&previousId!==prep.id)throw Error('PREP_CHANGED');
     return prep;
   }
+  // Only an entirely new project may infer its mode from the folder contents.
+  // In particular, a missing or invalid plan must not detach an existing edit.
+  async function resolvePrep(entries,project,signal){
+    if(project?.projectMode==='standalone'||(!project&&!entries.length))return null;
+    return read(entries,project?.prepId,signal);
+  }
   // The filter accepts flags anywhere in a filename. Workflow labels use the slot after the take.
   const upscaleFlag=/UP_(FHD2|FHD|720P|WQHD)/i;
   const upscalePrefix=new RegExp('^'+upscaleFlag.source+'_','i');
@@ -72,8 +78,8 @@
     for(const m of stem.matchAll(/(?=_T(\d+)_)/gi)){
       if(m.index>24)break;
       const key=stem.slice(0,m.index).toUpperCase();
-      const part={cut:prep.byPrefix.get(key),key,take:'T'+m[1],suffix:stem.slice(m.index+m[1].length+3)};
-      if(prep.byPrefix.has(key))matches.push(part);
+      const part={cut:prep?.byPrefix.get(key),key,take:'T'+m[1],suffix:stem.slice(m.index+m[1].length+3)};
+      if(prep?.byPrefix.has(key))matches.push(part);
       if(validId(key))prefixes.push(part);
     }
     // A free cut-in may not be in Prep. In that case accept only a single
@@ -156,5 +162,5 @@
     }
     return {state,rows,count:rows.filter(row=>!row.reason).length};
   }
-  root.MVWorkflow={read,parse,bind,report,assetFilterType,compareAssets,replacementPlan};
+  root.MVWorkflow={read,resolvePrep,parse,bind,report,assetFilterType,compareAssets,replacementPlan};
 })(globalThis);

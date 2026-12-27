@@ -1,12 +1,11 @@
 /* Shared transport icons and localized native hover hints. */
 (() => {
   const hints = {
-    openProject:['Prepのproject.jsonを含むMVフォルダまたは親フォルダを開き、素材と編集を復元します。','Open the MV folder containing the Prep project.json or its parent to restore media and edits.'],
+    openProject:['素材の入ったフォルダ、またはPrepのMVフォルダかその親を選びます。編集は選んだフォルダに自動保存されます。','Open a folder of media or a Prep project folder or its parent. Edits are saved automatically in the selected folder.'],
     saveProject:['現在の編集をプロジェクトフォルダへ保存します（Ctrl+S）。','Save edits to the project folder (Ctrl+S).'],
     refreshAssets:['フォルダを再走査し、追加・変更された素材を確認します。','Rescan the folder for added or changed media.'],
-    autoPlaceAll:['表示中の未使用素材を下から順に、本編は1カット1本まで配置します。カットインは手動です。音源は未設定時にPrepの指定を優先します。1回のUndoで戻せます。','Place unused visible media from the bottom up, one take per main cut. Place cut-ins manually. Prefer the Prep soundtrack when no audio is set. Undo reverses the batch.'],
     language:['表示言語を日本語／英語で切り替えます。','Switch between Japanese and English.'],
-    sizePreset:['自動は企画と同じ向きの配置済み動画から最大解像度を選びます。ほかの選択肢は解像度を固定します。','Auto uses the largest placed video matching the Prep shape. Other choices fix the resolution.'],
+    sizePreset:['自動では、独立作品は横長、Prep作品は企画と同じ向きの動画から最大解像度を選びます。ほかの選択肢は解像度を固定します。','Auto uses the largest placed video matching the project orientation. Standalone projects use landscape. Other choices fix the resolution.'],
     projectWidth:['幅を偶数のピクセル数で指定し、「適用」で確定します。','Enter an even pixel width, then Apply.'],
     projectHeight:['高さを偶数のピクセル数で指定し、「適用」で確定します。','Enter an even pixel height, then Apply.'],
     sizeLock:['幅・高さの数値入力時に、現在の縦横比を維持します。','Keep the current aspect ratio while entering dimensions.'],

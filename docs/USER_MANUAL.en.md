@@ -1,16 +1,16 @@
 # MV Clip Studio Web User Manual
 
-For **1.3.0**
+For **1.4.0**
 
-**Changes since v1.2.0**　Batch video replacement (chapter 6), global color, exclusions, hue, fine soft focus, comparisons and color copying (chapter 7), playhead trimming and three transitions (chapter 8), and overall zoom (chapter 10) are new. We also fixed thumbnail handling during media refresh.
+**Changes since v1.3.0**　Start, save and reopen a project without a Prep plan (chapters 3–4). Choose playback quality (chapter 5), distribute photos across your soundtrack (chapter 6), try eight color presets with a GPU/CPU indicator (chapter 7) and drag a cut to retime adjacent stills (chapter 8). Source snapshots now use project resolution.
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
-**Back up the project folder before opening it if you also use an earlier version.** The new color controls, zoom above 100% and new transitions require format 10, which v1.2.0 and earlier cannot open. See chapter 4 for saving and recovery.
+**Back up the folder before opening it if you also use an earlier version.** Versions through v1.3.0 cannot open standalone projects (format 11) or projects with a selected color preset (format 12). Prep projects without a preset still use formats 8–10. See chapter 4 for saving and recovery.
 
 ## 1. What this app does
 
-**Before you start**, keep the original MV Clip Prep `project.json` and soundtrack together. Add your generated MP4s. For your first edit go to chapter 3, for recovery see chapter 4, and for upscaling an existing MP4 go straight to chapter 11.
+**Before you start**, put the soundtrack and your images or videos in a folder for this project. For a Prep project, keep the original MV Clip Prep `project.json` and soundtrack together. Add your generated MP4s. For your first edit go to chapter 3, for recovery see chapter 4, and for upscaling an existing MP4 go straight to chapter 11.
 
 For MV Clip Workflow v0.7.0 or an older edit without a Prep plan, use [v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/). Copy the entire project folder before trying a different version.
 
@@ -25,7 +25,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.3.0/MV_Clip_Studio_Web_v1.3.0.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.4.0/MV_Clip_Studio_Web_v1.4.0.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -41,7 +41,21 @@ The app uses folder read/write access, Canvas and WebCodecs. Windows desktop Chr
 
 ## 3. Make your first music video
 
-### Which folder to open
+### Start with images, videos and music
+
+A standalone project can start with just a soundtrack and photos. You can also add videos. No Prep plan is required.
+
+1. Create a folder for this project and put your song and media in it. Subfolders are fine. You can also start with an empty folder, add files later and click **Refresh**.
+2. Choose **Open folder**, select that folder and grant read/write access. The header shows the folder name and **Standalone**.
+3. In **Assets**, click **Use audio** for your song. To distribute photos, enable **Image** and click **Auto-place all** while the video track is empty. To place individual shots, use **Place** or drag them to the timeline. An untimed still placed manually starts at three seconds.
+4. Double-click a clip and choose a pan or zoom in **Effects** to animate an image. Use a fade at a boundary to blend adjacent shots.
+5. Check the canvas and range under **Output**, then export the MP4. A stills-only project defaults to 1920×1080 at 24 fps. Choose a resolution for a portrait or square canvas.
+
+**To resume**, wait for the saved status before closing, then open the same folder next time. Edits are saved automatically in `mv-clip-project.json` (format 11 by default, format 12 with a color preset) at the root. Keep your media with it. Releases through v1.3.0 cannot open standalone projects.
+
+**The first open determines the project type.** If the new folder contains a Prep `project.json`, the editor validates the plan and links to it. Multiple or invalid plans stop the open. The editor creates no Prep plan for standalone projects. Adding a plan later leaves a standalone edit independent. Removing the original plan from a linked edit does not convert it to standalone.
+
+### Which folder to open for a Prep project
 
 In this example the local `MV` folder and downloaded `renders` folder sit next to each other. Include `upscaled` only if needed. Extract downloaded ZIPs first.
 
@@ -59,7 +73,7 @@ Afterglow/
 
 **Open `Afterglow`** here. Opening `MV` would leave `renders` outside the selected folder. If everything is inside `MV`, you can open `MV` directly. **Reopen the same folder each time.**
 
-### From placement to export
+### Place and export clips in a Prep project
 
 1. Start with the local MV folder created by MV Clip Prep. Copy in `renders`, `upscaled` or individual MP4 files from Drive.
 2. Open the MV folder or the parent containing both the MV folder and your downloads. Grant read/write access.
@@ -71,7 +85,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Screenshots show v1.3.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.4.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -79,7 +93,7 @@ The full MV ends at the later of the visual end and the positioned soundtrack en
 
 ### Folder contents
 
-The selected folder and its subfolders must contain one Prep `project.json`. Supported formats are `mv-colab-project/1` and `mv-colab-project/2`. Keep separate projects in separate folders. Store backups outside the folder you open.
+For a Prep project, the selected folder and its subfolders must contain one Prep `project.json`. Supported formats are `mv-colab-project/1` and `mv-colab-project/2`. Keep separate projects in separate folders. Store backups outside the folder you open.
 
 **Opening a project saves the edit immediately.** The editor looks for `mv-clip-project.json` directly inside the selected folder. Opening a different level can create a new edit. If the timeline looks empty, reopen the folder containing your original `mv-clip-project.json` before making changes.
 
@@ -87,7 +101,7 @@ Files immediately inside `thumbnails`, `progress` and `stems` are ignored, regar
 
 | Path | Contents |
 | --- | --- |
-| `project.json` | Read-only Prep plan, including when stored in a subfolder |
+| `project.json` | Read-only plan for Prep projects, including when stored in a subfolder |
 | `mv-clip-project.json` | Current edit at the selected root, including placements, trims, colors, effects, boundaries, audio offsets and output settings |
 | `_mv-clip-studio/project.previous.json` | One previous valid save, replaced as saving continues |
 | `snapshots/` | PNGs captured with the camera, available under Image |
@@ -124,7 +138,7 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This restores one previous edit only. It cannot recover lost media or the Prep plan. Global color settings, disabling or excluding global color, hue, fine soft focus, zoom above 100%, fades through white or black, and Center open require format 10. Batch replacement and trimming alone do not require format 10. Versions through v1.2.0 cannot open it. With those controls at their defaults, the editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This restores one previous edit only. It cannot recover lost media or the Prep plan. Selecting a color preset uses format 12 for either project type. Without a preset, standalone edits use format 11. In Prep projects without a preset, global color settings, disabling or excluding global color, hue, fine soft focus, zoom above 100%, fades through white or black, and Center open require format 10. Batch replacement and trimming alone do not require format 10. Versions through v1.2.0 cannot open it. With those controls at their defaults, the editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
@@ -132,11 +146,11 @@ The preview is at the upper left. Assets, Title, Output and Upscale share the up
 
 Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. The editor automatically saves all four choices per project. They survive **Refresh** and reopening the folder, even if you turn all four off.
 
-With no saved selection, **Image** starts off and **Audio** starts on. The editor selects **Upscaled** if it finds any usable upscaled video. Otherwise it selects **Video**. If you add upscaled clips later, turn on **Upscaled** to see them.
+With no saved selection, **Audio** starts on. **Image** starts on for standalone projects and off for Prep projects. The editor selects **Upscaled** if it finds any usable upscaled video. Otherwise it selects **Video**. If you add upscaled clips later, turn on **Upscaled** to see them.
 
 ### Checking cuts and takes
 
-Click the main cut count at the top to review the ID, section, label, planned timing, placed takes and available takes in Prep order. Click a take to reveal it in the media list. FIX marks face repair. FHD and WQHD identify upscaled versions.
+In a Prep project, click the main cut count at the top to review the ID, section, label, planned timing, placed takes and available takes in Prep order. Click a take to reveal it in the media list. FIX marks face repair. FHD and WQHD identify upscaled versions.
 
 ![Cut list with T02 FIX placed for C002. The T01 button reveals an alternate take. KI01 is a manual cut-in.](screens/takes.en.png)
 
@@ -154,6 +168,20 @@ Missing assets offer Relink and Remove entry. Remove entry removes the registrat
 
 The preview buttons control playback, start, end and frame stepping. Stepping pauses playback and moves the playhead by one editing frame. Asset audition shows the original media. Use **Back to timeline** to see the edited composition.
 
+**Preview quality during playback**
+
+Use the menu below **Expand**, or next to it on narrow screens. The timeline, expanded player, clip, boundary and audio editors share this preference. It stays in this browser across projects.
+
+| Setting | Playback behavior |
+| --- | --- |
+| Auto (default) | Fits the display, up to a 720p pixel count in the regular player or Full HD when expanded. |
+| High | Keeps project resolution. Frames may drop if rendering cannot keep up. |
+| Light | Favors a smaller image, up to a 540p pixel count. |
+
+Auto and Light lower the resolution first, then reduce the drawing rate if the load persists. Quality returns gradually when there is headroom. **Reduced** indicates a smaller picture. During frame skipping the indicator shows the target rate, for example 12 or 8 fps for a 24 fps project at normal speed. Hover to see the rendering dimensions. Audio and timeline speed stay unchanged.
+
+Color adjustments and transitions remain active. Pause or step to inspect detail and soft focus at project resolution. Snapshots and MP4 export always use full resolution.
+
 **Expand the preview**
 
 Click **Expand** or double-click the picture to fill the browser viewport. Both timeline and source previews support this mode. The six controls below the picture move to the start, step back, play or pause, step forward, move to the end and save a PNG.
@@ -170,7 +198,7 @@ Plus/minus and zoom controls zoom around the current playhead time. The horizont
 
 ### Display a title throughout the video
 
-Open **Title** and turn on **Show throughout** to see the title in the main preview. This option starts off. The text defaults to the `title` in `project.json`. Editing it leaves the original project name unchanged. An empty title hides the text.
+Open **Title** and turn on **Show throughout** to see the title in the main preview. This option starts off. The text defaults to the folder name for a standalone project or the `title` in `project.json`. Editing it leaves the original project name unchanged. An empty title hides the text.
 
 | Setting | How to use it |
 | --- | --- |
@@ -189,7 +217,7 @@ The title stays visible over transitions and black frames, in main preview snaps
 
 ### Capture a still from the preview
 
-Click the camera below the playback controls to save the displayed frame as a PNG. Capture while playing or pause and step to the exact frame. Timeline snapshots include color adjustments, effects and transitions at project resolution. A source preview uses the original media dimensions.
+Click the camera to save the frame you see as a project-resolution PNG. During reduced playback, the editor renders the same instant at full size while playback continues. Timeline snapshots include color adjustments, effects, transitions and titles. A source preview fits just the source into the project canvas. Pause and step for precise timing.
 
 The PNG goes into `snapshots/` in the folder you opened. Repeated captures at the same time get numbered filenames. The editor enables Image and shows the new still in the media list. Drag it onto the timeline when needed. Capturing leaves existing edits unchanged.
 
@@ -199,13 +227,21 @@ Hover over controls for hints. A disabled control may require a project or clip 
 
 ### Auto-place all
 
+**Distribute photos over a song.** Start with an empty video track in a standalone project. Enable **Image**. If you also have timestamped videos, turn off **Video** and **Upscaled**. Select a song and click **Auto-place all**. The editor places untimed stills from the top of the asset list down, so `2.png` comes before `10.png`. Relative paths break ties.
+
+- The editor keeps the selected song. With **Audio** enabled and no song selected, the batch picks a track from the list. Without audio, each still gets three seconds.
+- Durations evenly divide the song from its start to its end, excluding time before zero. Rounding is spread across the sequence. The last image holds for any fractional frame at the end. If there are fewer frames than images, the operation stops.
+- Existing clips are never redistributed. One Undo reverses the batch including its soundtrack. Adjust individual cuts by dragging boundaries as described in chapter 8.
+
+**Timestamped assets and Prep projects.** When visible assets qualify for timed placement, their timestamps take priority and untimed photos stay out of the batch. Prep projects also use the following rules.
+
 Click **Auto-place all** beside **Refresh** to scan the filtered list once, from bottom to top. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
 
 The list sorts by filename in ascending order, comparing numbers numerically. Only identical filenames are sorted by their paths relative to the project folder.
 
 Names such as `C001_T02_LTX25_…mp4` identify cuts and takes. The batch uses at most one take per main cut even when their start times differ. T03 in FHD comes before T02 in WQHD. For the same take, WQHD comes before FHD. If a placement conflicts, the next candidate is tried.
 
-If Audio is enabled and no soundtrack is set, the app resolves `audio_id` to a path relative to the Prep file. Choose another track manually if the designated file is unavailable. Without a designation, the first usable track wins, with `vocals.wav` as a last resort. Selected music stays in place. One Undo reverses the batch including the soundtrack.
+If Audio is enabled and no soundtrack is set, Prep projects resolve `audio_id` to a path relative to the Prep file. Choose another track manually if the designated file is unavailable. In standalone projects and plans without a designation, the first usable track wins, with `vocals.wav` as a last resort. Selected music stays in place. One Undo reverses the batch including the soundtrack.
 
 ### Replace originals with upscaled videos or switch back
 
@@ -328,6 +364,30 @@ Use **Show original** to preview without clip color, global color or effects. **
 
 Global color follows individual adjustments on each side of transitions and also affects held frames. It leaves temperature measurements and titles unchanged. Fine soft focus remains constant when Soft is animated. Clearing the timeline preserves global color and overall zoom. Snapshots capture the displayed comparison. MP4 export always uses the saved settings.
 
+### Color presets
+
+Choose a preset at the top of **Global color**. The default is **None**. The preset processes the picture after individual clip colors and basic global corrections. Switching presets preserves those corrections.
+
+Beside the preset, green **GPU** indicates WebGL 2 processing and yellow **CPU** indicates software processing. The badge disappears when no preset is applied to the displayed picture, including during a before comparison or on excluded clips. It describes the preset only. Video decoding and MP4 encoding are independent.
+
+| Preset | Appearance |
+| --- | --- |
+| Kodacolor | Warm skin, creamy whites and golden greens |
+| Agfacolor | Teal shadows, soft blues and rosy skin |
+| Faded Showa print | Reddish blacks, yellowed whites and muted colors |
+| 1970s cinema | Green shadows, warm highlights and a gentle vignette |
+| VHS tape | Lifted blacks and slightly blue whites |
+| Heisei video | Cool whites, lifted blacks and restrained skin tones |
+| Home CRT | Deep blacks, bright whites and vivid colors |
+| Music show recording | Magenta shadows and warm stage lighting |
+
+- **Strength** ranges from 0 (no effect) to 150. Selecting another preset restores the standard strength of 100.
+- Uncheck **Color preset** to compare with the basic corrections. **Enabled** controls both, as does each clip’s global color switch.
+- Select **None** to clear just the preset. **Reset color** also resets the basic global corrections. Undo and Redo apply to both.
+- A selected preset always saves in format 12, even when disabled or at zero strength. Versions through v1.3.0 cannot open it. Choose **None** to return to the format required by your other settings.
+
+These looks reproduce the color response of the eight MV Still Studio presets. They omit color bleed, glow, optical channel shifts and edge enhancement. The same color lookup table works without hardware WebGL 2 support, though high-resolution previews and exports can take longer.
+
 ### Animate a clip
 
 ![C002 fades in from black over 12 frames, restores color from monochrome and zooms from 100% to 115%.](screens/effects.en.png)
@@ -357,6 +417,14 @@ Click a boundary block between the video and audio tracks. Inspect both clips, t
 Cut and overlap markers sit where the displayed clip actually changes. An overlap that favors the outgoing clip switches at its active end; one that favors the incoming clip switches at its active start. The marker does not span the entire overlap. Pairs with no visible switch have no marker; select a clip and use Prefer this clip to change its visibility. The dialog shows the overlap interval separately from the switch / transition center.
 
 Zoom and pan the displayed interval. Only the relevant pair is displayed even when the view expands. Playback and loop use **the entire currently visible interval**; there is no separate audition range as in the clip dialog.
+
+### Drag a cut between stills
+
+Hover over the marker in the boundary row between two touching stills. When the horizontal resize cursor appears, drag left or right. Use the vertical guide to line up the cut with the waveform. Check the cut time and both durations, then release to apply or press Esc to cancel. A single click opens the boundary editor. Ctrl+click adds a fade or removes a transition.
+
+Moving a cut two seconds to the right between two five-second photos makes them seven and three seconds long. The outer edges and soundtrack stay fixed. The transition moves with the cut and keeps its type and frame count. Pans and zooms follow the new durations. The drag stops before another shot or transition would conflict, leaving at least one frame per image. Video, gaps, overlaps and insert entry or exit points are excluded.
+
+Each drag is a single Undo or Redo step. The editor automatically saves the new durations and transitions.
 
 ### Trim at the playhead
 
@@ -415,9 +483,9 @@ Start must be nonnegative, and end must be later than start and within the full 
 
 ### Set the canvas
 
-New projects use **Auto (largest timeline video)**. The canvas follows the timeline video with the most pixels (width × height) among those matching the Prep shape (landscape, portrait or square). Still images, unused assets and unavailable videos are excluded. Asset filters have no effect.
+New projects use **Auto (largest timeline video)**. The canvas follows the timeline video with the most pixels (width × height) among those matching the project shape. Standalone projects use landscape. Prep projects use the planned shape (landscape, portrait or square). Still images, unused assets and unavailable videos are excluded. Asset filters have no effect.
 
-For example, placing both 1440×1440 and 1920×1920 videos in a square project sets the canvas to 1920×1920. Removing the larger video returns it to 1440×1440. With no matching video, the canvas defaults to 896×512 for landscape, 512×896 for portrait or 640×640 for square. Editing starts at 24 fps.
+For example, placing both 1440×1440 and 1920×1920 videos in a square project sets the canvas to 1920×1920. Removing the larger video returns it to 1440×1440. With no matching video, standalone projects use 1920×1080. Prep projects with no matching video use 896×512 for landscape, 512×896 for portrait or 640×640 for square. Editing starts at 24 fps.
 
 To lock the resolution, choose a preset or enter a width and height and click **Apply**. The base video generation presets are 896×512 (landscape), 512×896 (portrait) and 640×640 (square). Other options include square 1440×1440 and 1920×1920, landscape WQHD (2560×1440) and portrait WQHD (1440×2560). Choose **Auto** to recalculate from the current timeline. Projects remember this choice. Projects saved before Auto was available keep their saved resolution as a fixed size.
 
@@ -506,7 +574,7 @@ While editing a dialog draft, use Cancel instead of main-editor Undo. After Appl
 | Problem | What to check |
 | --- | --- |
 | Cannot open a folder | Desktop Windows Chrome/Edge, read/write permission and extraction of the entire ZIP |
-| Missing or multiple Prep plans | Extract the ZIP and select a folder containing exactly one Prep plan. For older projects use v1.0.6 |
+| Missing or multiple Prep plans in a linked project | Extract the ZIP and select a folder containing exactly one Prep plan. For older projects use v1.0.6 |
 | Cannot read the plan | Check the original Prep file, supported format, cut times, relative media paths and file size (up to 2 MiB) |
 | Project ID mismatch | Restore the original matching plan and edit files. Avoid manually changing the ID |
 | Timeline appears empty | Reopen the folder directly containing your `mv-clip-project.json`. See chapter 4 for recovery |
