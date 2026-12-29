@@ -53,12 +53,15 @@
       this.editor=editor;
       $('clipEffectControls').innerHTML=effectKeys.map(trackPanel).join('')+cameraPanel();
       $('fxTiming').dataset.title='fxTimingHelp';
-      for(const tab of [$('clipColorTab'),$('clipEffectsTab')]){
+      this.tabs=Array.from(document.querySelectorAll('.clip-look-tabs [role="tab"]'));
+      for(const [index,tab] of this.tabs.entries()){
         tab.onclick=()=>this.select(tab);
         tab.onkeydown=e=>{
-          if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
           e.stopPropagation();e.preventDefault();
-          const next=tab===$('clipColorTab')?$('clipEffectsTab'):$('clipColorTab');
+          const offset=e.key==='ArrowLeft'?-1:1;
+          const next=e.key==='Home'?this.tabs[0]:e.key==='End'?this.tabs.at(-1):
+            this.tabs[(index+offset+this.tabs.length)%this.tabs.length];
           this.select(next);next.focus();
         };
       }
@@ -112,7 +115,7 @@
     select(active){
       if(this.editor.preview.painter.compare)this.editor.compare(false);
       if(this.editor.meter.picking)this.editor.meter.mode(false);
-      for(const tab of [$('clipColorTab'),$('clipEffectsTab')]){
+      for(const tab of this.tabs){
         const selected=active===tab;
         tab.tabIndex=selected?0:-1;tab.setAttribute('aria-selected',String(selected));
         $(tab.getAttribute('aria-controls')).hidden=!selected;

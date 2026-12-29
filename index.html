@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>MV Clip Studio Web</title>
-  <link rel="stylesheet" href="style.css?v=1.4.0">
+  <link rel="stylesheet" href="style.css?v=1.5.0">
 </head>
 <body>
   <header class="app-header">
@@ -13,12 +13,16 @@
     <nav aria-label="Main">
       <button id="openProject" data-i18n="openProject"></button>
       <button id="saveProject" data-i18n="saveProject" disabled></button>
+      <button id="settingsButton" aria-haspopup="dialog" aria-controls="settingsDialog" data-label="prefsTitle" data-title="prefsHelp">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 2-.6 2.5-2.1 1.2L5 5 3 8.5l1.8 1.8v3.4L3 15.5 5 19l2.3-.7 2.1 1.2L10 22h4l.6-2.5 2.1-1.2 2.3.7 2-3.5-1.8-1.8v-3.4L21 8.5 19 5l-2.3.7-2.1-1.2L14 2Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+        <span data-i18n="prefsTitle"></span>
+      </button>
       <a id="manualLink" class="button" href="docs/manual.ja.html" target="_blank" rel="noopener" data-i18n="manual" data-title="manualHelp"></a>
       <button id="language" lang="en" aria-label="Switch language">English</button>
     </nav>
   </header>
   <main>
-    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="standaloneStatus" data-i18n="standalone" data-title="standaloneHint" hidden></span><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.4.0</span></div>
+    <div class="project-bar"><strong id="projectName" data-i18n="noProject"></strong><span id="standaloneStatus" data-i18n="standalone" data-title="standaloneHint" hidden></span><button id="cutSummary" data-title="cutSummaryHint" hidden></button><span id="saveStatus" role="status" data-i18n="openFirst"></span><span id="projectResolution"></span><span class="version">v1.5.0</span></div>
     <div class="workspace-top" id="workspaceTop">
     <section class="preview-section" id="previewSection" aria-label="Preview">
       <div id="previewStage" class="preview-stage">
@@ -60,9 +64,16 @@
       <span id="expandedMessage" class="expanded-only" role="status" hidden></span>
       </div>
     </section>
-    <div id="panelDivider" class="panel-divider" role="separator" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="75" aria-valuenow="65" tabindex="0" data-label="panelDivider"></div>
+    <div id="panelDivider" class="panel-divider" role="separator" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="75" aria-valuenow="58" tabindex="0" data-label="panelDivider"></div>
     <aside class="side-panel">
-    <div class="panel-tabs" role="tablist" data-label="workspaceTabs"><button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button><button id="globalTab" role="tab" aria-selected="false" aria-controls="globalPanel" tabindex="-1" data-i18n="globalTab" data-title="globalHelp"></button><button id="titleTab" role="tab" aria-selected="false" aria-controls="titlePanel" tabindex="-1" data-i18n="titleTab"></button><button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button><button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button></div>
+    <div class="panel-tabs" role="tablist" data-label="workspaceTabs">
+      <button id="assetsTab" role="tab" aria-selected="true" aria-controls="assetsPanel" data-i18n="assetsTab"></button>
+      <button id="globalTab" role="tab" aria-selected="false" aria-controls="globalPanel" tabindex="-1" data-i18n="globalTab" data-title="globalHelp"></button>
+      <button id="presetTab" role="tab" aria-selected="false" aria-controls="presetPanel" tabindex="-1" data-i18n="presetTab" data-title="presetTabHelp"></button>
+      <button id="titleTab" role="tab" aria-selected="false" aria-controls="titlePanel" tabindex="-1" data-i18n="titleTab"></button>
+      <button id="outputTab" role="tab" aria-selected="false" aria-controls="outputPanel" tabindex="-1" data-i18n="outputTab"></button>
+      <button id="upscaleTab" role="tab" aria-selected="false" aria-controls="upscalePanel" tabindex="-1" data-i18n="upscaleTab"></button>
+    </div>
     <section id="assetsPanel" class="asset-panel" role="tabpanel" aria-labelledby="assetsTab">
       <div class="asset-heading"><h2 id="assetsTitle" data-title="assets"><span data-i18n="assets"></span><span data-i18n="assetsTab"></span></h2><div class="asset-filter-bar"><div class="asset-type-filters" role="group" data-label="assetFilter"><label><input id="filterImages" data-title="filterImages" type="checkbox" value="image"><span data-i18n="image"></span></label><label><input id="filterVideos" data-title="filterVideos" type="checkbox" value="video" checked><span data-i18n="video"></span></label>
         <label><input id="filterUpscaled" data-title="filterUpscaled" type="checkbox" value="upscaled"><span data-i18n="upscaledVideos"></span><span class="up-short">UP</span></label>
@@ -75,22 +86,27 @@
         <button id="globalCompare" data-title="globalCompareHelp" aria-pressed="false"></button>
         <button id="globalReset" data-i18n="colorReset" data-title="globalResetHelp"></button>
       </div>
+      <div id="globalControls" class="panel-fields"></div>
+      <div id="globalStatus" class="muted"></div>
+    </section>
+    <section id="presetPanel" class="global-panel" role="tabpanel" aria-labelledby="presetTab" hidden>
+      <div class="grade-tools">
+        <label data-title="presetEnableHint"><input type="checkbox" id="presetEnabled" data-label="presetEnable"><span data-i18n="presetLabel"></span></label>
+        <span id="presetBackend" hidden></span>
+        <button id="presetReset" data-i18n="presetReset" data-title="presetResetHelp"></button>
+      </div>
       <div class="preset-row">
-        <div class="preset-picker">
-          <label data-title="presetEnableHint"><input type="checkbox" id="presetEnabled" data-label="presetEnable"><span data-i18n="presetLabel"></span></label>
-          <select id="colorPreset" data-label="presetLabel">
-            <option value="" data-i18n="presetNone"></option>
-          </select>
-          <span id="presetBackend" hidden></span>
-        </div>
+        <select id="colorPreset" data-label="presetLabel" aria-describedby="presetDescription">
+          <option value="" data-i18n="presetNone"></option>
+        </select>
         <div class="preset-strength">
           <label for="presetStrength" data-i18n="presetStrength"></label>
           <input type="range" id="presetStrength" min="0" max="150" step="1" value="100" data-title="presetStrengthHint">
           <input type="number" id="presetValue" min="0" max="150" step="1" value="100" data-label="presetStrength" data-title="presetStrengthHint">
         </div>
+        <div id="presetDescription" class="preset-description muted"></div>
       </div>
-      <div id="globalControls" class="panel-fields"></div>
-      <div id="globalStatus" class="muted"></div>
+      <div id="presetStatus" class="muted"></div>
     </section>
     <section id="titlePanel" class="panel-fields" role="tabpanel" aria-labelledby="titleTab" hidden>
       <div class="title-heading">
@@ -317,21 +333,41 @@
     <section class="clip-color-panel" aria-labelledby="clipEditTitle">
       <div class="clip-look-tabs" role="tablist" data-label="clipLook">
         <button id="clipColorTab" role="tab" aria-controls="clipColorPane" aria-selected="true" data-i18n="colorTitle"></button>
+        <button id="clipPresetTab" role="tab" aria-controls="clipPresetPane" aria-selected="false" tabindex="-1" data-i18n="presetTab" data-title="presetInheritHint"></button>
         <button id="clipEffectsTab" role="tab" aria-controls="clipEffectsPane" aria-selected="false" tabindex="-1" data-i18n="effectsTitle"></button>
       </div>
-      <div id="clipColorPane" role="tabpanel" aria-labelledby="clipColorTab"><h3 id="clipColorTitle" data-i18n="colorTitle" hidden></h3><div id="clipColorControls"></div>
+      <div id="clipColorPane" role="tabpanel" aria-labelledby="clipColorTab"><h3 id="clipColorTitle" data-i18n="colorTitle" hidden></h3>
+      <div id="clipColorControls"></div>
       <div class="clip-color-footer">
         <div class="temperature-meter" data-title="estimateHelp"><span data-i18n="estimatedTemperature"></span><span id="estimatedTemperature" aria-live="off">—</span></div>
         <div class="temperature-modes">
           <button id="temperatureAuto" data-i18n="temperatureAuto" data-title="temperatureAutoHelp" aria-pressed="true"></button>
           <button id="temperaturePick" data-title="temperaturePickHelp" data-label="temperaturePick" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 3-3a3 3 0 0 1 4 4l-3 3m-7-6 9 9M12 6 4 14l-1 6 6-1 8-8"/></svg></button>
         </div>
-        <button id="clipColorReset" data-i18n="colorReset" data-title="colorResetHelp"></button>
+        <button id="clipColorReset" data-i18n="colorReset" data-title="clipResetHint"></button>
       </div>
       <div class="grade-tools clip-grade-tools">
         <label><input type="checkbox" id="clipGlobalColor" data-title="clipGlobalHelp"><span data-i18n="clipGlobal"></span></label>
         <button id="clipCompare" data-title="clipCompareHelp" aria-pressed="false"></button>
         <button id="clipCopyColor" data-title="clipCopyHelp" data-i18n="clipCopy"></button>
+      </div>
+      </div>
+      <div id="clipPresetPane" role="tabpanel" aria-labelledby="clipPresetTab" hidden>
+      <div class="grade-tools">
+        <label data-title="clipPresetEnableHint"><input type="checkbox" id="clipPresetEnabled" data-label="presetEnable"><span data-i18n="presetLabel"></span></label>
+        <button id="clipPresetReset" data-i18n="presetInherit" data-title="presetInheritHint"></button>
+      </div>
+      <div class="preset-row">
+        <select id="clipColorPreset" data-label="presetLabel" aria-describedby="clipPresetDescription">
+          <option value="inherit" data-i18n="presetInherit"></option>
+          <option value="" data-i18n="presetNone"></option>
+        </select>
+        <div class="preset-strength">
+          <label for="clipPresetStrength" data-i18n="presetStrength"></label>
+          <input type="range" id="clipPresetStrength" min="0" max="150" step="1" data-title="presetStrengthHint">
+          <input type="number" id="clipPresetValue" min="0" max="150" step="1" data-label="presetStrength" data-title="presetStrengthHint">
+        </div>
+        <div id="clipPresetDescription" class="preset-description muted"></div>
       </div>
       </div>
       <div id="clipEffectsPane" role="tabpanel" aria-labelledby="clipEffectsTab" hidden>
@@ -446,6 +482,56 @@
     <div class="dialog-actions"><button id="audioEditCancel" data-i18n="detailCancel"></button><button id="audioEditApply" class="primary" data-i18n="detailApply"></button></div>
     <audio id="audioEditPlayer" preload="auto" hidden></audio>
   </dialog>
+  <dialog id="settingsDialog" aria-labelledby="prefsTitle">
+    <div class="prefs-heading">
+      <h2 id="prefsTitle" data-i18n="prefsTitle"></h2>
+      <button id="prefsClose" data-label="close" data-title="close">×</button>
+    </div>
+    <div id="prefsBasic">
+      <label><span data-i18n="prefsLanguage"></span><select id="prefsLanguage"><option value="ja">日本語</option><option value="en">English</option></select></label>
+      <label><span data-i18n="previewQuality"></span><select id="prefsQuality" data-title="previewQualityHelp">
+        <option value="auto" data-i18n="previewAuto"></option><option value="high" data-i18n="previewHigh"></option><option value="light" data-i18n="previewLight"></option>
+      </select></label>
+      <label><span data-i18n="prefsWidth"></span><span class="prefs-width"><input id="prefsRatio" type="range" min="35" max="75" step="1" data-title="prefsWidthHint"><output id="prefsRatioValue" for="prefsRatio"></output></span></label>
+    </div>
+    <section class="prefs-transfer" aria-labelledby="prefsTransferTitle">
+      <h3 id="prefsTransferTitle" data-i18n="prefsTransfer"></h3>
+      <p id="prefsNote" class="muted" data-i18n="prefsNote"></p>
+      <div class="prefs-categories">
+        <label><input id="prefsIncludePresets" type="checkbox" checked><span data-i18n="userPresetGroup"></span><span id="prefsCount"></span></label>
+        <label><input id="prefsIncludeBasic" type="checkbox" checked><span data-i18n="prefsBasic"></span></label>
+      </div>
+      <input type="file" id="prefsFile" accept=".json,application/json" hidden>
+      <div id="prefsReview" hidden>
+        <p id="prefsFileName"></p>
+        <div id="prefsChanges"></div>
+        <div id="prefsRows"></div>
+      </div>
+    </section>
+    <p id="prefsStatus" role="status" hidden></p>
+    <div class="prefs-actions">
+      <button id="prefsExport" data-i18n="prefsExport"></button>
+      <button id="prefsImport" data-i18n="prefsImport"></button>
+      <button id="prefsBack" data-i18n="detailCancel" data-title="prefsCancelHelp" hidden></button>
+      <button id="prefsConfirm" class="primary" data-i18n="prefsConfirm" hidden></button>
+    </div>
+  </dialog>
+  <dialog id="userPresetDialog" aria-labelledby="userPresetTitle" aria-describedby="userPresetHelp">
+    <form id="userPresetForm">
+      <h2 id="userPresetTitle"></h2>
+      <label><span id="userPresetTargetLabel"></span><select id="userPresetTarget" data-title="userPresetTargetHelp"></select></label>
+      <label id="userPresetNameRow"><span data-i18n="userPresetName"></span>
+        <input id="userPresetName" maxlength="80" autocomplete="off" data-placeholder="userPresetPlaceholder">
+      </label>
+      <p class="muted" id="userPresetHelp"></p>
+      <p id="userPresetError" role="alert" hidden></p>
+      <div class="user-preset-footer">
+        <button type="button" id="userPresetDelete" data-i18n="userPresetDelete"></button>
+        <button type="button" id="userPresetCancel" data-i18n="detailCancel" data-title="userPresetCancelHint"></button>
+        <button type="submit" id="userPresetSubmit" class="primary" data-title="userPresetSubmitHelp"></button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="progressDialog" aria-labelledby="progressTitle">
     <h2 id="progressTitle"></h2><p id="progressMessage"></p>
     <progress id="progressBar" max="1"></progress>
@@ -453,7 +539,7 @@
     <div class="dialog-actions"><button id="cancel" data-i18n="cancel"></button><a id="download" class="button primary" hidden data-i18n="download"></a><button id="closeDialog" data-i18n="close" hidden></button></div>
   </dialog>
   <script src="vendor/browser-media-io.js"></script>
-  <script src="i18n.js?v=1.4.0"></script><script src="ui.js?v=1.4.0"></script><script src="model.js?v=1.4.0"></script><script src="project.js?v=1.4.0"></script><script src="workflow.js?v=1.4.0"></script><script src="recent-folder.js?v=1.4.0"></script><script src="timed-placement.js?v=1.4.0"></script><script src="frames.js?v=1.4.0"></script><script src="media.js?v=1.4.0"></script>
-  <script src="color-mask.js?v=1.4.0"></script><script src="color.js?v=1.4.0"></script><script src="color-presets.js?v=1.4.0"></script><script src="temperature.js?v=1.4.0"></script><script src="preview.js?v=1.4.0"></script><script src="timeline.js?v=1.4.0"></script><script src="clip-timeline.js?v=1.4.0"></script><script src="clip-effects.js?v=1.4.0"></script><script src="clip-editor.js?v=1.4.0"></script><script src="boundary-timeline.js?v=1.4.0"></script><script src="boundary-editor.js?v=1.4.0"></script><script src="audio-editor.js?v=1.4.0"></script><script src="output-panel.js?v=1.4.0"></script><script src="title-panel.js?v=1.4.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.4.0"></script><script src="upscale.js?v=1.4.0"></script><script src="app.js?v=1.4.0"></script>
+  <script src="i18n.js?v=1.5.0"></script><script src="ui.js?v=1.5.0"></script><script src="model.js?v=1.5.0"></script><script src="project.js?v=1.5.0"></script><script src="workflow.js?v=1.5.0"></script><script src="recent-folder.js?v=1.5.0"></script><script src="timed-placement.js?v=1.5.0"></script><script src="frames.js?v=1.5.0"></script><script src="media.js?v=1.5.0"></script>
+  <script src="color-mask.js?v=1.5.0"></script><script src="color.js?v=1.5.0"></script><script src="color-presets.js?v=1.5.0"></script><script src="user-presets.js?v=1.5.0"></script><script src="temperature.js?v=1.5.0"></script><script src="preview.js?v=1.5.0"></script><script src="timeline.js?v=1.5.0"></script><script src="clip-timeline.js?v=1.5.0"></script><script src="clip-effects.js?v=1.5.0"></script><script src="clip-editor.js?v=1.5.0"></script><script src="boundary-timeline.js?v=1.5.0"></script><script src="boundary-editor.js?v=1.5.0"></script><script src="audio-editor.js?v=1.5.0"></script><script src="output-panel.js?v=1.5.0"></script><script src="title-panel.js?v=1.5.0"></script><script src="vendor/cpu-video-2x/worker-source.js"></script><script src="audio-copy.js?v=1.5.0"></script><script src="upscale.js?v=1.5.0"></script><script src="settings.js?v=1.5.0"></script><script src="app.js?v=1.5.0"></script>
 </body>
 </html>

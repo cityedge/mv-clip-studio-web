@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id),{t,time}=MVI18n;
-  const tabs=['assets','global','title','output','upscale'];
+  const tabs=['assets','global','preset','title','output','upscale'];
   class OutputPanel{
     constructor(model,callbacks){
       this.model=model;this.callbacks=callbacks;this.tab='assets';
@@ -16,29 +16,11 @@
         finish({globalColor,globalEnabled:true},group);
       });
       $('globalEnabled').onchange=e=>finish({globalEnabled:e.target.checked});
-      $('globalReset').onclick=()=>finish({globalColor:{},colorPreset:null,globalEnabled:true});
+      $('globalReset').onclick=()=>finish({globalColor:{},globalEnabled:true});
+      $('presetReset').onclick=()=>finish({colorPreset:null});
       $('globalCompare').onclick=()=>this.compare(this.comparing?'':'global');
-      const picker=$('colorPreset');
-      for(const id of MVModel.presetIds){
-        const option=new Option(t('preset_'+id),id);
-        option.dataset.i18n='preset_'+id;picker.add(option);
-      }
-      picker.onchange=()=>{
-        const id=picker.value;
-        finish(id?{colorPreset:{id,enabled:true,strength:100},globalEnabled:true}:{colorPreset:null});
-      };
-      $('presetEnabled').onchange=e=>{
-        const enabled=e.target.checked;
-        finish({colorPreset:{...model.colorPreset,enabled},globalEnabled:enabled||model.globalEnabled});
-      };
-      const adjust=(strength,group)=>finish({colorPreset:{...model.colorPreset,strength,enabled:true},globalEnabled:true},group);
-      let presetGroup={};
-      $('presetStrength').oninput=e=>adjust(e.target.valueAsNumber,presetGroup);
-      $('presetStrength').onchange=()=>{presetGroup={};};
-      $('presetValue').onchange=e=>{
-        if(e.target.value&&e.target.validity.valid)adjust(e.target.valueAsNumber);
-        else e.target.value=model.colorPreset?.strength??100;
-      };
+      this.syncPreset=MVUI.presetControls({picker:$('colorPreset'),enabled:$('presetEnabled'),
+        slider:$('presetStrength'),number:$('presetValue')},(colorPreset,group)=>finish({colorPreset},group));
       let zoomGroup={};
       $('outputZoom').oninput=e=>finish({outputZoom:e.target.valueAsNumber},zoomGroup);
       $('outputZoom').onchange=()=>{zoomGroup={};};
@@ -85,7 +67,7 @@
       if(this.tab!==name&&this.comparing)this.compare(null);
       this.tab=name;
       for(const key of tabs){const active=key===name;$(key+'Panel').hidden=!active;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;}
-      if(['title','global','output'].includes(name))this.callbacks.showTimeline();
+      if(['title','global','preset','output'].includes(name))this.callbacks.showTimeline();
     }
     compare(mode,redraw=true){
       this.comparing=mode;
@@ -97,12 +79,22 @@
       MVUI.comparison($('zoomCompare'),this.comparing==='zoom','compareZoom');
     }
     updateGlobalStatus(time){
-      if(this.tab!=='global')return;
+      if(this.tab!=='global'&&this.tab!=='preset')return;
       const m=this.model,layers=m.renderAt(time).layers;
       const key=!m.hasGlobalColor?'globalInactive':this.comparing==='global'?'globalBefore':
-        !layers.length?'globalHelp':layers.every(l=>l.p.skipGlobal)?'globalExcluded':
-        layers.some(l=>l.p.skipGlobal)?'globalPartial':'globalActive';
-      const status=$('globalStatus'),value=t(key);
+        !layers.length?'globalHelp':layers.every(l=>!m.usesGlobalFor(l.p))?'globalExcluded':
+        layers.some(l=>!m.usesGlobalFor(l.p))?'globalPartial':'globalActive';
+      const local=layers.filter(l=>l.p.presetOverride!==undefined).map(({p})=>{
+        const look=m.presetFor(p);
+        return look?MVUserPresets.label(look)+' '+look.strength+'%':t('presetNone');
+      });
+      const override=local.length?t('clipPresetStatus')+' '+local.join(' / '):'';
+      if(this.tab==='preset'){
+        const status=$('presetStatus');
+        if(status.textContent!==override)status.textContent=override;
+        return;
+      }
+      const status=$('globalStatus'),value=t(key)+(override?'　'+override:'');
       if(status.textContent!==value){status.textContent=value;status.classList.toggle('excluded',key==='globalExcluded'||key==='globalPartial');}
     }
     resize(width,height){this.callbacks.edit(()=>this.model.configure({output:{width,height}}));}
@@ -119,12 +111,8 @@
       this.syncGlobal(m.globalColor);
       $('globalEnabled').checked=m.globalEnabled;
       for(const el of $('globalPanel').querySelectorAll('input,select,button'))el.disabled=disabled;
-      const look=m.colorPreset;
-      $('colorPreset').value=look?.id??'';
-      $('colorPreset').title=t(look?'presetHint_'+look.id:'presetHint');
-      $('presetEnabled').checked=!!look?.enabled;
-      $('presetStrength').value=$('presetValue').value=look?.strength??100;
-      for(const id of ['presetStrength','presetValue','presetEnabled'])$(id).disabled=disabled||!look;
+      this.syncPreset(m.colorPreset,disabled);
+      $('presetReset').disabled=disabled||!m.colorPreset;
       $('globalCompare').disabled=disabled||!m.hasGlobalColor||!m.duration;
       this.renderCompare();
       for(const el of $('outputPanel').querySelectorAll('input,select,button'))if(el.id!=='export')el.disabled=disabled;

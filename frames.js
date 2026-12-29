@@ -73,7 +73,7 @@
           let picture=this.picture;
           if(graded){this.grade??=new MVColorGrade();picture=this.grade.render(picture,color);}
           if(master){
-            if(Object.values(master.globalColor).some(Boolean)){
+            if(master.globalColor){
               this.masterGrade??=new MVColorGrade();picture=this.masterGrade.render(picture,master.globalColor);
             }
             if(master.activePreset){
@@ -109,7 +109,10 @@
       const raw=this.compare==='original';
       const fx=raw?null:MVModel.effectsAt(this.model,this.effectPlacement??p,time);
       const color=raw?{}:fx?.color??p.color,camera=fx?.camera;
-      const master=!raw&&this.compare!=='global'&&!p.skipGlobal&&this.model.hasGlobalColor?this.model:null;
+      const hideGlobal=this.compare==='global';
+      const globalColor=!raw&&!hideGlobal&&!p.skipGlobal&&this.model.basicActive?this.model.globalColor:null;
+      const activePreset=raw?null:this.model.presetFor(p,hideGlobal);
+      const master=globalColor||activePreset?{globalColor,activePreset}:null;
       if(camera&&color?.flip_horizontal)camera.x=100-camera.x;
       reader.camera=camera;
       const backend=reader.paint(ctx,width,height,this.model.framingFor(p),color,camera,master,this.compare==='zoom'?100:this.model.outputZoom);

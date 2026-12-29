@@ -23,13 +23,20 @@
       });
       $('color-flip_horizontal').parentElement.append($('clipGlobalColor').parentElement);
       $('clipGlobalColor').onchange=()=>{this.skipGlobal=!$('clipGlobalColor').checked;this.updateColor();};
+      this.syncPreset=MVUI.presetControls({picker:$('clipColorPreset'),enabled:$('clipPresetEnabled'),
+        slider:$('clipPresetStrength'),number:$('clipPresetValue'),local:true},look=>{
+        if(this.closing)return;
+        this.presetOverride=look;this.updateColor();
+      });
       $('clipCompare').onclick=()=>this.compare(!this.preview.painter.compare);
       $('clipCopyColor').onclick=()=>{
         const previous=this.items.find(p=>p.id===this.copyFrom);
         if(!previous||this.closing)return;
-        this.colorDraft={...previous.color};this.updateColor();
+        this.colorDraft={...previous.color};
+        this.presetOverride=structuredClone(previous.presetOverride);this.updateColor();
       };
       $('clipColorReset').onclick=()=>{if(!this.closing){this.colorDraft={};this.updateColor();}};
+      $('clipPresetReset').onclick=()=>{if(!this.closing){this.presetOverride=undefined;this.updateColor();}};
       $('clipEditPlay').onclick=()=>this.toggle();
       MVUI.frameSteps('clipEditPlay',this.preview,()=>!this.closing);
       $('clipEditRestart').onclick=()=>this.preview.seek(this.rangeStart);
@@ -76,6 +83,7 @@
       this.id=id;this.source=source;this.music=music;this.originalTick=this.model.fullStart(p);this.originalOrigin=this.originalTick/this.model.timeScale;this.closing=false;
       this.baseState=this.model.snapshot();
       this.colorDraft={...(p.color||{})};
+      this.presetOverride=structuredClone(p.presetOverride);
       this.skipGlobal=!!p.skipGlobal;this.preview.painter.compare=null;
       this.effects.open(p);
       this.meter.reset();
@@ -141,6 +149,8 @@
     applyDraftColor(p){
       if(Object.keys(this.colorDraft).length)p.color={...this.colorDraft};else delete p.color;
       if(this.skipGlobal)p.skipGlobal=true;else delete p.skipGlobal;
+      if(this.presetOverride===undefined)delete p.presetOverride;
+      else p.presetOverride=structuredClone(this.presetOverride);
     }
     compare(before){
       this.preview.painter.compare=before?'original':null;
@@ -188,6 +198,8 @@
       this.meter.settings(before?{}:this.colorDraft);
       MVUI.comparison($('clipCompare'),before,'showOriginal');
       $('clipGlobalColor').checked=!this.skipGlobal;
+      this.syncPreset(this.presetOverride,this.closing,this.model.colorPreset);
+      $('clipPresetReset').disabled=this.closing||this.presetOverride===undefined;
       this.syncColor(this.colorDraft);
     }
     syncRange(){

@@ -1,12 +1,12 @@
 # MV Clip Studio Web User Manual
 
-For **1.4.0**
+Version **1.5.0**
 
-**Changes since v1.3.0**　Start, save and reopen a project without a Prep plan (chapters 3–4). Choose playback quality (chapter 5), distribute photos across your soundtrack (chapter 6), try eight color presets with a GPU/CPU indicator (chapter 7) and drag a cut to retime adjacent stills (chapter 8). Source snapshots now use project resolution.
+**Changes since v1.4.0**　Use the new Presets tabs to choose from 22 looks in six groups for the project or for individual clips. Chapter 7 covers independent color and preset controls, fine adjustments, saving and managing user presets, and moving presets and app preferences between browsers with Settings and JSON.
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
-**Back up the folder before opening it if you also use an earlier version.** Versions through v1.3.0 cannot open standalone projects (format 11) or projects with a selected color preset (format 12). Prep projects without a preset still use formats 8–10. See chapter 4 for saving and recovery.
+**Back up the folder before opening it if you also use an earlier version.** New presets and independent overrides use format 13. Customized fine adjustments use format 14. Releases through v1.4.0 cannot open either format. Older projects retain their appearance on load. See chapter 4 for saving and recovery.
 
 ## 1. What this app does
 
@@ -25,7 +25,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.4.0/MV_Clip_Studio_Web_v1.4.0.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/MV_Clip_Studio_Web_v1.5.0.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -51,7 +51,7 @@ A standalone project can start with just a soundtrack and photos. You can also a
 4. Double-click a clip and choose a pan or zoom in **Effects** to animate an image. Use a fade at a boundary to blend adjacent shots.
 5. Check the canvas and range under **Output**, then export the MP4. A stills-only project defaults to 1920×1080 at 24 fps. Choose a resolution for a portrait or square canvas.
 
-**To resume**, wait for the saved status before closing, then open the same folder next time. Edits are saved automatically in `mv-clip-project.json` (format 11 by default, format 12 with a color preset) at the root. Keep your media with it. Releases through v1.3.0 cannot open standalone projects.
+**To resume**, wait for the saved status before closing, then open the same folder next time. Edits are saved automatically in `mv-clip-project.json` (format 11 by default, formats 12–14 with presets) at the root. Keep your media with it. Releases through v1.3.0 cannot open standalone projects.
 
 **The first open determines the project type.** If the new folder contains a Prep `project.json`, the editor validates the plan and links to it. Multiple or invalid plans stop the open. The editor creates no Prep plan for standalone projects. Adding a plan later leaves a standalone edit independent. Removing the original plan from a linked edit does not convert it to standalone.
 
@@ -85,7 +85,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Screenshots show v1.4.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.5.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -138,11 +138,11 @@ Do not edit the same project in multiple tabs simultaneously. If the project JSO
 4. **Copy** `_mv-clip-studio/project.previous.json` to the project root and name the copy `mv-clip-project.json`.
 5. Open the folder again and inspect the result.
 
-This restores one previous edit only. It cannot recover lost media or the Prep plan. Selecting a color preset uses format 12 for either project type. Without a preset, standalone edits use format 11. In Prep projects without a preset, global color settings, disabling or excluding global color, hue, fine soft focus, zoom above 100%, fades through white or black, and Center open require format 10. Batch replacement and trimming alone do not require format 10. Versions through v1.2.0 cannot open it. With those controls at their defaults, the editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
+This restores one previous edit only. It cannot recover lost media or the Prep plan. A modified global or clip preset uses format 14 even when switched off or at zero strength. Without fine adjustments, new looks, clip overrides (including None), and a global preset combined with disabled or excluded basic color require format 13. Compatible global presets use format 12. Standalone edits with no preset or override use format 11. Versions through v1.3.0 cannot open formats 11 or 12. In Prep projects without a preset, global color settings, disabling or excluding global color, hue, fine soft focus, zoom above 100%, fades through white or black, and Center open require format 10. Batch replacement and trimming alone do not require format 10. Versions through v1.2.0 cannot open it. With those controls at their defaults, the editor saves format 9 when clips have effects and format 8 otherwise. Versions through v1.1.1 cannot open format 9. MV Still Studio desktop databases and `.mvproj` files use a different format.
 
 ## 5. Workspace and playback
 
-The preview is at the upper left. Assets, Title, Output and Upscale share the upper-right pane. Drag the divider to resize the panes. Below are the time ruler, two-row visual track, boundary strip and audio track.
+The preview is at the upper left. Assets, Global color, Presets, Title, Output and Upscale share the upper-right pane. Drag the divider to resize the panes. The browser remembers your preferred width. Below are the time ruler, two-row visual track, boundary strip and audio track.
 
 Use **Image**, **Video**, **Upscaled** (**UP** in narrow panels) and **Audio** to filter the list. The editor automatically saves all four choices per project. They survive **Refresh** and reopening the folder, even if you turn all four off.
 
@@ -352,41 +352,91 @@ The reading adds the current Temperature setting to the source frame’s red–b
 
 This version cannot open edits containing the old Monochrome setting (`color.mono`). Open a copy in the original version. Note each Monochrome value, reset it to zero and save. If the copy has a matching Prep plan and opens in this version, use the negative value for Saturation. For example, use −40 for a former value of 40. If the old setting remains and prevents loading, continue in the original version.
 
-Use **Show original** to preview without clip color, global color or effects. **Copy previous colors** loads individual colors, including horizontal flip, from the previous visible placement. In A → B → A, copying on the second appearance of A takes the colors from B. Click **Apply** to commit. Copying or resetting leaves trim, animation and global color inclusion unchanged.
+Use **Show original** to preview without clip color, global color or effects. **Copy previous colors** loads individual colors, including horizontal flip, preset selection and strength, from the previous visible placement. In A → B → A, copying on the second appearance of A takes the colors from B. Click **Apply** to commit. Copying or resetting leaves trim, animation and basic global color inclusion unchanged.
 
 ### Global color
 
 ![Global color with Hue set to −10, Fine soft focus to 35 and Contrast to 10.](screens/global.en.png)
 
 1. Open **Global color** in the upper right. Play or step between clips to check several shots. Horizontal flip is available only on individual clips.
-2. **Show before** temporarily removes global color from the preview. Turn off **Enabled** to keep the settings but omit them from the video. Editing a slider enables the grade again.
-3. To exclude a shot, open that placement’s clip settings, uncheck **Apply global color** and click **Apply**. Other uses of the same source keep their own settings.
+2. **Show before** temporarily removes global corrections and inherited presets. Clip overrides remain visible. Toggling **Basic color** or using **Reset color** preserves your preset.
+3. Uncheck **Use global basic color** to skip basic global corrections for this placement. Select **None** on the **Presets** tab to skip the preset as well. Click **Apply**. Other uses of the same source retain their settings.
 
 Global color follows individual adjustments on each side of transitions and also affects held frames. It leaves temperature measurements and titles unchanged. Fine soft focus remains constant when Soft is animated. Clearing the timeline preserves global color and overall zoom. Snapshots capture the displayed comparison. MP4 export always uses the saved settings.
 
 ### Color presets
 
-Choose a preset at the top of **Global color**. The default is **None**. The preset processes the picture after individual clip colors and basic global corrections. Switching presets preserves those corrections.
+Use the **Presets** tab in the upper right for the project, or **Clip adjustments & settings → Presets** for a single placement. Both tabs offer 22 looks in six groups and describe the selected look. The editor applies individual adjustments, basic global corrections and one preset in that order. The global default is **None**.
 
-Beside the preset, green **GPU** indicates WebGL 2 processing and yellow **CPU** indicates software processing. The badge disappears when no preset is applied to the displayed picture, including during a before comparison or on excluded clips. It describes the preset only. Video decoding and MP4 encoding are independent.
+![The Presets tab with Teal & Orange applied to the project and basic fine adjustments visible.](screens/presets.en.png)
 
-| Preset | Appearance |
+- **Use global setting** follows the global look, strength and switch. This is the default for each placement.
+- **None** skips the preset on this placement and preserves basic color.
+- **Choose a look** to override the global preset. For example, apply Teal & Orange across the project and use Classic cinema just for a flashback. Turning off the clip preset keeps the global preset excluded. Choose **Use global setting** to restore the link.
+- **Apply** commits clip edits together. **Reset color** in the **Color** tab resets individual adjustments and horizontal flip only. Click **Use global setting** in **Presets** to remove the override.
+
+On the **Presets** tab in the upper right, green **GPU** indicates WebGL 2 processing and yellow **CPU** indicates software processing. The badge disappears when no preset is applied to the displayed picture, including during a before comparison or on excluded clips. It describes the preset only. Video decoding and MP4 encoding are independent.
+
+| Group | Looks and uses |
 | --- | --- |
-| Kodacolor | Warm skin, creamy whites and golden greens |
-| Agfacolor | Teal shadows, soft blues and rosy skin |
-| Faded Showa print | Reddish blacks, yellowed whites and muted colors |
-| 1970s cinema | Green shadows, warm highlights and a gentle vignette |
-| VHS tape | Lifted blacks and slightly blue whites |
-| Heisei video | Cool whites, lifted blacks and restrained skin tones |
-| Home CRT | Deep blacks, bright whites and vivid colors |
-| Music show recording | Magenta shadows and warm stage lighting |
+| Film & photography | Kodacolor for warm skin, Agfacolor for teal shadows, Faded Showa print for reddish blacks, 1970s cinema for warm light and edge shading, Showa documentary for faded yellow-greens |
+| Monochrome | Showa black-and-white TV for gentle contrast or Classic cinema for deep blacks and luminous faces |
+| TV & video | VHS tape for lifted blacks, Heisei video for cool whites, Home CRT for vivid colors and Music show recording for magenta shadows |
+| Cinema | Teal & Orange for warm skin over cool shadows, Bleach Bypass for stark contrast, Muted Cinema for quiet blue-grays |
+| Mood | Pastel, Amber Hour, Moonlight, Neon Night, Summer Air and Rose Mist for different lighting moods |
+| Special effects | Selective Red and Navy & Apricot. Red isolation can also affect skin tones and backgrounds. |
 
 - **Strength** ranges from 0 (no effect) to 150. Selecting another preset restores the standard strength of 100.
-- Uncheck **Color preset** to compare with the basic corrections. **Enabled** controls both, as does each clip’s global color switch.
-- Select **None** to clear just the preset. **Reset color** also resets the basic global corrections. Undo and Redo apply to both.
-- A selected preset always saves in format 12, even when disabled or at zero strength. Versions through v1.3.0 cannot open it. Choose **None** to return to the format required by your other settings.
+- Uncheck **Color preset** to keep its look and strength while switching off the preset alone.
+- In the upper-right **Presets** tab, select **None** or click **Clear preset** to clear the global preset. Basic color adjustments and clip overrides stay intact. You can undo or redo the change.
+- Disabled presets and zero strength are saved too. See chapter 4 for compatibility.
 
-These looks reproduce the color response of the eight MV Still Studio presets. They omit color bleed, glow, optical channel shifts and edge enhancement. The same color lookup table works without hardware WebGL 2 support, though high-resolution previews and exports can take longer.
+These looks reproduce the color response of 11 MV Still Studio presets. They omit spatial blur, color bleed, glow, optical channel shifts and edge enhancement. The same color lookup table works without hardware WebGL 2 support, though high-resolution previews and exports can take longer.
+
+### Fine adjustments
+
+1. Choose a starting look on either **Presets** tab. To adapt an existing global look for one placement, click **Customize a copy of the global preset** in the clip dialog. Later changes to the global preset will no longer affect this placement.
+2. Open **Fine adjustments**, choose a group and adjust sliders or enter values while watching the preview. Changed controls have green labels. **Modified** indicates a change in any group.
+3. Global changes take effect immediately. Click **Apply** to keep clip changes. For built-in presets, **Reset details** restores all groups and preserves strength and the on/off setting. Choosing a different built-in preset replaces the values and sets strength to 100.
+
+| Group | Controls |
+| --- | --- |
+| Basics | Tone strength, saturation, contrast, tone exponent, midtone lift and lens falloff. Exponents below 1 brighten midtones, and values above 1 darken them. |
+| RGB grading | Choose shadows, midtones, highlights or a color range and adjust red, green and blue. You can also tint black and white points or set channel saturation. |
+| Levels | Input and output black and white points, highlight gain and rolloff. |
+| Tone curve | S-curve strength and range, highlight selection. |
+| Color response | Standard, Print, Video or Gradient response, selective saturation, extra reds, film luminance and VHS color. |
+| Color and light masks | Warm color protection, cool tint coverage and falloff area. |
+
+For example, choose **Classic cinema** and lower **Tone strength** from 100 to restore a little color while keeping dark corners. Lower the main **Strength** to reduce both the color effect and falloff.
+
+These details are saved with the project. Returning all customized global and clip presets to built-in settings allows the next save to use the earlier format required by the remaining settings.
+
+### User presets
+
+Both **Presets** tabs share a list. You can save a look from one clip and apply it to an entire project later.
+
+1. **Save a look.** Choose a preset, adjust the details and strength, then click **Save preset…**. Select **New preset**, enter a unique name of 1–80 characters and click **Save**. If a clip follows the global preset, click **Customize a copy of the global preset** first.
+2. **Apply a look.** Choose a name under **User presets** at the top of the preset list. The editor copies the saved details and strength and enables the preset. Basic color, effects and overall zoom remain separate. Click **Apply** to commit clip changes.
+3. **Adjust or overwrite.** Edits affect the project alone. **Reset details** restores the registered details and strength. To change the saved look too, click **Save preset…**, verify the destination name and click **Overwrite**. Choose **New preset** to keep both versions.
+4. **Rename or delete.** Click **Manage…**, choose an entry, edit its name and click **Rename**. To remove it, click **Delete…**, check the name and confirm with **Delete preset**.
+
+**Library changes take effect immediately.** Canceling clip edits leaves saved presets in the list. Timeline Undo does not reverse library operations. Overwriting or deleting a preset leaves previously applied colors intact. When no entry matches, you can still edit the project settings as adjustments to the original built-in preset.
+
+**Storage.** The list lives in IndexedDB for this browser profile and site origin. A hosted site, localhost, different ports and other browsers have separate lists. Clearing site data removes the list. Copying a project folder preserves the applied colors, so you can register them again in another browser.
+
+### Transfer settings to another browser
+
+Open **Settings** using the gear beside the manual at the top of the window. You can do this before opening a project. Changes to the language, preview quality and preview width (35–75%) take effect immediately and are saved in this browser. Dragging the divider also saves your preferred width. On smaller screens the preview adjusts to fit.
+
+![Settings with both User presets and App preferences selected for transfer in a JSON file.](screens/settings.en.png)
+
+1. **In the source browser**, select **User presets**, **App preferences** or both. Both are selected by default. Click **Export JSON** to download `MV-Clip-Studio-Web-settings.json`.
+2. **In the destination browser**, open **Settings**, click **Import JSON…** and select the file. You can change the selection during review. Categories missing from the file are disabled.
+3. **Review the changes.** The current and incoming preferences appear side by side. Presets with new names are added. Identical presets with matching names are skipped. If the same name has different settings, choose **Add with new name** (default), **Overwrite** or **Skip** for each conflict. You can edit suggested names such as “Sunset (2)”.
+4. Click **Confirm import** to save, or **Cancel** to leave the library and preferences untouched. If another tab has changed a destination preset, cancel and select the file again to review the latest changes.
+
+The file excludes media, project edits, project output settings and the most recent folder. Import keeps unrelated library entries. Project Undo cannot reverse a library overwrite. Colors already applied to a project stay intact.
 
 ### Animate a clip
 

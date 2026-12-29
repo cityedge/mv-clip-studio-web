@@ -13,14 +13,26 @@
       (Array.isArray(t.transitions)&&t.transitions.some(r=>['fade_white','fade_black','center_open'].includes(r?.type)))||
       t.placements.some(p=>p.skipGlobal!==undefined||p.color?.hue!==undefined||p.color?.soft_fine!==undefined);
   }
+  const oldPresetIds=['kodacolor','agfacolor','showa','cinema','vhs','heisei','crt','show'];
+  function needsVersion13(t){
+    return t.placements.some(p=>p.presetOverride!==undefined)||
+      !!t.colorPreset&&(!oldPresetIds.includes(t.colorPreset.id)||t.globalEnabled===false||t.placements.some(p=>p.skipGlobal));
+  }
+  function needsDetails(t){
+    return t.colorPreset?.details!==undefined||t.placements.some(p=>p.presetOverride?.details!==undefined);
+  }
   function parse(text){
     let data;try{data=JSON.parse(text);}catch{throw Error('INVALID_PROJECT');}
-    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9,10,11,12].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
-    // Format 12 protects the preset (even when temporarily disabled) in both modes.
-    if((data.version===12)!==(data.timeline.colorPreset!==undefined))throw Error('INVALID_PROJECT');
-    if(data.version===11||data.version===12&&data.projectMode==='standalone'){
+    if(data?.format!==FORMAT||![1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(data.version)||typeof data.id!=='string'||!Number.isSafeInteger(data.revision)||!Array.isArray(data.sources)||data.sources.length>10000||!data.timeline||!Array.isArray(data.timeline.placements)||data.timeline.placements.length>10000)throw Error('INVALID_PROJECT');
+    const timeline=data.timeline;
+    if(timeline.placements.some(p=>!p||typeof p!=='object'||Array.isArray(p)))throw Error('INVALID_PROJECT');
+    if(data.version<13&&(timeline.placements.some(p=>p?.presetOverride!==undefined)||
+      (data.version===12?!oldPresetIds.includes(timeline.colorPreset?.id):timeline.colorPreset!==undefined)))throw Error('INVALID_PROJECT');
+    if(data.version===13&&!needsVersion13(timeline))throw Error('INVALID_PROJECT');
+    if((data.version===14)!==needsDetails(timeline))throw Error('INVALID_PROJECT');
+    if(data.version===11||data.version>=12&&data.projectMode==='standalone'){
       if(data.projectMode!=='standalone'||data.prepId!==undefined)throw Error('INVALID_PROJECT');
-    }else if(data.projectMode!==undefined||data.version===12&&!data.prepId)throw Error('INVALID_PROJECT');
+    }else if(data.projectMode!==undefined||data.version>=12&&!data.prepId)throw Error('INVALID_PROJECT');
     if(data.version<10&&needsVersion10(data.timeline))throw Error('INVALID_PROJECT');
     if(data.version>=8&&!data.timeline.exportRange)throw Error('INVALID_EXPORT_RANGE');
     if(data.prepId!==undefined&&(typeof data.prepId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(data.prepId)))throw Error('INVALID_PROJECT');
@@ -55,6 +67,12 @@
         if(a.mode==='fixed'&&(!Number.isFinite(fps)||fps<1||fps>240||!Number.isSafeInteger(timeScale)||timeScale<1||
           ![a.start,a.end].every(v=>Number.isFinite(v)&&v>=0&&Number.isSafeInteger(Math.round(v*timeScale))&&v+1/fps!==v)||a.end<=a.start||a.end-a.start<1/fps-1e-7))throw Error('INVALID_PROJECT');
       }
+    }
+    // Format 12 used the basic switches as parent switches for the preset.
+    // Translate only on disk input. Undo snapshots already use independent switches.
+    if(data.version===12){
+      if(timeline.globalEnabled===false)timeline.colorPreset.enabled=false;
+      for(const p of timeline.placements)if(p.skipGlobal)p.presetOverride=null;
     }
     return data;
   }
@@ -108,7 +126,7 @@
     }
     async write(snapshot){
       // Only require a newer editor when it would lose saved adjustments.
-      const version=snapshot.timeline.colorPreset?12:snapshot.projectMode==='standalone'?11:needsVersion10(snapshot.timeline)?10:snapshot.timeline.placements.some(p=>p.effects)?9:8;
+      const version=needsDetails(snapshot.timeline)?14:needsVersion13(snapshot.timeline)?13:snapshot.timeline.colorPreset?12:snapshot.projectMode==='standalone'?11:needsVersion10(snapshot.timeline)?10:snapshot.timeline.placements.some(p=>p.effects)?9:8;
       const data={...snapshot,format:FORMAT,version,id:this.id,revision:this.revision+1,savedAt:new Date().toISOString()};
       const text=JSON.stringify(data,null,2)+'\n';parse(text);
       const current=await this.readText();

@@ -114,9 +114,168 @@
       }
     };
   }
+  // Both panels edit the same parameter set. Keep the section and the RGB
+  // target in the UI, so browsing controls never creates a timeline edit.
+  function fineControls(container,local,change){
+    const {fields,defaults,settings,sections,vectors,channels,withDetails}=MVColorPresets;
+    const prefix=local?'clipPreset':'preset';
+    const option=(key,value=key)=>'<option value="'+value+'" data-i18n="fine_'+key+'"></option>';
+    const details=document.createElement('details');
+    details.className='fine-controls';details.open=true;details.id=prefix+'Details';
+    details.innerHTML='<summary><span data-i18n="fine_title"></span> <span class="fine-modified" data-i18n="fine_modified"></span></summary>'+
+      '<div class="fine-tools"><select data-label="fine_section">'+
+      ['basic','rgb','levels','curve','color','masks'].map(k=>option(k)).join('')+
+      '</select><button type="button" data-i18n="fine_reset" data-title="fine_resetHint"></button></div>'+
+      '<div class="fine-sliders"></div>';
+    container.append(details);
+    const section=details.querySelector('select'),reset=details.querySelector('button');
+    const grid=details.querySelector('.fine-sliders'),badge=details.querySelector('.fine-modified');
+    section.id=prefix+'Section';reset.id=prefix+'Revert';
+    const target=document.createElement('select');
+    target.id=prefix+'Target';target.dataset.label='fine_target';
+    target.innerHTML=vectors.map(k=>option(k)).join('');
+    const selectOptions={profile:['standard','print','video','gradient'],lightSource:['processed','input'],wideShade:['corner','wide']};
+    const rows=new Map();
+    let current,locked,original,registered;
+    function adjust(key,value,group){
+      if(!current||locked)return;
+      const next=withDetails(current,{...settings(current),[key]:value});
+      change({...next,enabled:true},group);
+    }
+    function add(key,name){
+      const row=document.createElement('div'),label=document.createElement('label');
+      row.className='fine-control';
+      const text='fine_'+name;
+      label.dataset.i18n=text;
+      const select=selectOptions[key];
+      const input=document.createElement(select?'select':'input');
+      input.id=prefix+'-'+key;input.dataset.label=text;label.htmlFor=input.id;
+      const help=text+'Hint';
+      row.append(label,input);
+      const [,min,max,scale=1]=fields[key];
+      let number;
+      if(select){
+        input.innerHTML=select.map((id,i)=>option(id,i)).join('');
+        input.onchange=()=>adjust(key,Number(input.value),{});
+      }else{
+        number=document.createElement('input');number.type='number';number.id=prefix+'Value-'+key;
+        number.dataset.label=text;row.append(number);
+        input.type='range';
+        for(const el of [input,number]){el.min=min/scale;el.max=max/scale;el.step=1/scale;}
+        let group={};
+        input.oninput=()=>adjust(key,Math.round(input.valueAsNumber*scale),group);
+        input.onchange=()=>{group={};};
+        number.onchange=()=>{
+          if(number.value&&number.validity.valid)adjust(key,Math.round(number.valueAsNumber*scale),{});
+          else number.value=input.value;
+        };
+        input.ondblclick=()=>adjust(key,original[key],{});
+      }
+      if(MVI18n.has(help)){
+        input.dataset.title=label.dataset.title=help;
+        if(number)number.dataset.title=help;
+      }
+      rows.set(key,{row,input,number,scale});
+    }
+    add('profile','profile');
+    for(const key of Object.values(sections).flat())add(key,key);
+    for(const key of vectors)for(const ch of channels)add(key+ch,ch);
+    // Keep translated controls in the document even when their group is hidden.
+    grid.append(target,...Array.from(rows.values(),entry=>entry.row));
+    function refresh(){
+      if(!current)return;
+      const values=settings(current),rgb=section.value==='rgb';
+      const visible=rgb?channels.map(ch=>target.value+ch):sections[section.value];
+      const modified=(registered&&registered.strength!==current.strength)||
+        Object.keys(fields).some(key=>values[key]!==original[key]);
+      badge.hidden=!modified;reset.disabled=locked||!modified;
+      target.hidden=!rgb;
+      for(const [key,{row,input,number,scale}] of rows){
+        row.hidden=!(visible.includes(key)||key==='profile'&&section.value==='color');
+        if(row.hidden)continue;
+        row.classList.toggle('modified',values[key]!==original[key]);
+        input.disabled=locked;input.value=values[key]/scale;
+        if(number){number.disabled=locked;number.value=input.value;}
+      }
+    }
+    section.onchange=target.onchange=refresh;
+    reset.onclick=()=>change(withDetails({...current,strength:registered?.strength??current.strength},original),{});
+    return (look,disabled,reference)=>{
+      current=look;locked=disabled;details.hidden=!look;
+      registered=reference;
+      reset.dataset.title=registered?'userPresetResetHint':'fine_resetHint';
+      reset.title=MVI18n.t(reset.dataset.title);
+      original=reference?.details??defaults[look?.id];
+      refresh();
+    };
+  }
+  // The two pickers share IDs, ranges and defaults. Only the placement picker
+  // can inherit. An unchecked local preset still overrides the project preset.
+  function presetControls({picker,enabled,slider,number,local=false},apply){
+    const description=document.getElementById(picker.getAttribute('aria-describedby'));
+    const {t}=MVI18n;
+    for(const [name,ids] of Object.entries(MVModel.presetGroups)){
+      const group=document.createElement('optgroup');
+      group.dataset.group='presetGroup_'+name;group.label=t(group.dataset.group);
+      for(const id of ids){
+        const option=new Option(t('preset_'+id),id);
+        option.dataset.i18n='preset_'+id;
+        option.title=t('presetHint_'+id);
+        group.append(option);
+      }
+      picker.append(group);
+    }
+    const area=picker.closest('.preset-row');
+    const library=MVUserPresets.attach(picker,local,render);
+    const change=(value,key)=>library.edit(()=>apply(value,key));
+    const syncFine=fineControls(area.parentElement,local,change);
+    const copy=document.createElement('button');
+    if(local){
+      copy.id='clipPresetCopy';copy.dataset.i18n='fine_copy';copy.dataset.title='fine_copyHint';
+      area.append(copy);
+    }
+    let current,group={},disabled=true,inherited=null;
+    picker.onchange=()=>{
+      const id=picker.value;
+      const user=library.choose(id);
+      change(user??(id==='inherit'?undefined:id?{id,enabled:true,strength:100}:null),{});
+    };
+    enabled.onchange=()=>change({...current,enabled:enabled.checked},{});
+    const adjust=(strength,key)=>change({...current,strength,enabled:true},key);
+    slider.oninput=()=>adjust(slider.valueAsNumber,group);
+    slider.onchange=()=>{group={};};
+    number.onchange=()=>{
+      if(number.value&&number.validity.valid)adjust(number.valueAsNumber,{});
+      else number.value=slider.value;
+    };
+    function render(){
+      const look=current;
+      const follow=local&&look===undefined,effective=follow?inherited:look;
+      picker.value=follow?'inherit':look?.id??'';
+      picker.disabled=disabled;
+      const reference=library.sync(look,disabled);
+      picker.dataset.title=reference?'userPresetHint':follow?'presetInheritHint':look?'presetHint_'+look.id:local?'presetNoneHint':'presetHint';
+      picker.title=t(picker.dataset.title);
+      description.textContent=reference?t('userPresetBase',{name:t('preset_'+look.id)}):picker.title;
+      description.title=description.textContent;
+      if(local){
+        picker.options[0].textContent=t('presetInherit')+' ('+MVUserPresets.label(inherited)+')';
+        copy.hidden=!follow||!inherited;copy.disabled=disabled;
+        copy.onclick=()=>apply(structuredClone(inherited),{});
+      }
+      syncFine(look,disabled,reference);
+      enabled.checked=!!effective?.enabled;
+      slider.value=number.value=effective?.strength??(local?0:100);
+      for(const el of [slider,number,enabled])el.disabled=disabled||!look;
+    }
+    return (look,locked=false,globalPreset=null)=>{
+      current=look;disabled=locked;inherited=globalPreset;
+      render();
+    };
+  }
   function comparison(button,active,key){
     button.textContent=MVI18n.t(active?'showEdited':key);
     button.setAttribute('aria-pressed',String(active));
   }
-  window.MVUI={play,refresh,frameSteps,colorControls,comparison};refresh();
+  window.MVUI={play,refresh,frameSteps,colorControls,presetControls,comparison};refresh();
 })();

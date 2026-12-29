@@ -1,35 +1,39 @@
-# MV Clip Studio Web v1.4.0
+# MV Clip Studio Web v1.5.0
 
-**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.4.0 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.4.0/MV_Clip_Studio_Web_v1.4.0.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.4.0)
+**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.5.0 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/MV_Clip_Studio_Web_v1.5.0.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.0)
 
 静止画や動画を音源に合わせて編集し、1曲のMVに仕上げるブラウザアプリです。Windows版のChrome／Edgeで動作します。編集・保存・MP4書き出しは手元のPCで完結します。
 
 **[日本語マニュアル](docs/USER_MANUAL.ja.md)** · **[English manual](docs/USER_MANUAL.en.md)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
 
-## v1.3.0からv1.4.0への変更点
+## v1.4.0からv1.5.0への変更点
 
-- **独立プロジェクト**　音源と写真、手元の動画だけで編集を始められます。新しい作品フォルダに `project.json` は不要です。MV Clip Prepの企画があれば、これまでどおりカットとテイク、指定音源を読み取ります。
-- **写真を曲全体に配置**　独立プロジェクトで映像トラックが空のとき、「全自動配置」で時刻指定のない静止画をファイル名順に並べ、曲の長さに合わせて均等に配分します。
-- **写真の切り替え時刻を調整**　隙間なく接する静止画の境界マーカーを左右にドラッグできます。前後2枚の合計時間、音源の位置、トランジションの種類と長さを保ちます。
-- **8種類のカラープリセット**　「全体カラー」でMV Still Studioのレトロな色調を重ねられます。効き具合は0〜150。手動補正を残したまま比較でき、クリップごとの適用除外も使えます。GPU／CPUマークはプリセットの処理方式を示します。
-- **プレビュー品質**　「自動」「高画質」「軽量」を追加しました。「自動」と「軽量」は負荷に応じて解像度、描画頻度の順で下げます。音源の速度と映像の効果は保ち、停止・コマ送り・PNG撮影はプロジェクト解像度で描画します。素材の単独プレビューから撮影するPNGもプロジェクト解像度になります。
+- **8種類から6分類22種類へ**　従来のレトロ8種類に、ティール＆オレンジ、銀残し風、パステル調、クラシック映画、赤だけを残すなど14種類を追加しました。
+- **全体とクリップに「プリセット」タブ**　基本カラーとプリセットを別々にオン・オフできます。クリップでは「全体設定に従う」「なし」または個別の色調を選びます。例えば全編にティール＆オレンジを使い、回想の場面だけ白黒にできます。
+- **詳細調整**　22種類すべてで、彩度、コントラスト、明暗別のRGB、レベル補正、トーンカーブなどを編集できます。変更はプレビューとMP4に反映され、作品に保存されます。
+- **ユーザープリセット**　調整した色調を全体・クリップのどちらからでも登録し、別作品でも使えます。上書き、名前の変更、削除に対応しました。作品には適用した値を保存するため、登録のないブラウザでも色調を再現できます。
+- **設定とJSONの移行**　歯車の「設定」で、ユーザープリセットと基本設定（表示言語・プレビュー品質・プレビュー幅）を選んで移せます。同名で内容も同じなら自動スキップ、内容が違えば別名追加・上書き・スキップを選べます。初期選択は別名追加です。
 
-**旧版でも作業する場合は、開く前に作品フォルダ全体を複製してください。** v1.3.0のPrep連携作品は元の企画と一緒に開けます。開くと自動保存されます。
+マニュアル第7章　[カラープリセットの使い方](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-30) · [設定を別のブラウザに移す](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-33)
 
-| 作品と設定 | 保存形式 | v1.3.0での再開 |
+**旧版でも作業する場合は、開く前に作品フォルダを複製してください。** 編集内容は自動保存されます。形式13・14はv1.4.0以前では開けません。v1.4.0の作品は、従来の全体カラーの無効化や適用除外を反映して読み込みます。
+
+| 作品と設定 | 保存形式 | v1.4.0での再開 |
 | --- | --- | --- |
 | Prep連携、カラープリセットなし | 8〜10（従来どおり） | 可 |
-| 独立プロジェクト、カラープリセットなし | 11 | 不可 |
-| カラープリセットを選択中（両方式共通） | 12 | 不可 |
+| 独立プロジェクト、カラープリセットなし | 11 | 可 |
+| 従来の全体プリセットと互換の設定 | 12 | 可 |
+| 新しい色調、個別指定、全体プリセットを残した基本カラーの無効化・適用除外 | 13 | 不可 |
+| 全体またはクリップ個別のプリセットに詳細調整を保持 | 14 | 不可 |
 
-プリセットを一時的にオフにした場合や効き具合を0にした場合も形式12です。「なし」に戻して保存すると、ほかの設定に応じた形式に戻ります。
+一時オフや効き具合0でもプリセットの指定は残ります。全体は「なし」、各クリップは「全体設定に従う」に戻すと、ほかの設定に応じた保存形式に戻ります。
 
 ## 音源と写真から1本のMVを作る
 
 1. [公開版](https://cityedge.github.io/mv-clip-studio-web/)か、配布ZIPを展開したフォルダの [index.html](index.html) を開きます。「フォルダを開く」で、音源と写真を入れた新しい作品フォルダを選びます。
 2. 画面上部の「独立プロジェクト」を確認します。使う曲の「音源に設定」を押し、「静止画」をオンにして「全自動配置」を押します。時刻付き動画が混ざる場合は「動画」「UP動画」をオフにします。静止画をダブルクリックすると「エフェクト」でパンやズームを設定できます。
 3. 「境界」行でマーカーをドラッグして曲に合わせます。「出力」で画面と範囲を確認し「MP4を書き出す」を押します。静止画のみの場合、初期の画面は1920×1080です。
-4. 「保存済み」を確認し、再開時は同じフォルダを選びます。編集は直下の `mv-clip-project.json`（通常は形式11、カラープリセットを選ぶと形式12）に保存します。Prep用の `project.json` は作りません。
+4. 「保存済み」を確認し、再開時は同じフォルダを選びます。編集は直下の `mv-clip-project.json`（通常は形式11、プリセットの設定により形式12〜14）に保存します。Prep用の `project.json` は作りません。
 
 初回にPrepの企画があれば、従来の連携機能が使えます。保存後は作品の種類が固定されます。詳しくはマニュアルの第3章をご覧ください。
 
@@ -39,8 +43,8 @@
 
 | 手元の作品 | 使用する版 |
 | --- | --- |
-| 新規に音源と静止画・動画で作る | v1.4.0の独立プロジェクト |
-| MV Clip Prep の `project.json` と生成した動画がある | v1.4.0。企画から本編・カットイン・指定音源を読み取ります |
+| 新規に音源と静止画・動画で作る | v1.5.0の独立プロジェクト |
+| MV Clip Prep の `project.json` と生成した動画がある | v1.5.0。企画から本編・カットイン・指定音源を読み取ります |
 | MV Clip Workflow v0.7.0 の作品、またはPrepの企画がない従来の編集 | **[固定版 v1.0.6 を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)** · [固定版の配布ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) |
 | 完成したMP4だけを拡大したい | この版の「アップスケール」をプロジェクトを開かずに使えます |
 
@@ -50,7 +54,7 @@
 
 ## MV Clip Prepの企画からMP4を書き出す
 
-1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.4.0.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
+1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.5.0.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
 2. **素材を揃えます。** 手元のPrepフォルダに元の音源と `project.json` を残し、Driveから `renders`、`upscaled`、または使うMP4だけをコピーします。ZIPは展開し、生成時のファイル名を保ちます。
 3. **「フォルダを開く」** で企画と素材がすべて入る作品フォルダを選び、読み書きを許可します。例の構成なら `Afterglow` を選びます。開くと編集ファイルが自動保存されます。
 4. **「素材」で使う種類を確認し、「全自動配置」** を押します。フィルターはプロジェクトごとに保存されます。設定がない場合の動画表示は、読み込める「UP動画」が1件でもあれば「UP動画」のみ、それ以外は「動画」のみです。「音源」をオンにしておくと、未設定時にPrepの指定音源を使います。
@@ -118,7 +122,7 @@ Prep連携でプリセットを選んでいない場合、v1.3.0で導入した�
 
 アプリ本体はMIT（Copyright © 2026 cityedge）。第三者ライブラリには別の条件が適用されます。[第三者通知](THIRD_PARTY_NOTICES.md)を参照してください。アプリを再配布するときは、ライセンス・通知と対応ソースの入手経路も保持します。
 
-[GitHubリリース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.4.0)にはアプリZIP、[チェックサム](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.4.0/SHA256SUMS.txt)、リリースノート、[対応ソースZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.4.0/browser-media-io-sources-0.8.1.zip)があります。通常はアプリZIPだけで利用できます。
+[GitHubリリース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.0)にはアプリZIP、[チェックサム](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/SHA256SUMS.txt)、リリースノート、[対応ソースZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/browser-media-io-sources-0.8.1.zip)があります。通常はアプリZIPだけで利用できます。
 
 開発者向けの資料は[構成と実装](ARCHITECTURE.md) · [公開手順と検証](RELEASING.md)です。不具合報告にはアプリ版、OS／ブラウザ版、再現操作、表示されたエラー、入力の形式・解像度・fpsを添えてください。非公開の作品や音源を添付する必要はありません。
 
@@ -130,12 +134,13 @@ Prep連携でプリセットを選んでいない場合、v1.3.0で導入した�
 4. In **Output**, check the canvas and range. Click **Check settings**, then **Export MP4**. Look in `exports/mv-clip-studio/`. Export uses the selected soundtrack only. Without one the result is silent. **Upscale** can also process an existing MP4 without a project and copies its audio by default.
 5. Wait for **Saved**. Always reopen the same folder. The editor saves on open. Back up the whole folder before trying another version. **Refresh** clears Undo history. Older edits with `color.mono` cannot be loaded directly.
 
-**New since v1.3.0**
+**New since v1.4.0**
 
-Start a standalone project with a folder of music, photos and videos. MV Clip Prep projects still open with their original plan. In an empty standalone timeline, **Auto-place all** can distribute untimed photos across the song. Drag a cut between adjacent stills to change the timing while keeping the transition.
+- Choose from **22 looks in six groups**, including all eight original looks and 14 additions such as Teal & Orange, Bleach Bypass and Pastel.
+- Open **Presets** in the upper-right pane or in **Clip adjustments & settings**. A clip can follow the global preset, use no preset or replace it with a different look. Basic color and presets have independent switches.
+- Fine-tune saturation, contrast, RGB by tonal range, levels and curves. Save a look from either tab and reuse it across projects. Rename, overwrite or delete saved presets without changing the colors already applied to a project.
+- Open **Settings** to transfer user presets, app preferences or both as JSON. Preferences include language, preview quality and preview width. Identical names and settings are skipped. For conflicting names, keep both under different names by default, overwrite or skip.
 
-**Global color** adds eight adjustable retro presets and a GPU/CPU indicator for preset processing. **Auto**, **High** and **Light** control playback quality. Auto and Light reduce rendering work under load while keeping effects and audio timing. Paused frames, frame steps and PNG snapshots use the project resolution, including snapshots of individual source files.
-
-Back up the folder before opening it. The editor saves automatically. Without a color preset, linked Prep projects retain formats 8–10 and standalone projects use format 11. Selecting a preset uses format 12 even if disabled or set to zero. Choose **None** to remove it. Versions through v1.3.0 cannot open formats 11 or 12.
+**Back up your folder before opening it if you still use v1.4.0.** The editor saves automatically. New looks, clip overrides and basic color exclusions with a global preset use format 13. Custom preset details use format 14. Versions through v1.4.0 cannot open these two formats. Compatible global presets use format 12. Without presets or overrides, linked Prep projects retain formats 8–10 and standalone projects use format 11.
 
 See the [English manual](docs/USER_MANUAL.en.md) for detailed instructions, recovery and limitations. The app is MIT licensed. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies.
