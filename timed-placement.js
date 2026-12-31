@@ -55,30 +55,53 @@
     }
     return{draft,ids,mismatches,entries};
   }
-  // Untimed stills are ordered like the asset list. Round cumulative boundaries,
-  // not individual durations, so that rounding never opens a gap.
-  function planStills(model,sources,musicDuration){
-    if(model.placements.length||!sources.length||sources.some(s=>s.kind!=='image'||timingFor(s)))throw Error('INVALID_PROJECT');
+  // Keep all video lengths exact. Distribute only whole remaining editing frames
+  // over the stills. An incomplete final frame is covered by the usual end hold.
+  function planUntimed(model,sources,{seconds=3,musicDuration=0}={}){
+    if(model.placements.length||!sources.length||!Number.isFinite(seconds)||seconds<=0)throw Error('INVALID_PROJECT');
     const draft=new MVModel.TimelineModel();
     draft.sources=model.sources;
-    // An empty sequence has no video clock to retain after the last clip is removed.
     draft.restore({...model.snapshot(),timeScale:1});
-    const fps=draft.fps,n=sources.length;
-    const first=musicDuration?Math.max(0,Math.round(draft.musicStart*fps)):0;
-    // The existing last-frame hold covers the sub-frame remainder of the song.
-    const frames=musicDuration?Math.floor((draft.musicStart+musicDuration)*fps+1e-8)-first:Math.round(3*fps)*n;
-    if(frames<n)throw Error('stillSongTooShort');
-    const edge=i=>first+Math.round(i*frames/n);
-    const items=sources.map((s,i)=>{
+    let stills=0;
+    for(const s of sources){
+      if(!['video','image'].includes(s.kind)||timingFor(s))throw Error('INVALID_PROJECT');
       if(!s.file||s.missing||s.error)throw Error('MISSING_MEDIA');
-      draft.ensureScale(s);
-      const start=edge(i),length=edge(i+1)-start;
-      const ticks=Math.round(length*s.timeScale/fps);
+      if(s.kind==='image')stills++;
+      else draft.ensureScale(s);
+    }
+    if(stills===sources.length)draft.ensureScale(sources[0]);
+    const {fps,timeScale}=draft,fit=stills>0&&musicDuration>0;
+    const videoTicks=s=>draft.sourceTicks(s,s.outTick-s.inTick);
+    const first=fit?Math.max(0,Math.round(draft.musicStart*fps)):0;
+    const videoTotal=sources.reduce((n,s)=>s.kind==='video'?n+videoTicks(s):n,0);
+    const budget=fit?Math.floor((draft.musicStart+musicDuration-videoTotal/timeScale)*fps+1e-8)-first
+      :Math.max(1,Math.round(seconds*fps))*stills;
+    if(budget<stills)throw Error('stillSongTooShort');
+    const edge=i=>Math.round(i*budget/stills);
+    let end=draft.frameTick(first/fps),index=0;
+    const items=sources.map((s,i)=>{
+      const startTick=end;
+      let ticks=s.outTick-s.inTick;
+      if(s.kind==='image'){
+        const frames=edge(index+1)-edge(index);
+        index++;
+        ticks=Math.round(frames*s.timeScale/fps);
+      }
+      const durationTick=draft.sourceTicks(s,ticks);
+      end+=durationTick;
       return {id:crypto.randomUUID(),sourceId:s.id,sourceInTick:s.inTick,sourceOutTick:s.inTick+ticks,
-        startTick:draft.frameTick(start/fps),durationTick:draft.sourceTicks(s,ticks),priority:i+1};
+        startTick,durationTick,priority:i+1};
     });
     draft.commit(items);
     return {draft,ids:items.map(p=>p.id),mismatches:[]};
+  }
+  function planSequence(model,sources,options){
+    if(!sources.some(s=>s.kind==='video'))throw Error('INVALID_PROJECT');
+    return planUntimed(model,sources,options);
+  }
+  function planStills(model,sources,musicDuration,seconds=3){
+    if(sources.some(s=>s.kind!=='image'))throw Error('INVALID_PROJECT');
+    return planUntimed(model,sources,{musicDuration,seconds});
   }
   // Move an existing placement without adding a take or resetting its edits.
   function align(model,id){
@@ -91,5 +114,5 @@
     draft.cropZero(q);draft.commit(items);
     return draft;
   }
-  root.MVTimedPlacement={parse,timingFor,plan,planStills,align,occupied};
+  root.MVTimedPlacement={parse,timingFor,plan,planStills,planSequence,align,occupied};
 })(globalThis);

@@ -19,11 +19,11 @@ v1.0.6を永久保持する。[Release](https://github.com/cityedge/mv-clip-stud
 
 ## ソースとバージョン
 
-アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。公開版の番号が確定したら `index.html`、`README.md`、`RELEASE_NOTES.md`、`ARCHITECTURE.md`、日英マニュアル、`tools/package.ps1` を揃え、READMEとリリースノートのZIP名も更新します。版を確定するまで公開タグを作成しません。v1.5.0ではプリセットの詳細変更は形式14、新色・クリップ指定・全体プリセットと基本カラー除外の併用は形式13、従来互換の全体プリセットは形式12、未指定の独立作品は形式11を使用します。プリセット未選択のPrep連携作品では、v1.3.0で導入したカラー調整・拡大率・トランジションを使う場合は形式10、その他はエフェクトがあれば形式9、なければ形式8で保存します。
+アプリのソースはこのディレクトリのHTML／CSS／JavaScriptです。`vendor/`の配布物と通知を保持します。公開版の番号が確定したら `index.html`、`README.md`、`RELEASE_NOTES.md`、`ARCHITECTURE.md`、日英マニュアル、`tools/package.ps1` を揃え、READMEとリリースノートのZIP名も更新します。版を確定するまで公開タグを作成しません。v1.5.1では全自動配置の設定を `view.autoPlacement` に保存する。v1.5.0と同じくプリセットの詳細変更は形式14、新色・クリップ指定・全体プリセットと基本カラー除外の併用は形式13、従来互換の全体プリセットは形式12、未指定の独立作品は形式11を使用します。プリセット未選択のPrep連携作品では、v1.3.0で導入したカラー調整・拡大率・トランジションを使う場合は形式10、その他はエフェクトがあれば形式9、なければ形式8で保存します。
 
 マニュアルの正本は`docs/USER_MANUAL.ja.md`と`docs/USER_MANUAL.en.md`です。`node tools/build-docs.cjs`でHTMLを再生成します。HTMLはネットワーク・外部フォント・JavaScriptに依存しません。HTMLヘッダーは `index.html` の版番号を参照します。生成したHTMLも追跡します。
 
-画面例は `docs/screens/` の日英各9枚です。配布向けの画面を撮り直すときは、作品名や音源名を公開できるテスト素材だけを使います。編集全体、カット一覧、一括差し替え、クリップ調整、全体カラー、プリセット、設定、エフェクト、境界の編集を同じ作例で表示し、画面内の版番号も確認します。READMEには日本語の編集全体を掲載します。
+画面例は `docs/screens/` の日英各10枚です。配布向けの画面を撮り直すときは、作品名や音源名を公開できるテスト素材だけを使います。編集全体、カット一覧、一括差し替え、独立作品の全自動配置、クリップ調整、全体カラー、プリセット、設定、エフェクト、境界の編集を同じ作例で表示し、画面内の版番号も確認します。READMEには日本語の編集全体を掲載します。
 
 ## ローカル検証
 
@@ -45,7 +45,7 @@ node MV_Studio_Next/browser_editor/tests/settings.cjs
 node MV_Studio_Next/browser_editor/tests/settings.cjs --file
 node MV_Studio_Next/browser_editor/tests/replace-and-trim.cjs
 node MV_Studio_Next/browser_editor/tests/effects.cjs
-node MV_Studio_Next/browser_editor/tests/navigation.cjs
+node MV_Studio_Next/browser_editor/tests/navigation.cjs --chrome
 node MV_Studio_Next/browser_editor/tests/snapshot.cjs
 node MV_Studio_Next/browser_editor/tests/ui-hints.cjs
 node MV_Studio_Next/browser_editor/tests/expanded-preview.cjs

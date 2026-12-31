@@ -1,34 +1,32 @@
-# MV Clip Studio Web v1.5.0
+# MV Clip Studio Web v1.5.1
 
-## v1.4.0からの変更点
+## v1.5.0からの変更点
 
-- **8種類から6分類22種類へ**　従来のレトロ8種類に、ティール＆オレンジ、銀残し風、パステル調、クラシック映画、赤だけを残すなど14種類を追加しました。
-- **全体とクリップに「プリセット」タブ**　基本カラーとプリセットを別々にオン・オフできます。クリップでは「全体設定に従う」「なし」または個別の色調を選びます。例えば全編にティール＆オレンジを使い、回想の場面だけ白黒にできます。
-- **詳細調整**　22種類すべてで、彩度、コントラスト、明暗別のRGB、レベル補正、トーンカーブなどを編集できます。変更はプレビューとMP4に反映され、作品に保存されます。
-- **ユーザープリセット**　調整した色調を全体・クリップのどちらからでも登録し、別作品でも使えます。上書き、名前の変更、削除に対応しました。作品には適用した値を保存するため、登録のないブラウザでも色調を再現できます。
-- **設定とJSONの移行**　歯車の「設定」で、ユーザープリセットと基本設定（表示言語・プレビュー品質・プレビュー幅）を選んで移せます。同名で内容も同じなら自動スキップ、内容が違えば別名追加・上書き・スキップを選べます。初期選択は別名追加です。
+- **動画もファイル名順に連続配置**　独立プロジェクトで映像トラックが空のとき、表示中の動画・静止画を先頭から隙間なく並べられます。動画は元の長さを保ち、動画だけでも使えます。
+- **静止画の長さを選択**　「全自動配置」の右の▼から、固定長（初期値3秒、小数指定可）と「音源に合わせて配置」を選べます。後者は音源の使用可能な時間から動画の実尺を引き、残りを静止画に均等配分します。
+- **作品ごとに設定を保存**　配置方法と固定秒数を記憶します。静止画1枚につき1フレームを確保できないときは、今回だけ固定長で配置するか、キャンセルするかを選べます。
+
+例えば、12秒の音源に写真2枚と3秒の動画を並べると、「音源に合わせて配置」では写真1枚が4.5秒になります。固定長3秒なら映像は合計9秒で、残りの3秒は最後のフレームを保持します。
 
 ### 最初に確認すること
 
-**旧版でも作業する場合は、開く前に作品フォルダを複製してください。** 編集内容は自動保存されます。形式13・14はv1.4.0以前では開けません。v1.4.0の作品は、従来の全体カラーの無効化や適用除外を反映して読み込みます。
+初期設定では、音源と静止画だけなら曲に均等配分し、動画があれば静止画を各3秒で配置します。自動配置できる時刻付き素材がある場合は従来どおり時刻指定を優先し、時刻のない素材は追加しません。
 
-- 全体かクリップにプリセットの詳細変更が残ると形式14です。オフや効き具合0でも変更値を保持します。
-- 詳細変更がなく、新しい色調、クリップごとの指定（「なし」を含む）、全体プリセットを残した基本カラーの無効化・適用除外を使うと形式13です。
-- 従来の全体プリセットのみなら形式12、プリセット指定のない独立作品は形式11、同じくPrep連携作品は形式8〜10です。
-- 登録一覧はブラウザのプロファイル・配信元ごとに保存されます。PCやブラウザを変える前、サイトデータを消す前に「設定」でJSONを書き出してください。作品フォルダは別途保管してください。
+「全自動配置」の左側のボタンで実行します。音源の同時配置も含めて1回のUndoで戻せます。音源がないときも▼で固定秒数を変更できます。
 
-オフラインではアプリZIPをすべて展開し、Windows版ChromeまたはEdgeで `index.html` を開きます。日英マニュアルの第7章に色調の作例と設定の移行手順があります。MV Clip Workflow v0.7.0の作品には[固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)をお使いください。
+作品の保存形式の番号はv1.5.0と同じです。旧版で保存し直すと新しい配置設定が失われるため、旧版と併用する場合は作品フォルダを先に複製してください。Prep連携でのカット・テイクの選択方法は変わりません。
 
-## What's new since v1.4.0
+[全自動配置の手順](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-19) · [Workflow v0.7.0向け固定版 v1.0.6](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)
 
-- Choose from **22 looks in six groups**, including all eight original looks and 14 additions such as Teal & Orange, Bleach Bypass and Pastel.
-- Open **Presets** in the upper-right pane or in **Clip adjustments & settings**. A clip can follow the global preset, use no preset or replace it with a different look. Basic color and presets have independent switches.
-- Fine-tune saturation, contrast, RGB by tonal range, levels and curves. Save a look from either tab and reuse it across projects. Rename, overwrite or delete saved presets without changing the colors already applied to a project.
-- Open **Settings** to transfer user presets, app preferences or both as JSON. Preferences include language, preview quality and preview width. Identical names and settings are skipped. For conflicting names, keep both under different names by default, overwrite or skip.
+## What’s new since v1.5.0
 
-**Back up your folder before opening it if you still use v1.4.0.** The editor saves automatically. New looks, clip overrides and basic color exclusions with a global preset use format 13. Custom preset details use format 14. Versions through v1.4.0 cannot open these two formats. Compatible global presets use format 12. Without presets or overrides, linked Prep projects retain formats 8–10 and standalone projects use format 11.
+- **Auto-place videos and stills together.** In a standalone project with an empty video track, the editor places visible clips in filename order, keeping each video at full length. Video-only folders work too.
+- **Choose still durations.** Click **▼** beside **Auto-place all**. Use a fixed duration per still (three seconds by default, decimals allowed) or choose **Fit to soundtrack** to divide the time left after all videos evenly among the stills.
+- **Keep preferences per project.** The editor remembers your method and fixed duration. If the song leaves less than one frame per still, switch to fixed timing for this batch only or cancel without changing either track.
 
-User presets belong to the browser profile and site origin. Export them before switching browsers or clearing site data. Applied settings are stored in each project. Keep a separate copy of the project folder and media. For offline use, extract the whole app ZIP and open `index.html` in Chrome or Edge on Windows.
+With a 12-second soundtrack, two photos and a three-second video, fitting gives each photo 4.5 seconds. At the default fixed duration the clips total nine seconds and the final frame holds for the last three seconds.
+
+Eligible timestamped media still take priority. Prep placement is unchanged. Project format numbers are unchanged, but saving in an earlier version can discard the new preferences. Back up your folder before switching versions. [Auto-placement guide](https://cityedge.github.io/mv-clip-studio-web/docs/manual.en.html#section-19)
 
 ## 対応範囲と制限
 
@@ -41,7 +39,7 @@ User presets belong to the browser profile and site origin. Export them before s
 
 ## 配布セット
 
-- `MV_Clip_Studio_Web_v1.5.0.zip`　正式版アプリ、マニュアル、通知・ライセンス。
+- `MV_Clip_Studio_Web_v1.5.1.zip`　正式版アプリ、マニュアル、通知・ライセンス。
 - `browser-media-io-sources-0.8.1.zip`　同梱メディアライブラリの対応ソース。通常利用では不要。
 - `SHA256SUMS.txt`　配布ZIPのSHA-256。
 - `RELEASE_NOTES.md`　このリリースノート。
@@ -51,6 +49,16 @@ User presets belong to the browser profile and site origin. Export them before s
 ## 過去のリリース
 
 以下は各版の公開当時の仕様です。現行版での再開条件は冒頭の「最初に確認すること」を参照してください。
+
+### v1.5.0の主な変更点
+
+- **8種類から6分類22種類へ**　従来のレトロ8種類に、ティール＆オレンジ、銀残し風、パステル調、クラシック映画、赤だけを残すなど14種類を追加しました。
+- **全体とクリップに「プリセット」タブ**　基本カラーとプリセットを別々にオン・オフできます。クリップでは「全体設定に従う」「なし」または個別の色調を選びます。例えば全編にティール＆オレンジを使い、回想の場面だけ白黒にできます。
+- **詳細調整**　22種類すべてで、彩度、コントラスト、明暗別のRGB、レベル補正、トーンカーブなどを編集できます。変更はプレビューとMP4に反映され、作品に保存されます。
+- **ユーザープリセット**　調整した色調を全体・クリップのどちらからでも登録し、別作品でも使えます。上書き、名前の変更、削除に対応しました。作品には適用した値を保存するため、登録のないブラウザでも色調を再現できます。
+- **設定とJSONの移行**　歯車の「設定」で、ユーザープリセットと基本設定（表示言語・プレビュー品質・プレビュー幅）を選んで移せます。同名で内容も同じなら自動スキップ、内容が違えば別名追加・上書き・スキップを選べます。初期選択は別名追加です。
+
+[配布物とリリースノート](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.0)
 
 ### v1.4.0の主な変更点
 

@@ -1,20 +1,24 @@
-# MV Clip Studio Web v1.5.0
+# MV Clip Studio Web v1.5.1
 
-**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.5.0 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/MV_Clip_Studio_Web_v1.5.0.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.0)
+**[ブラウザで開く · Open editor](https://cityedge.github.io/mv-clip-studio-web/)** · [v1.5.1 ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.1/MV_Clip_Studio_Web_v1.5.1.zip) · [GitHub Release](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.1)
 
 静止画や動画を音源に合わせて編集し、1曲のMVに仕上げるブラウザアプリです。Windows版のChrome／Edgeで動作します。編集・保存・MP4書き出しは手元のPCで完結します。
 
 **[日本語マニュアル](docs/USER_MANUAL.ja.md)** · **[English manual](docs/USER_MANUAL.en.md)** · [リリースノート](RELEASE_NOTES.md) · [MITライセンス](LICENSE.md)
 
-## v1.4.0からv1.5.0への変更点
+## v1.5.0からv1.5.1への変更点
 
-- **8種類から6分類22種類へ**　従来のレトロ8種類に、ティール＆オレンジ、銀残し風、パステル調、クラシック映画、赤だけを残すなど14種類を追加しました。
-- **全体とクリップに「プリセット」タブ**　基本カラーとプリセットを別々にオン・オフできます。クリップでは「全体設定に従う」「なし」または個別の色調を選びます。例えば全編にティール＆オレンジを使い、回想の場面だけ白黒にできます。
-- **詳細調整**　22種類すべてで、彩度、コントラスト、明暗別のRGB、レベル補正、トーンカーブなどを編集できます。変更はプレビューとMP4に反映され、作品に保存されます。
-- **ユーザープリセット**　調整した色調を全体・クリップのどちらからでも登録し、別作品でも使えます。上書き、名前の変更、削除に対応しました。作品には適用した値を保存するため、登録のないブラウザでも色調を再現できます。
-- **設定とJSONの移行**　歯車の「設定」で、ユーザープリセットと基本設定（表示言語・プレビュー品質・プレビュー幅）を選んで移せます。同名で内容も同じなら自動スキップ、内容が違えば別名追加・上書き・スキップを選べます。初期選択は別名追加です。
+- **動画もファイル名順に連続配置**　独立プロジェクトで映像トラックが空のとき、表示中の動画・静止画を先頭から隙間なく並べられます。動画は元の長さを保ち、動画だけでも使えます。
+- **静止画の長さを選択**　「全自動配置」の右の▼から、固定長（初期値3秒、小数指定可）と「音源に合わせて配置」を選べます。後者は音源の使用可能な時間から動画の実尺を引き、残りを静止画に均等配分します。
+- **作品ごとに設定を保存**　配置方法と固定秒数を記憶します。静止画1枚につき1フレームを確保できないときは、今回だけ固定長で配置するか、キャンセルするかを選べます。
 
-マニュアル第7章　[カラープリセットの使い方](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-30) · [設定を別のブラウザに移す](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-33)
+初期設定では、音源と静止画だけなら曲に均等配分し、動画があれば静止画を各3秒で配置します。自動配置できる時刻付き素材がある場合は従来どおり時刻指定を優先し、時刻のない素材は追加しません。
+
+[全自動配置の操作例を見る](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-19) · [プリセット](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-30) · [設定の移行](https://cityedge.github.io/mv-clip-studio-web/docs/manual.ja.html#section-33)
+
+### 旧版との互換性
+
+v1.5.0から作品の保存形式の番号は変わりません。配置方法と固定秒数を保持するにはv1.5.1以降で編集を続けてください。
 
 **旧版でも作業する場合は、開く前に作品フォルダを複製してください。** 編集内容は自動保存されます。形式13・14はv1.4.0以前では開けません。v1.4.0の作品は、従来の全体カラーの無効化や適用除外を反映して読み込みます。
 
@@ -31,7 +35,7 @@
 ## 音源と写真から1本のMVを作る
 
 1. [公開版](https://cityedge.github.io/mv-clip-studio-web/)か、配布ZIPを展開したフォルダの [index.html](index.html) を開きます。「フォルダを開く」で、音源と写真を入れた新しい作品フォルダを選びます。
-2. 画面上部の「独立プロジェクト」を確認します。使う曲の「音源に設定」を押し、「静止画」をオンにして「全自動配置」を押します。時刻付き動画が混ざる場合は「動画」「UP動画」をオフにします。静止画をダブルクリックすると「エフェクト」でパンやズームを設定できます。
+2. 画面上部の「独立プロジェクト」を確認し、使う曲を「音源に設定」します。「静止画」をオンにし、映像トラックが空の状態で「全自動配置」を押します。時刻指定のない素材では、右の▼で静止画を固定長（初期値3秒）にするか、音源から動画の実尺を引いた残りを均等配分するか選べます。方法と固定秒数は作品ごとに保存します。静止画をダブルクリックすると「エフェクト」でパンやズームを設定できます。
 3. 「境界」行でマーカーをドラッグして曲に合わせます。「出力」で画面と範囲を確認し「MP4を書き出す」を押します。静止画のみの場合、初期の画面は1920×1080です。
 4. 「保存済み」を確認し、再開時は同じフォルダを選びます。編集は直下の `mv-clip-project.json`（通常は形式11、プリセットの設定により形式12〜14）に保存します。Prep用の `project.json` は作りません。
 
@@ -43,8 +47,8 @@
 
 | 手元の作品 | 使用する版 |
 | --- | --- |
-| 新規に音源と静止画・動画で作る | v1.5.0の独立プロジェクト |
-| MV Clip Prep の `project.json` と生成した動画がある | v1.5.0。企画から本編・カットイン・指定音源を読み取ります |
+| 新規に音源と静止画・動画で作る | v1.5.1の独立プロジェクト |
+| MV Clip Prep の `project.json` と生成した動画がある | v1.5.1。企画から本編・カットイン・指定音源を読み取ります |
 | MV Clip Workflow v0.7.0 の作品、またはPrepの企画がない従来の編集 | **[固定版 v1.0.6 を開く](https://cityedge.github.io/mv-clip-studio-web/docs/v1.0.6/)** · [固定版の配布ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.0.6) |
 | 完成したMP4だけを拡大したい | この版の「アップスケール」をプロジェクトを開かずに使えます |
 
@@ -54,7 +58,7 @@
 
 ## MV Clip Prepの企画からMP4を書き出す
 
-1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.5.0.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
+1. **アプリを開きます。** [公開版](https://cityedge.github.io/mv-clip-studio-web/)を開きます。オフラインで使う場合は `MV_Clip_Studio_Web_v1.5.1.zip` をすべて展開し、`index.html` をChromeまたはEdgeで開きます。アプリと作品は別のフォルダに置きます。
 2. **素材を揃えます。** 手元のPrepフォルダに元の音源と `project.json` を残し、Driveから `renders`、`upscaled`、または使うMP4だけをコピーします。ZIPは展開し、生成時のファイル名を保ちます。
 3. **「フォルダを開く」** で企画と素材がすべて入る作品フォルダを選び、読み書きを許可します。例の構成なら `Afterglow` を選びます。開くと編集ファイルが自動保存されます。
 4. **「素材」で使う種類を確認し、「全自動配置」** を押します。フィルターはプロジェクトごとに保存されます。設定がない場合の動画表示は、読み込める「UP動画」が1件でもあれば「UP動画」のみ、それ以外は「動画」のみです。「音源」をオンにしておくと、未設定時にPrepの指定音源を使います。
@@ -122,7 +126,7 @@ Prep連携でプリセットを選んでいない場合、v1.3.0で導入した�
 
 アプリ本体はMIT（Copyright © 2026 cityedge）。第三者ライブラリには別の条件が適用されます。[第三者通知](THIRD_PARTY_NOTICES.md)を参照してください。アプリを再配布するときは、ライセンス・通知と対応ソースの入手経路も保持します。
 
-[GitHubリリース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.0)にはアプリZIP、[チェックサム](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/SHA256SUMS.txt)、リリースノート、[対応ソースZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/browser-media-io-sources-0.8.1.zip)があります。通常はアプリZIPだけで利用できます。
+[GitHubリリース](https://github.com/cityedge/mv-clip-studio-web/releases/tag/v1.5.1)にはアプリZIP、[チェックサム](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.1/SHA256SUMS.txt)、リリースノート、[対応ソースZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.1/browser-media-io-sources-0.8.1.zip)があります。通常はアプリZIPだけで利用できます。
 
 開発者向けの資料は[構成と実装](ARCHITECTURE.md) · [公開手順と検証](RELEASING.md)です。不具合報告にはアプリ版、OS／ブラウザ版、再現操作、表示されたエラー、入力の形式・解像度・fpsを添えてください。非公開の作品や音源を添付する必要はありません。
 
@@ -130,16 +134,17 @@ Prep連携でプリセットを選んでいない場合、v1.3.0で導入した�
 
 1. [Open the editor](https://cityedge.github.io/mv-clip-studio-web/) in Chrome or Edge. For offline use, extract the **entire app ZIP** and open `index.html` in desktop Chrome or Edge on Windows. Switch to **English** at the top. Processing stays local and works offline.
 2. Choose **Open folder** and grant read/write access. For standalone editing, put music and photos or videos in a new folder. For Prep, keep the original plan and soundtrack together, then add the extracted `renders` or `upscaled` folder or just the MP4s. Keep their filenames.
-3. Select the soundtrack with **Use audio**. For a photo MV, enable **Image**, turn off both video filters and click **Auto-place all** on an empty timeline. For Prep, choose your video filters and click **Auto-place all** to place one take per main cut. Add cut-ins manually.
+3. Select the soundtrack with **Use audio**. For untimed photos and videos, enable **Image** and click **▼** beside **Auto-place all** on an empty timeline. Choose a fixed duration per still or divide the remaining song time after full videos. Each project remembers the choice and fixed duration. Click **Auto-place all** to run. For Prep, choose your video filters and click **Auto-place all** to place one take per main cut. Add cut-ins manually.
 4. In **Output**, check the canvas and range. Click **Check settings**, then **Export MP4**. Look in `exports/mv-clip-studio/`. Export uses the selected soundtrack only. Without one the result is silent. **Upscale** can also process an existing MP4 without a project and copies its audio by default.
 5. Wait for **Saved**. Always reopen the same folder. The editor saves on open. Back up the whole folder before trying another version. **Refresh** clears Undo history. Older edits with `color.mono` cannot be loaded directly.
 
-**New since v1.4.0**
+**New since v1.5.0**
 
-- Choose from **22 looks in six groups**, including all eight original looks and 14 additions such as Teal & Orange, Bleach Bypass and Pastel.
-- Open **Presets** in the upper-right pane or in **Clip adjustments & settings**. A clip can follow the global preset, use no preset or replace it with a different look. Basic color and presets have independent switches.
-- Fine-tune saturation, contrast, RGB by tonal range, levels and curves. Save a look from either tab and reuse it across projects. Rename, overwrite or delete saved presets without changing the colors already applied to a project.
-- Open **Settings** to transfer user presets, app preferences or both as JSON. Preferences include language, preview quality and preview width. Identical names and settings are skipped. For conflicting names, keep both under different names by default, overwrite or skip.
+- **Auto-place videos and stills together.** In a standalone project with an empty video track, the editor places visible clips in filename order, keeping each video at full length. Video-only folders work too.
+- **Choose still durations.** Click **▼** beside **Auto-place all**. Use a fixed duration per still (three seconds by default, decimals allowed) or choose **Fit to soundtrack** to divide the time left after all videos evenly among the stills.
+- **Keep preferences per project.** The editor remembers your method and fixed duration. If the song leaves less than one frame per still, switch to fixed timing for this batch only or cancel without changing either track.
+
+[Auto-placement guide](https://cityedge.github.io/mv-clip-studio-web/docs/manual.en.html#section-19) · Project format numbers are unchanged. Continue editing in v1.5.1 or later to retain the new preferences.
 
 **Back up your folder before opening it if you still use v1.4.0.** The editor saves automatically. New looks, clip overrides and basic color exclusions with a global preset use format 13. Custom preset details use format 14. Versions through v1.4.0 cannot open these two formats. Compatible global presets use format 12. Without presets or overrides, linked Prep projects retain formats 8–10 and standalone projects use format 11.
 

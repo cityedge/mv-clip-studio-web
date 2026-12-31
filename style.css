@@ -430,6 +430,23 @@ html:has(#expandedPreview[open]){overflow:hidden}
   .title-position,.title-type{gap:5px}
 }
 .asset-panel{container-type:inline-size}
+.placement-split{display:inline-flex;flex:none}
+.placement-split #autoPlaceAll{border-radius:6px 0 0 6px}
+.placement-split #placementOptions{border-radius:0 6px 6px 0;border-left:0;font-size:10px;padding-inline:6px;min-width:23px}
+#placementOptions:not(:disabled){color:var(--accent)}
+#placementMenu{position:fixed;inset:auto;margin:0;width:min(332px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:12px;color:var(--text);background:var(--surface);border:1px solid #535e6b;border-radius:9px;box-shadow:0 8px 26px #0008;font-size:13px}
+#placementMenu:popover-open{display:grid;gap:8px}
+.placement-heading,.placement-seconds{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#placementReset{font-size:12px;padding:4px 8px}
+.placement-choice{display:flex;align-items:flex-start;gap:9px;padding:9px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+.placement-choice input{margin:3px 0 0;accent-color:var(--accent)}
+.placement-choice small{display:block;margin-top:3px;font-size:12px;color:#bbc4cf;line-height:1.5}
+.placement-choice:has(:checked){border-color:var(--accent);background:#92e5c510}
+.placement-choice:has(:checked) b{color:var(--accent)}
+.placement-choice:has(:disabled){opacity:.65;cursor:default}
+.placement-seconds input{width:92px;padding:5px 8px}
+#placementFallback{max-width:min(420px,calc(100vw - 24px))}
+#placementFallback p{line-height:1.65;white-space:pre-line}
 #assetsTitle [data-i18n="assetsTab"],.asset-type-filters .up-short{display:none}
 @container (max-width:515px){
   #assetsTitle [data-i18n="assets"]{display:none}
@@ -447,8 +464,12 @@ html:has(#expandedPreview[open]){overflow:hidden}
 }
 @container (max-width:380px){
   .asset-heading .asset-type-filters,.asset-heading .asset-filter-bar button{font-size:11px}
+  .side-panel .asset-heading h2{font-size:12px}
+  .asset-heading .asset-type-filters,.asset-heading .asset-filter-bar{gap:3px}
+  .asset-heading .asset-filter-bar button{padding-inline:3px}
+  .placement-split #placementOptions{min-width:21px;padding-inline:4px}
 }
-@container (max-width:355px){
+@container (max-width:360px){
   .asset-heading .asset-filter-bar{flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto;min-width:0}
   .asset-heading .asset-type-filters{flex-wrap:wrap}
   .side-panel .asset-heading h2{flex:0 0 auto}

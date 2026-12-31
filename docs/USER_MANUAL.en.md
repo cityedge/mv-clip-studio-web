@@ -1,12 +1,12 @@
 # MV Clip Studio Web User Manual
 
-Version **1.5.0**
+Version **1.5.1**
 
-**Changes since v1.4.0**　Use the new Presets tabs to choose from 22 looks in six groups for the project or for individual clips. Chapter 7 covers independent color and preset controls, fine adjustments, saving and managing user presets, and moving presets and app preferences between browsers with Settings and JSON.
+**Changes since v1.5.0**　Auto-place standalone videos and stills in filename order. Use a fixed duration per still or divide the available song time after full-length videos. The editor remembers both preferences per project. See chapter 6.
 
 [日本語マニュアル](manual.ja.html) · [Open the app](../index.html) · [README](../README.md)
 
-**Back up the folder before opening it if you also use an earlier version.** New presets and independent overrides use format 13. Customized fine adjustments use format 14. Releases through v1.4.0 cannot open either format. Older projects retain their appearance on load. See chapter 4 for saving and recovery.
+Project format numbers are unchanged since v1.5.0. Saving in an older version discards the new placement preferences. **Back up the folder before opening it if you also use an earlier version.** Presets introduced in v1.5.0 and independent overrides use format 13. Customized fine adjustments use format 14. Releases through v1.4.0 cannot open either format. Older projects retain their appearance on load. See chapter 4 for saving and recovery.
 
 ## 1. What this app does
 
@@ -25,7 +25,7 @@ The **Title** tab adds a single line of text throughout the video. The editor le
 Use desktop Chrome or Edge on Windows. Choose either option below.
 
 - [Open the hosted editor](https://cityedge.github.io/mv-clip-studio-web/) directly in the browser.
-- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.0/MV_Clip_Studio_Web_v1.5.0.zip) and open `index.html` in the extracted folder.
+- For offline use, extract the [entire app ZIP](https://github.com/cityedge/mv-clip-studio-web/releases/download/v1.5.1/MV_Clip_Studio_Web_v1.5.1.zip) and open `index.html` in the extracted folder.
 
 Use the language button at the top to switch between Japanese and English. **Manual** opens the bundled manual in the current language.
 
@@ -47,7 +47,7 @@ A standalone project can start with just a soundtrack and photos. You can also a
 
 1. Create a folder for this project and put your song and media in it. Subfolders are fine. You can also start with an empty folder, add files later and click **Refresh**.
 2. Choose **Open folder**, select that folder and grant read/write access. The header shows the folder name and **Standalone**.
-3. In **Assets**, click **Use audio** for your song. To distribute photos, enable **Image** and click **Auto-place all** while the video track is empty. To place individual shots, use **Place** or drag them to the timeline. An untimed still placed manually starts at three seconds.
+3. In **Assets**, click **Use audio** for your song. Enable the asset types you want and click **Auto-place all** while the video track is empty. To spread photos across the song, turn off **Video** and **Upscaled**. To place individual shots, use **Place** or drag them to the timeline. An untimed still placed manually starts at three seconds.
 4. Double-click a clip and choose a pan or zoom in **Effects** to animate an image. Use a fade at a boundary to blend adjacent shots.
 5. Check the canvas and range under **Output**, then export the MP4. A stills-only project defaults to 1920×1080 at 24 fps. Choose a resolution for a portrait or square canvas.
 
@@ -85,7 +85,7 @@ Afterglow/
 
 ![A 12-second timeline with four main cuts. Take T02 of C002 is selected and a fade is centered on the three-second boundary.](screens/workspace.en.png)
 
-Screenshots show v1.5.0. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
+Screenshots show v1.5.1. Click any screenshot to open the full image. Use the browser’s Back button to return to the manual.
 
 The full MV ends at the later of the visual end and the positioned soundtrack end. When music lasts longer, the last visible clip's final trimmed frame is held, with its color settings. When music ends sooner, the remaining visual duration is silent. Output also lets you export a selected interval.
 
@@ -227,13 +227,25 @@ Hover over controls for hints. A disabled control may require a project or clip 
 
 ### Auto-place all
 
-**Distribute photos over a song.** Start with an empty video track in a standalone project. Enable **Image**. If you also have timestamped videos, turn off **Video** and **Upscaled**. Select a song and click **Auto-place all**. The editor places untimed stills from the top of the asset list down, so `2.png` comes before `10.png`. Relative paths break ties.
+**Arrange videos and stills in sequence.** Start with an empty video track in a standalone project. When no visible asset qualifies for timestamped placement, the editor places the filtered videos and stills back to back in filename order. Videos keep their full duration.
 
-- The editor keeps the selected song. With **Audio** enabled and no song selected, the batch picks a track from the list. Without audio, each still gets three seconds.
-- Durations evenly divide the song from its start to its end, excluding time before zero. Rounding is spread across the sequence. The last image holds for any fractional frame at the end. If there are fewer frames than images, the operation stops.
-- Existing clips are never redistributed. One Undo reverses the batch including its soundtrack. Adjust individual cuts by dragging boundaries as described in chapter 8.
+Click **▼** beside **Auto-place all** to choose how to time stills. The editor saves the choice and fixed duration with this project. Changing settings does not place anything. Click **Auto-place all** to run the batch.
 
-**Timestamped assets and Prep projects.** When visible assets qualify for timed placement, their timestamps take priority and untimed photos stay out of the batch. Prep projects also use the following rules.
+![Auto-placement settings with Fit to soundtrack selected and a fixed duration of three seconds.](screens/placement.en.png)
+
+| Method | Timing |
+| --- | --- |
+| Use fixed duration | Start at zero. Enter seconds per still, including decimals. The default is three seconds. Durations round to the nearest editing frame, with a minimum of one frame. |
+| Fit to soundtrack | Start at the song’s start or zero, whichever is later. Subtract the total video duration from the available song time and divide the remaining frames evenly among stills. Hold the last frame for any fractional frame at the end. |
+
+For example, place `A.png`, `B.png` and a ten-second `C.mp4` over a 20-second song. The three-second fixed setting gives 3, 3 and 10 seconds. Fitting to the soundtrack gives 5, 5 and 10 seconds.
+
+- **Reset** restores three seconds per still. The initial choice is fixed duration when videos are visible and fitting to the song for stills alone with audio.
+- If no soundtrack is set, enable **Audio** to include an available song in the batch. Without audio, the editor uses fixed duration and keeps your saved preference.
+- If less than one frame per still remains, choose fixed duration for this batch only or cancel. Cancel leaves both the video and soundtrack tracks unchanged.
+- The arrow is disabled for videos alone or when timestamped placements take priority. Existing clips prevent automatic placement of untimed media. One Undo reverses the whole batch including any soundtrack it added. See chapter 8 to retime adjoining stills.
+
+**Timestamped assets and Prep projects.** When visible assets qualify for timed placement, their timestamps take priority and untimed videos and photos stay out of the batch. Prep projects also use the following rules.
 
 Click **Auto-place all** beside **Refresh** to scan the filtered list once, from bottom to top. Only unused videos and stills with an enabled Auto-place button qualify. Enable Image to include stills. Assets already used on the timeline are skipped even if you moved the clip.
 
